@@ -1,0 +1,7 @@
+# Gitleaks configuration: default rules plus a narrow allowlist for test-only values.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test settings use throwaway, non-secret values"
+paths = ['''backend/config/settings/test\.py''']

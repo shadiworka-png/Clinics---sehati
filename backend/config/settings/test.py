@@ -2,10 +2,13 @@
 
 import os
 
+from cryptography.fernet import Fernet
+
 os.environ.setdefault("DJANGO_SECRET_KEY", "test-only-insecure-key-" + "x" * 40)
 os.environ.setdefault("DATABASE_URL", "postgres://sehati:sehati@localhost:5432/sehati")
 os.environ.setdefault("REDIS_URL", "redis://localhost:6379/0")
-os.environ.setdefault("FIELD_ENCRYPTION_KEYS", "dGVzdC1vbmx5LWtleS1kby1ub3QtdXNlLWluLXByb2Q=")
+# A fresh key per test run: nothing encrypted in tests outlives the process.
+os.environ.setdefault("FIELD_ENCRYPTION_KEYS", Fernet.generate_key().decode())
 
 from .base import *  # noqa: F403
 
