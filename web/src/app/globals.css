@@ -1,0 +1,47 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
+@import "@fontsource/ibm-plex-sans-arabic/latin-400.css";
+@import "@fontsource/ibm-plex-sans-arabic/latin-700.css";
+
+/* Sehati design tokens. Use logical properties (ms-/me-/ps-/pe-, start/end) only, never left/right. */
+@theme {
+  --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
+
+  --color-brand-50: #ecfdf7;
+  --color-brand-100: #d1faec;
+  --color-brand-500: #0f9f77;
+  --color-brand-600: #0b7f60;
+  --color-brand-700: #0a654d;
+
+  --color-ink: #1a2b2a;
+  --color-ink-muted: #4f625f;
+  --color-surface: #ffffff;
+  --color-canvas: #f5f8f7;
+  --color-line: #dde6e3;
+
+  --color-ok: #15803d;
+  --color-warn: #b45309;
+  --color-danger: #b91c1c;
+
+  --radius-card: 0.875rem;
+}
+
+html {
+  font-family: var(--font-sans);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
