@@ -1,0 +1,120 @@
+# Sehati Unified Platform – System Specification
+
+منصة صحتي الموحدة
+
+> **Origin.** The owner did not have a separate specification document. This file was written from the owner's build brief (project thread, 2026-12-10) and is now the source of truth. Anything marked **[Decision]** was chosen by the engineering team on the owner's instruction ("do these things yourself") and can be changed by the owner. Anything marked **[Open]** still needs an owner answer before the phase that depends on it.
+
+## 1. Product
+
+Sehati is a digital health platform for Yemen, piloting in **Taiz Governorate**. It connects **patients, clinics, labs and pharmacies** around a **consent-based unified medical record**.
+
+### 1.1 Context and constraints
+- All user-facing UI is **Arabic, RTL**. Code, comments, commits and docs are English.
+- Users often have **low-end Android phones, weak internet and frequent power cuts**.
+- Many patients book through **clinic staff, WhatsApp or phone**, not only the app.
+- Currency is **Yemeni Rial (YER)**. Never assume one exchange rate (rates differ between regions; store amounts in YER only, never convert implicitly).
+- Data is medical and sensitive. Security and privacy are requirements.
+
+### 1.2 Out of scope
+Insurance claims, hospital system integrations, AI diagnosis, non-Arabic patient UI.
+
+## 2. Users and roles
+
+| Role | Scope | Summary |
+|---|---|---|
+| Platform Admin | platform | approves facilities, manages users, plans, reports |
+| Facility Owner | own facility | registers facility, manages staff, services, prices, hours |
+| Receptionist | facility | runs queue, books on behalf of patients |
+| Doctor | facility (may work in several) | visits, diagnoses, lab orders, prescriptions |
+| Lab Staff | lab facility | processes lab orders, uploads results |
+| Pharmacist | pharmacy facility | inventory, dispensing |
+| Patient | self + dependents | search, booking, queue, record, consent |
+
+- Role-based access enforced **on the server** for every endpoint, **scoped by facility**.
+- One user may hold several memberships (e.g. doctor in two clinics).
+- **Family accounts:** one phone number manages dependents (children, elderly).
+- Facility types: clinic, lab, pharmacy. **[Decision]** a facility has one type; a clinic with an in-house lab registers two facilities under the same owner.
+
+## 3. Functional requirements by phase
+
+### Phase 0 – Foundation
+Monorepo (`backend/`, `web/`, `mobile/`, `docs/`, `infra/`); Docker Compose with Django, PostgreSQL, Redis, Celery, Next.js; settings for dev/test/prod; Next.js RTL + Arabic font + i18n + base design system; CI (lint, tests, dependency scan); health check and logging.
+Done when `docker compose up` runs everything, CI passes, an Arabic RTL home page loads.
+
+### Phase 1 – Accounts, roles and facilities
+Models: User, Patient, Facility, Doctor, StaffMembership, AuditLog. Phone + OTP sign-up/login (mock SMS in dev). Seven roles above. Family accounts. Facility registration with license upload; admin approve / reject / request info. Owner adds staff and doctors, specialties, services, prices (YER), working hours. Admin dashboard: pending facilities, users, basic stats. Possible-duplicate patient detection (name + date of birth + phone).
+Done when an owner registers, admin approves, owner adds a doctor and receptionist, and permission tests pass for every role.
+
+### Phase 2 – Search, booking and live queue (MVP)
+Search by specialty, doctor, facility, district with Arabic-aware matching. Public facility and doctor profiles. Booking: scheduled slot or join today's queue. Live queue advanced by the receptionist with one tap; estimated wait from average consultation time. Real-time updates (WebSocket, polling fallback). Notifications (confirmation, "3 patients ahead", cancellation) by SMS and push. Receptionist books for walk-in/phone patients. Offline receptionist queue screen with sync and conflict rules. No-show tracking and per-facility cancellation rules. Facility dashboard: today's queue, bookings, no-shows, average wait.
+Done when the full patient flow works with live updates and notifications, and a receptionist can run a full day offline and sync; end-to-end Playwright test included.
+
+### Phase 3 – Patient mobile app
+Flutter, Arabic RTL, < 20 MB, Android 8+. OTP login, search, booking, live queue, notifications, family members, caching for weak connections.
+
+### Phase 4 – Unified medical record and consent
+Models: MedicalProfile (blood type, chronic conditions, allergies), Visit, Diagnosis (ICD-10 with Arabic labels), Attachment, Consent. Patient grants/revokes access per doctor or facility. Emergency access allowed, logged, flagged for review. Doctor visit screen with templates. Patient sees their record and who accessed it. Field-level encryption.
+
+### Phase 5 – Labs and results
+Test catalog; labs set offered tests and prices. Doctor orders; patient picks lab. Status: received → sample taken → in progress → ready. Results as structured values or PDF, auto-attached to the record. Notifications to doctor and patient.
+
+### Phase 6 – E-prescriptions and pharmacies
+Drug catalog (generic + brand). Prescription templates. Pharmacy inventory as available / limited / unavailable, manual entry and Excel upload. Patient sees pharmacies with stock. Full or partial dispensing; no double dispensing.
+
+### Phase 7 – Payments, billing, reports
+Cash payments; Arabic invoices and receipts. Payment-provider interface for local mobile wallets (mock only until owner picks providers). Facility subscriptions and plans. Reports with Excel export. Anonymized aggregate health stats by district.
+
+### Phase 8 – Hardening and launch
+Security review and pen-test checklist; load testing; encrypted daily backups with tested restore; monitoring, error tracking, uptime alerts; Arabic terms and privacy pages and consent screens; deployment guide and runbook.
+
+## 4. Non-functional requirements
+
+### 4.1 Security
+- RBAC on server for every endpoint, scoped by facility.
+- TLS in transit; encryption at rest for sensitive fields and files.
+- Audit log for every read or write of medical data.
+- OTP rate limiting, login lockout, input validation, OWASP Top 10 protections.
+- 2FA for admins and facility owners. **[Decision]** TOTP authenticator app as second factor (SMS OTP is already the first factor).
+- No medical data in logs. Secrets only in environment variables.
+
+### 4.2 Arabic and RTL
+- All UI text from translation files, never hard-coded.
+- Arabic-aware search: normalize hamza forms (أ إ آ ٱ → ا, ؤ → و, ئ → ي), taa marbuta (ة → ه), alef maqsura (ى → ي), strip tashkeel and tatweel.
+- Small screens, simple wording, icons next to text.
+- **[Decision]** Font: IBM Plex Sans Arabic, self-hosted (no dependency on Google Fonts at runtime).
+- **[Decision]** Staff and admin dashboards are Arabic only, same as the patient UI.
+- **[Decision]** Arabic-Indic digits are not forced; Western digits are used for phone numbers and amounts, matching common usage in Yemeni SMS and receipts. **[Open]** confirm.
+
+### 4.3 Low connectivity
+- Small payloads, pagination, gzip compression.
+- Staff queue actions work offline and sync later (from Phase 2). **[Decision]** dashboards are built as a PWA-capable Next.js app so offline support can be added in Phase 2 without a rewrite.
+- SMS fallback for critical notifications.
+
+### 4.4 Code quality
+Modular Django apps per domain, type hints, ruff, black, mypy, OpenAPI docs.
+
+## 5. Technology
+
+| Area | Choice |
+|---|---|
+| Backend | Python 3.12, Django 5.2 LTS **[Decision]**, Django REST Framework |
+| Database | PostgreSQL 16 **[Decision]** |
+| Web | Next.js (TypeScript, App Router), next-intl, Tailwind CSS |
+| Mobile | Flutter (Phase 3) |
+| Auth | phone + SMS OTP, JWT (SimpleJWT) |
+| Jobs | Celery + Redis |
+| Notifications | SMS gateway interface (mock in dev), Firebase push |
+| Storage | S3-compatible; **[Decision]** MinIO in dev compose from Phase 1 (first file upload) |
+| Dev env | Docker Compose |
+| Tests | pytest, Playwright |
+| CI | GitHub Actions: lint, type checks, tests, pip-audit, npm audit, gitleaks |
+
+## 6. Open questions
+
+1. **[Open] Hosting and data residency.** Cloud outside Yemen or a server in-country? Any legal requirement for data to stay in Yemen? Needed by Phase 8; affects backups and TLS setup.
+2. **[Open] SMS gateway provider** for Yemen (needed before pilot; mock until then).
+3. **[Open] Mobile wallet providers** (Phase 7).
+4. **[Open] Digit style** (see 4.2).
+5. **[Open] ICD-10 Arabic labels source** (Phase 4).
+6. **[Open] Drug catalog source** for Yemen (Phase 6).
+7. **[Open] District list** for Taiz (Phase 2 search): official list to seed.

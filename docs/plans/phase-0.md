@@ -1,11 +1,9 @@
 # Phase 0 – Foundation (plan, awaiting approval)
 
-Status: **Draft – not approved. No code is written until the owner approves this plan.**
+Status: **Approved 2026-12-10** (owner: "do these things yourself"). Open-question defaults recorded in `docs/SPEC.md`.
 
 Goal: a running skeleton that every later phase builds on.
 Done when: `docker compose up` runs everything, CI passes, and an Arabic RTL home page loads.
-
-> Note: `docs/SPEC.md` is not in the repository yet. This plan is based on the build brief only and will be re-checked against the spec once it is added.
 
 ## 1. Repository layout
 
@@ -39,7 +37,7 @@ docker-compose.yml, .env.example, README.md, .editorconfig, .gitignore
    - Base design system: colour and spacing tokens, RTL-safe logical CSS (Tailwind with logical properties), Button, Input, Card, Icon+Label, Page layout. Small-screen first.
    - Arabic RTL home page that calls `/api/health/` and shows system status.
    - ESLint, Prettier, `tsc --noEmit`, Playwright smoke test (page loads, `dir="rtl"`, Arabic title visible).
-5. **Docker Compose** – services: `db` (PostgreSQL 16), `redis`, `backend` (Django dev server / gunicorn), `worker` (Celery), `web` (Next.js). Health checks and `depends_on` so `docker compose up` starts cleanly. Optional `minio` service (see question 5).
+5. **Docker Compose** – services: `db` (PostgreSQL 16), `redis`, `backend` (Django dev server / gunicorn), `worker` (Celery), `web` (Next.js). Health checks and `depends_on` so `docker compose up` starts cleanly. MinIO is added in Phase 1 with the first upload.
 6. **CI (GitHub Actions)** – on every push and PR:
    - Backend: ruff, black --check, mypy, pytest (with a PostgreSQL and Redis service), `pip-audit`.
    - Web: eslint, tsc, build, Playwright smoke test, `npm audit --audit-level=high`.
@@ -70,4 +68,4 @@ None in Phase 0 (models start in Phase 1). Only Django's built-in tables.
 
 ## 7. Open questions
 
-See the list sent to the owner in the project thread; answers will be recorded here.
+Resolved for Phase 0 (see SPEC.md decisions). Remaining open questions in SPEC.md section 6 do not block Phase 0.
