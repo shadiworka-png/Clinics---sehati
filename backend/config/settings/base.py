@@ -2,7 +2,11 @@
 
 from pathlib import Path
 
+import django_stubs_ext
 import environ
+
+# Lets type-annotated generics like ModelAdmin[Model] work at runtime.
+django_stubs_ext.monkeypatch()
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -23,8 +27,17 @@ INSTALLED_APPS = [
     "corsheaders",
     "rest_framework",
     "drf_spectacular",
+    "django_filters",
     "apps.core",
+    "apps.audit",
+    "apps.accounts",
 ]
+
+AUTH_USER_MODEL = "accounts.User"
+
+# Fernet keys for encrypted fields, newest first. Generate with:
+#   python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+FIELD_ENCRYPTION_KEYS: list[str] = env.list("FIELD_ENCRYPTION_KEYS", default=[])
 
 MIDDLEWARE = [
     "apps.core.middleware.RequestIDMiddleware",

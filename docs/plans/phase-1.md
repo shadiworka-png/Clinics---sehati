@@ -1,6 +1,6 @@
-# Phase 1 – Accounts, Roles and Facilities (plan, awaiting approval)
+# Phase 1 – Accounts, Roles and Facilities
 
-Status: **Draft – waiting for owner approval. No code until approved.**
+Status: **Approved 2026-12-10.** Owner accepted all six proposed answers in section 7.
 
 Goal: users can sign up, and facilities can register and be approved.
 Done when: a facility owner registers, the admin approves, the owner adds a doctor and a receptionist, and permission tests pass for every role.
@@ -73,7 +73,7 @@ Patients sign up through the API in Phase 1 (tested); their app screens come in 
 9. Web: registration wizard, owner dashboard, admin dashboard.
 10. E2E test, seed data, security review (incl. CSP from Phase 0 follow-ups), docs.
 
-## 7. Open questions for the owner
+## 7. Owner decisions (2026-12-10: all defaults accepted)
 
 1. **License documents:** which documents must a facility upload (Health Office license, commercial registration, ID)? Default: one or more files, any of those.
 2. **Districts:** use the official list of Taiz districts as a fixed choice (recommended, needed for Phase 2 search), or free text?
