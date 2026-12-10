@@ -1,0 +1,70 @@
+"""Version 1 API routes."""
+
+from django.urls import include, path
+
+from apps.accounts import admin_views
+from apps.facilities import views as fac
+from apps.patients import views as pat
+from apps.staff import views as staff
+
+facility_routes = [
+    path("", fac.FacilityDetail.as_view(), name="facility-detail"),
+    path("resubmit/", fac.FacilityResubmit.as_view(), name="facility-resubmit"),
+    path("licenses/", fac.LicenseListCreate.as_view(), name="facility-licenses"),
+    path("licenses/<int:pk>/", fac.LicenseDownload.as_view(), name="facility-license"),
+    path("services/", fac.ServiceListCreate.as_view(), name="facility-services"),
+    path("services/<int:pk>/", fac.ServiceDetail.as_view(), name="facility-service"),
+    path("staff/", staff.StaffListCreate.as_view(), name="facility-staff"),
+    path("staff/<int:pk>/", staff.StaffRemove.as_view(), name="facility-staff-member"),
+    path("doctors/", staff.DoctorList.as_view(), name="facility-doctors"),
+    path("doctors/<int:pk>/", staff.DoctorDetail.as_view(), name="facility-doctor"),
+    path("doctors/<int:pk>/hours/", staff.DoctorHours.as_view(), name="facility-doctor-hours"),
+    path("patients/", pat.FacilityPatients.as_view(), name="facility-patients"),
+]
+
+admin_routes = [
+    path("facilities/", fac.AdminFacilityList.as_view(), name="admin-facilities"),
+    path("facilities/<int:pk>/", fac.AdminFacilityDetail.as_view(), name="admin-facility"),
+    path(
+        "facilities/<int:pk>/approve/",
+        fac.AdminFacilityDecision.as_view(decision="approved"),
+        name="admin-facility-approve",
+    ),
+    path(
+        "facilities/<int:pk>/reject/",
+        fac.AdminFacilityDecision.as_view(decision="rejected"),
+        name="admin-facility-reject",
+    ),
+    path(
+        "facilities/<int:pk>/request-info/",
+        fac.AdminFacilityDecision.as_view(decision="info_requested"),
+        name="admin-facility-request-info",
+    ),
+    path(
+        "facilities/<int:facility_pk>/licenses/<int:pk>/",
+        fac.AdminLicenseDownload.as_view(),
+        name="admin-facility-license",
+    ),
+    path("users/", admin_views.AdminUserList.as_view(), name="admin-users"),
+    path("users/<int:pk>/", admin_views.AdminUserActive.as_view(), name="admin-user"),
+    path("stats/", fac.AdminStats.as_view(), name="admin-stats"),
+    path("duplicates/", pat.AdminDuplicateList.as_view(), name="admin-duplicates"),
+    path(
+        "duplicates/<int:pk>/resolve/",
+        pat.AdminDuplicateResolve.as_view(),
+        name="admin-duplicate-resolve",
+    ),
+]
+
+urlpatterns = [
+    path("", include("apps.accounts.urls")),
+    path("districts/", fac.DistrictList.as_view(), name="districts"),
+    path("specialties/", fac.SpecialtyList.as_view(), name="specialties"),
+    path("me/patient/", pat.MyPatientProfile.as_view(), name="my-patient"),
+    path("me/dependents/", pat.DependentListCreate.as_view(), name="my-dependents"),
+    path("me/dependents/<int:pk>/", pat.DependentDetail.as_view(), name="my-dependent"),
+    path("me/facilities/", fac.MyFacilities.as_view(), name="my-facilities"),
+    path("facilities/", fac.FacilityRegister.as_view(), name="facility-register"),
+    path("facilities/<int:facility_pk>/", include(facility_routes)),
+    path("admin/", include(admin_routes)),
+]

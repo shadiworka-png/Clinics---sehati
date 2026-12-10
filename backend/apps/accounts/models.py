@@ -5,6 +5,7 @@ from django.db import models
 from django.utils import timezone
 
 from apps.core.fields import EncryptedTextField
+from apps.core.text import normalize_arabic
 
 from .phone import normalize_phone, validate_phone
 
@@ -35,6 +36,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     phone = models.CharField(max_length=16, unique=True, validators=[validate_phone])
     full_name = models.CharField(max_length=150, blank=True)
+    name_normalized = models.CharField(max_length=150, blank=True, db_index=True, editable=False)
     is_platform_admin = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False, help_text="Can open the Django admin site.")
@@ -51,6 +53,13 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     class Meta:
         ordering: ClassVar[list[str]] = ["id"]
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        self.name_normalized = normalize_arabic(self.full_name)
+        update_fields = kwargs.get("update_fields")
+        if update_fields is not None and "full_name" in update_fields:
+            kwargs["update_fields"] = {*update_fields, "name_normalized"}
+        super().save(*args, **kwargs)
 
     def __str__(self) -> str:
         return self.full_name or self.phone

@@ -18,7 +18,7 @@ def requires_second_factor(user: User) -> bool:
     if user.is_platform_admin:
         return True
     if apps.is_installed("apps.staff"):
-        membership = apps.get_model("staff", "StaffMembership")  # type: ignore[misc]
+        membership = apps.get_model("staff", "StaffMembership")
         return bool(membership.objects.filter(user=user, role="owner", is_active=True).exists())
     return False
 

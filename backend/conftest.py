@@ -1,5 +1,6 @@
 import re
 from collections.abc import Iterator
+from typing import TYPE_CHECKING
 
 import pytest
 from django.core.cache import cache
@@ -41,3 +42,64 @@ def last_code(phone: str) -> str:
             if match:
                 return match.group(0)
     raise AssertionError(f"no SMS sent to {phone}")
+
+
+# --- Builders shared by API tests ---------------------------------------------------------------
+
+_phone_counter = iter(range(1_000_000, 9_999_999))
+
+
+def new_phone() -> str:
+    return f"+96777{next(_phone_counter)}"
+
+
+def make_user(**extra: object) -> "User":
+    from apps.accounts.models import User
+
+    full_name = str(extra.pop("full_name", "مستخدم"))
+    return User.objects.create_user(new_phone(), full_name, None, **extra)
+
+
+def client_for(user: "User | None", *, mfa: bool = True) -> APIClient:
+    from apps.accounts.tokens import issue_tokens
+
+    client = APIClient()
+    if user is not None:
+        access = issue_tokens(user, mfa=mfa)["access"]
+        client.credentials(HTTP_AUTHORIZATION=f"Bearer {access}")
+    return client
+
+
+def make_facility(
+    owner: "User | None" = None, *, status: str = "approved", kind: str = "clinic"
+) -> "Facility":
+    from apps.facilities.models import District, Facility
+    from apps.staff.models import Role, StaffMembership
+
+    owner = owner or make_user(full_name="مالك")
+    facility = Facility.objects.create(
+        kind=kind,
+        name="عيادة الأمل",
+        district=District.objects.get(name="المظفر"),
+        address="شارع جمال",
+        phone="04123456",
+        status=status,
+        created_by=owner,
+    )
+    StaffMembership.objects.create(user=owner, facility=facility, role=Role.OWNER)
+    return facility
+
+
+def add_member(facility: "Facility", role: str, user: "User | None" = None) -> "User":
+    from apps.staff.models import Doctor, StaffMembership
+
+    user = user or make_user(full_name=role)
+    StaffMembership.objects.create(user=user, facility=facility, role=role)
+    if role == "doctor":
+        Doctor.objects.get_or_create(user=user)
+    return user
+
+
+if TYPE_CHECKING:
+    from apps.accounts.models import User
+    from apps.facilities.models import Facility
