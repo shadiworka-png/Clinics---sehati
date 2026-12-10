@@ -58,3 +58,31 @@ class User(AbstractBaseUser, PermissionsMixin):
     @property
     def has_totp(self) -> bool:
         return self.totp_confirmed_at is not None
+
+
+class OTPChallenge(models.Model):
+    """A one-time SMS code. Only an HMAC of the code is stored."""
+
+    phone = models.CharField(max_length=16, db_index=True)
+    code_hash = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    consumed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering: ClassVar[list[str]] = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"OTP {self.pk}"
+
+
+class RecoveryCode(models.Model):
+    """One-time backup codes for the second factor. Stored hashed."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="recovery_codes")
+    code_hash = models.CharField(max_length=64)
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self) -> str:
+        return f"RecoveryCode {self.pk}"
