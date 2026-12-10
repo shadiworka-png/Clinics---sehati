@@ -14,8 +14,8 @@ from .models import AuditLog
 def client_ip(request: HttpRequest | Request | None) -> str | None:
     if request is None:
         return None
-    # Behind the production reverse proxy, REMOTE_ADDR is set from X-Forwarded-For by the proxy
-    # layer configuration; we never trust the raw header here.
+    # TrustedProxyMiddleware has already replaced REMOTE_ADDR with the real client address
+    # when the request came through one of our proxies.
     return request.META.get("REMOTE_ADDR") or None
 
 

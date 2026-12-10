@@ -45,6 +45,7 @@ AUTH_USER_MODEL = "accounts.User"
 FIELD_ENCRYPTION_KEYS: list[str] = env.list("FIELD_ENCRYPTION_KEYS", default=[])
 
 MIDDLEWARE = [
+    "apps.core.proxy.TrustedProxyMiddleware",
     "apps.core.middleware.RequestIDMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.middleware.gzip.GZipMiddleware",
@@ -56,6 +57,9 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+
+# Proxies allowed to set X-Forwarded-For (the web server and reverse proxy). CIDRs or IPs.
+TRUSTED_PROXY_NETWORKS: list[str] = env.list("TRUSTED_PROXY_NETWORKS", default=[])
 
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
@@ -168,10 +172,13 @@ SIMPLE_JWT = {
 
 # SMS gateway (SPEC §5). Dev prints to the log; set a real provider before the pilot.
 SMS_PROVIDER = env("SMS_PROVIDER", default="apps.accounts.sms.ConsoleSMSProvider")
+SMS_OUTBOX_FILE = env("SMS_OUTBOX_FILE", default="/tmp/sehati-sms-outbox.jsonl")  # noqa: S108
 
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", default=REDIS_URL)
 CELERY_RESULT_BACKEND = env("CELERY_RESULT_BACKEND", default=REDIS_URL)
 CELERY_TASK_ACKS_LATE = True
+# Run tasks inline (no worker). Only for local E2E runs; never in production.
+CELERY_TASK_ALWAYS_EAGER = env.bool("CELERY_TASK_ALWAYS_EAGER", default=False)
 CELERY_TASK_TIME_LIMIT = 300
 CELERY_TIMEZONE = TIME_ZONE
 

@@ -24,11 +24,16 @@ def requires_second_factor(user: User) -> bool:
 
 
 def start_setup(user: User) -> str:
-    """Create a new (unconfirmed) secret and return the otpauth:// URI for the QR code."""
+    """Return the otpauth:// URI for the QR code, creating an unconfirmed secret if needed.
+
+    Idempotent: repeated calls (page reloads, double renders) reuse the pending secret, so the
+    QR code the person scanned stays valid.
+    """
     if user.has_totp:
         raise ValueError("already_enabled")
-    user.totp_secret = pyotp.random_base32()
-    user.save(update_fields=["totp_secret"])
+    if not user.totp_secret:
+        user.totp_secret = pyotp.random_base32()
+        user.save(update_fields=["totp_secret"])
     return pyotp.TOTP(user.totp_secret).provisioning_uri(name=user.phone, issuer_name=ISSUER)
 
 

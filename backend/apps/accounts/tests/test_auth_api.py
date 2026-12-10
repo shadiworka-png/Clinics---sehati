@@ -231,3 +231,15 @@ def test_setup_refused_when_already_enabled(api_client: APIClient) -> None:
     user.save()
     token = _admin_login(api_client)["mfa_token"]
     assert api_client.post("/api/v1/auth/2fa/setup/", {"mfa_token": token}).status_code == 400
+
+
+def test_setup_is_idempotent_until_confirmed(api_client: APIClient) -> None:
+    User.objects.create_user(PHONE, is_platform_admin=True)
+    token = _admin_login(api_client)["mfa_token"]
+    first = api_client.post("/api/v1/auth/2fa/setup/", {"mfa_token": token}).json()["secret"]
+    second = api_client.post("/api/v1/auth/2fa/setup/", {"mfa_token": token}).json()["secret"]
+    assert first == second
+    ok = api_client.post(
+        "/api/v1/auth/2fa/verify/", {"mfa_token": token, "code": pyotp.TOTP(first).now()}
+    )
+    assert ok.status_code == 200

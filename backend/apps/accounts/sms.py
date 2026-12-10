@@ -36,3 +36,20 @@ class MemorySMSProvider:
 def get_provider() -> SMSProvider:
     provider: SMSProvider = import_string(settings.SMS_PROVIDER)()
     return provider
+
+
+class FileSMSProvider:
+    """Development/E2E provider: appends messages as JSON lines to SMS_OUTBOX_FILE.
+
+    Lets automated browser tests read login codes. Refuses to run with DEBUG off.
+    """
+
+    def send(self, phone: str, message: str) -> None:
+        import json
+
+        if not settings.DEBUG:
+            raise RuntimeError("FileSMSProvider must not be used outside development")
+        path = settings.SMS_OUTBOX_FILE
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write(json.dumps({"phone": phone, "message": message}, ensure_ascii=False))
+            handle.write("\n")
