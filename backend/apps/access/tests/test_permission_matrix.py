@@ -88,6 +88,8 @@ ENDPOINTS = [
     E("GET", "/api/v1/me/dependents/", EVERYONE_SIGNED_IN),
     E("GET", "/api/v1/districts/", set(ACTORS)),
     E("GET", "/api/v1/specialties/", set(ACTORS)),
+    E("GET", "/api/v1/search/doctors/", set(ACTORS)),
+    E("GET", "/api/v1/search/facilities/", set(ACTORS)),
     E("GET", f"{FAC}/", STAFF),
     E("PATCH", f"{FAC}/", {"owner"}, lambda: {"address": "عنوان"}),
     E("POST", f"{FAC}/resubmit/", {"owner"}),
@@ -187,6 +189,9 @@ def test_every_v1_route_is_in_the_matrix() -> None:
         "api/v1/admin/facilities/<int:facility_pk>/licenses/<int:pk>/",
         "api/v1/admin/users/<int:pk>/",
         "api/v1/admin/duplicates/<int:pk>/resolve/",
+        # Public, read-only profiles: apps/directory/tests/test_search.py.
+        "api/v1/public/facilities/<int:pk>/",
+        "api/v1/public/doctors/<int:pk>/",
     }
     missing = routes - covered_paths - covered_elsewhere
     assert not missing, f"Add these routes to the permission matrix: {sorted(missing)}"

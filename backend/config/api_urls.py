@@ -3,6 +3,7 @@
 from django.urls import include, path
 
 from apps.accounts import admin_views
+from apps.directory import views as directory
 from apps.facilities import views as fac
 from apps.patients import views as pat
 from apps.staff import views as staff
@@ -59,6 +60,12 @@ admin_routes = [
 urlpatterns = [
     path("", include("apps.accounts.urls")),
     path("districts/", fac.DistrictList.as_view(), name="districts"),
+    path("search/doctors/", directory.DoctorSearch.as_view(), name="search-doctors"),
+    path("search/facilities/", directory.FacilitySearch.as_view(), name="search-facilities"),
+    path(
+        "public/facilities/<int:pk>/", directory.FacilityProfile.as_view(), name="public-facility"
+    ),
+    path("public/doctors/<int:pk>/", directory.DoctorProfile.as_view(), name="public-doctor"),
     path("specialties/", fac.SpecialtyList.as_view(), name="specialties"),
     path("me/patient/", pat.MyPatientProfile.as_view(), name="my-patient"),
     path("me/dependents/", pat.DependentListCreate.as_view(), name="my-dependents"),

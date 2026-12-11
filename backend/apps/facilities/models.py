@@ -1,6 +1,7 @@
 from typing import ClassVar
 
 from django.conf import settings
+from django.contrib.postgres.indexes import GinIndex
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 
@@ -27,6 +28,11 @@ class Specialty(models.Model):
     class Meta:
         ordering: ClassVar[list[str]] = ["name"]
         verbose_name_plural = "specialties"
+        indexes: ClassVar[list[models.Index]] = [
+            GinIndex(
+                fields=["name_normalized"], name="specialty_name_trgm", opclasses=["gin_trgm_ops"]
+            )
+        ]
 
     def __str__(self) -> str:
         return self.name
@@ -57,6 +63,9 @@ class Facility(models.Model):
     name_normalized = models.CharField(max_length=150, db_index=True, editable=False)
     district = models.ForeignKey(District, on_delete=models.PROTECT, related_name="facilities")
     address = models.CharField(max_length=255)
+    landmark = models.CharField(
+        max_length=150, blank=True, help_text="Nearby landmark, e.g. جوار مستشفى الثورة"
+    )
     phone = models.CharField(max_length=16, validators=[landline_validator])
     description = models.TextField(blank=True, max_length=1000)
     status = models.CharField(
@@ -72,6 +81,11 @@ class Facility(models.Model):
     class Meta:
         ordering: ClassVar[list[str]] = ["-created_at"]
         verbose_name_plural = "facilities"
+        indexes: ClassVar[list[models.Index]] = [
+            GinIndex(
+                fields=["name_normalized"], name="facility_name_trgm", opclasses=["gin_trgm_ops"]
+            )
+        ]
 
     def __str__(self) -> str:
         return self.name
