@@ -21,6 +21,19 @@ export default function DashboardPage() {
         {t("title", { name: me?.full_name || me?.phone || "" })}
       </h1>
 
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Link href="/search" className="block">
+          <Card className="hover:border-brand-500">
+            <IconLabel icon="search">{t("findDoctor")}</IconLabel>
+          </Card>
+        </Link>
+        <Link href="/appointments" className="block">
+          <Card className="hover:border-brand-500">
+            <IconLabel icon="calendar">{t("myAppointments")}</IconLabel>
+          </Card>
+        </Link>
+      </div>
+
       {me?.is_platform_admin && (
         <Link href="/admin" className="block">
           <Card className="hover:border-brand-500">

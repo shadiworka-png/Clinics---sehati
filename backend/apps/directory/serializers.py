@@ -2,10 +2,13 @@
 
 from typing import Any
 
+from django.utils import timezone
 from rest_framework import serializers
 
 from apps.facilities.models import Facility, Service
 from apps.staff.models import StaffMembership, WorkingHours
+
+from .search import our_weekday
 
 
 class PublicHoursSerializer(serializers.ModelSerializer[WorkingHours]):
@@ -59,9 +62,27 @@ class DoctorProfileSerializer(DoctorCardSerializer):
     bio = serializers.SerializerMethodField()
     services = serializers.SerializerMethodField()
     facility_phone = serializers.CharField(source="facility.phone")
+    today = serializers.SerializerMethodField()
 
     class Meta(DoctorCardSerializer.Meta):
-        fields = (*DoctorCardSerializer.Meta.fields, "bio", "services", "facility_phone")
+        fields = (*DoctorCardSerializer.Meta.fields, "bio", "services", "facility_phone", "today")
+
+    def get_today(self, obj: StaffMembership) -> dict[str, Any]:
+        """Today's line, for "join today's queue". Reading never creates a queue."""
+        from apps.booking.models import DoctorQueue, FacilityPolicy
+        from apps.booking.queue import in_line
+
+        day = timezone.localdate()
+        queue = DoctorQueue.objects.filter(doctor=obj, date=day).select_related("current").first()
+        return {
+            "date": day,
+            "works_today": obj.working_hours.filter(weekday=our_weekday(day)).exists(),
+            "remote_queue": FacilityPolicy.for_facility(obj.facility).allow_remote_queue,
+            "queue_id": queue.pk if queue else None,
+            "queue_status": queue.status if queue else DoctorQueue.Status.OPEN,
+            "waiting": in_line(queue).count() if queue else 0,
+            "serving_number": queue.current.queue_number if queue and queue.current else None,
+        }
 
     def get_bio(self, obj: StaffMembership) -> str:
         profile = getattr(obj.user, "doctor_profile", None)

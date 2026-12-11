@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { safeNext } from "@/lib/nav";
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Card, TextField } from "@/components/ui";
 import { ApiError, session } from "@/lib/client";
@@ -42,7 +43,8 @@ export function LoginFlow() {
     }
   }
 
-  const finish = () => router.replace("/dashboard");
+  const next = safeNext(useSearchParams().get("next"));
+  const finish = () => router.replace(next ?? "/dashboard");
 
   const sendCode = (event?: FormEvent) => {
     event?.preventDefault();

@@ -26,6 +26,18 @@ export function AppNav() {
           <Icon name="building" size={18} />
           {t("dashboard")}
         </Link>
+        <Link href="/search" className={link}>
+          <Icon name="search" size={18} />
+          {t("search")}
+        </Link>
+        <Link href="/appointments" className={link}>
+          <Icon name="calendar" size={18} />
+          {t("appointments")}
+        </Link>
+        <Link href="/profile" className={link}>
+          <Icon name="users" size={18} />
+          {t("profile")}
+        </Link>
         {me?.is_platform_admin && (
           <>
             <Link href="/admin" className={link}>
