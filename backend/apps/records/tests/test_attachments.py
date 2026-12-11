@@ -1,6 +1,7 @@
 """Medical files: type from content, 10 MB, encrypted at rest, served only after the access check."""
 
 import io
+from typing import Any
 
 import pytest
 from django.core.files.storage import default_storage
@@ -51,7 +52,7 @@ class Clinic:
         fid = facility_id or self.facility.pk
         return f"/api/v1/facilities/{fid}/patients/{self.patient.pk}/attachments/{tail}"
 
-    def upload(self, data: bytes = PDF, client: APIClient | None = None, **extra: object) -> object:
+    def upload(self, data: bytes = PDF, client: APIClient | None = None, **extra: object) -> Any:
         client = client or client_for(self.doctor_user)
         body = {"file": _file(data), "title": "تحليل دم شامل", **extra}
         return client.post(self.url(), body, format="multipart")
