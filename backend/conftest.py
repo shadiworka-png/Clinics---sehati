@@ -19,8 +19,11 @@ def _run_on_commit_immediately(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture(autouse=True)
 def _clean_cache_and_outbox() -> Iterator[None]:
+    from apps.notifications.push import MemoryPushProvider
+
     cache.clear()
     MemorySMSProvider.outbox.clear()
+    MemoryPushProvider.outbox.clear()
     yield
     cache.clear()
 

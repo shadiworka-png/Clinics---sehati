@@ -125,6 +125,8 @@ ENDPOINTS = [
     E("POST", "/api/v1/appointments/", EVERYONE_SIGNED_IN),
     E("GET", "/api/v1/me/appointments/", EVERYONE_SIGNED_IN),
     E("POST", "/api/v1/ws-ticket/", EVERYONE_SIGNED_IN),
+    E("POST", "/api/v1/me/devices/", EVERYONE_SIGNED_IN),
+    E("DELETE", "/api/v1/me/devices/", EVERYONE_SIGNED_IN),
     E("GET", "/api/v1/admin/facilities/", {"admin"}),
     E("GET", "/api/v1/admin/facilities/{f}/", {"admin"}),
     E("POST", "/api/v1/admin/facilities/{f}/approve/", {"admin"}),

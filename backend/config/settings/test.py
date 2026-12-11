@@ -21,6 +21,7 @@ CELERY_TASK_ALWAYS_EAGER = True
 CELERY_TASK_EAGER_PROPAGATES = True
 LOGGING["root"]["level"] = "WARNING"  # type: ignore[index]  # noqa: F405
 SMS_PROVIDER = "apps.accounts.sms.MemorySMSProvider"
+PUSH_PROVIDER = "apps.notifications.push.MemoryPushProvider"
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {  # noqa: F405
     "auth": "1000/min",
     "anon": "1000/min",

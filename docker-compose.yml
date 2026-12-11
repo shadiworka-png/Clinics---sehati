@@ -57,6 +57,11 @@ services:
     <<: *backend
     command: celery -A config worker --loglevel=INFO
 
+  beat:
+    <<: *backend
+    # Scheduled jobs: appointment reminders, end-of-day no-shows.
+    command: celery -A config beat --loglevel=INFO --schedule /tmp/celerybeat-schedule
+
   web:
     build:
       context: .

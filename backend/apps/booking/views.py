@@ -398,6 +398,11 @@ class FacilityAppointments(APIView):
                 patient_id=patient.pk,
                 source=data["source"],
             )
+            walk_in_at_desk = (
+                data["kind"] == Appointment.Kind.QUEUE and data["source"] == Appointment.Source.DESK
+            )
+            if not walk_in_at_desk:
+                queue.notify_after_commit(appointment, "booked")
         return Response(AppointmentSerializer(appointment).data, status=status.HTTP_201_CREATED)
 
 

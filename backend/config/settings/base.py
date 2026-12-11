@@ -5,6 +5,7 @@ from pathlib import Path
 
 import django_stubs_ext
 import environ
+from celery.schedules import crontab
 
 # Lets type-annotated generics like ModelAdmin[Model] work at runtime.
 django_stubs_ext.monkeypatch()
@@ -39,6 +40,7 @@ INSTALLED_APPS = [
     "apps.patients",
     "apps.directory",
     "apps.booking",
+    "apps.notifications",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -193,6 +195,20 @@ CELERY_TASK_ACKS_LATE = True
 CELERY_TASK_ALWAYS_EAGER = env.bool("CELERY_TASK_ALWAYS_EAGER", default=False)
 CELERY_TASK_TIME_LIMIT = 300
 CELERY_TIMEZONE = TIME_ZONE
+CELERY_BEAT_SCHEDULE = {
+    "send-reminders": {
+        "task": "apps.notifications.tasks.send_reminders",
+        "schedule": 15 * 60,
+    },
+    "close-past-days": {
+        "task": "apps.notifications.tasks.close_past_days",
+        "schedule": crontab(hour=0, minute=15),
+    },
+}
+
+# Notifications
+PUSH_PROVIDER = env("PUSH_PROVIDER", default="apps.notifications.push.LogPushProvider")
+REMINDER_HOURS_BEFORE = env.int("REMINDER_HOURS_BEFORE", default=3)
 
 LOG_LEVEL = env("LOG_LEVEL", default="INFO")
 LOGGING = {

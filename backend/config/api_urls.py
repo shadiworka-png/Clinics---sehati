@@ -6,6 +6,7 @@ from apps.accounts import admin_views
 from apps.booking import views as booking
 from apps.directory import views as directory
 from apps.facilities import views as fac
+from apps.notifications import views as notifications
 from apps.patients import views as pat
 from apps.staff import views as staff
 
@@ -112,6 +113,7 @@ urlpatterns = [
         name="appointment-cancel",
     ),
     path("appointments/<int:pk>/live/", booking.AppointmentLive.as_view(), name="appointment-live"),
+    path("me/devices/", notifications.MyDevices.as_view(), name="my-devices"),
     path("me/appointments/", booking.MyAppointments.as_view(), name="my-appointments"),
     path("specialties/", fac.SpecialtyList.as_view(), name="specialties"),
     path("me/patient/", pat.MyPatientProfile.as_view(), name="my-patient"),

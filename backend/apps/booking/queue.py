@@ -40,9 +40,18 @@ def get_queue(doctor: StaffMembership, day: date, *, lock: bool = False) -> Doct
 def touch(queue: DoctorQueue) -> None:
     DoctorQueue.objects.filter(pk=queue.pk).update(version=F("version") + 1)
     queue.refresh_from_db(fields=["version", "current", "status", "last_number"])
-    from . import live  # local import: live depends on this module
+    from apps.notifications.tasks import queue_alerts
+
+    from . import live
 
     live.queue_changed(queue)
+    queue_alerts.delay(queue.pk)
+
+
+def notify_after_commit(appointment: Appointment, kind: str, *, sms_allowed: bool = True) -> None:
+    from apps.notifications.tasks import notify
+
+    transaction.on_commit(lambda: notify.delay(appointment.pk, kind, sms_allowed))
 
 
 def log(
@@ -144,6 +153,18 @@ def join(
         _assign_number(queue, appointment)
         appointment.save()
         log(queue, QueueEvent.Action.JOIN, by, appointment)
+        if online and in_line(queue).filter(queue_key__lt=now).count() <= 3:
+            # Already near the front and the screen says so: no "your turn is near" later.
+            from apps.notifications.models import Notification
+
+            Notification.objects.create(
+                appointment=appointment,
+                user=by,
+                kind=Notification.Kind.THREE_AHEAD,
+                channel=Notification.Channel.PUSH,
+                status=Notification.Status.SKIPPED,
+                detail="near the front when joining",
+            )
         transaction.on_commit(lambda: touch(queue))
     return appointment
 
@@ -212,6 +233,8 @@ def call(appointment: Appointment, by: User, *, at: datetime | None = None) -> A
 
 
 def _call(queue: DoctorQueue, appt: Appointment, by: User, at: datetime) -> None:
+    # Patients already in the waiting room see the screen; SMS only for those not arrived yet.
+    notify_after_commit(appt, "your_turn", sms_allowed=appt.status == Appointment.Status.BOOKED)
     appt.status = Appointment.Status.CALLED
     appt.called_at = at
     appt.checked_in_at = appt.checked_in_at or at
@@ -285,6 +308,7 @@ def desk_cancel(
         appt.cancel_reason = reason[:200]
         appt.save(update_fields=["status", "cancelled_by", "cancelled_at", "cancel_reason"])
         log(queue, QueueEvent.Action.CANCEL, by, appt, at=at)
+        notify_after_commit(appt, "facility_cancelled")
         transaction.on_commit(lambda: touch(queue))
     return appt
 
