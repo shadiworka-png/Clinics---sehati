@@ -53,7 +53,7 @@ def test_malformed_incoming_request_id_is_replaced(api_client: APIClient) -> Non
 def test_large_responses_are_gzip_compressed(api_client: APIClient) -> None:
     from django.contrib.auth import get_user_model
 
-    admin = get_user_model().objects.create_superuser("admin", "admin@example.test", "x-pass-123")
+    admin = get_user_model().objects.create_superuser("771234567", password="x-pass-12345")
     api_client.force_authenticate(admin)
     response = api_client.get("/api/schema/", HTTP_ACCEPT_ENCODING="gzip")
     assert response.status_code == 200

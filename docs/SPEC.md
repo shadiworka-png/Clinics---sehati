@@ -104,17 +104,26 @@ Modular Django apps per domain, type hints, ruff, black, mypy, OpenAPI docs.
 | Auth | phone + SMS OTP, JWT (SimpleJWT) |
 | Jobs | Celery + Redis |
 | Notifications | SMS gateway interface (mock in dev), Firebase push |
-| Storage | S3-compatible; **[Decision]** MinIO in dev compose from Phase 1 (first file upload) |
+| Storage | S3-compatible in staging/production. **[Decision]** Development uses local disk (MinIO community edition was archived in 2025). Sensitive files are encrypted by the app before storage. |
 | Dev env | Docker Compose |
 | Tests | pytest, Playwright |
 | CI | GitHub Actions: lint, type checks, tests, pip-audit, npm audit, gitleaks |
 
 ## 6. Open questions
 
-1. **[Open] Hosting and data residency.** Cloud outside Yemen or a server in-country? Any legal requirement for data to stay in Yemen? Needed by Phase 8; affects backups and TLS setup.
+1. **[Open] Hosting and data residency** (also decides the S3-compatible storage provider). Cloud outside Yemen or a server in-country? Any legal requirement for data to stay in Yemen? Needed by Phase 8; affects backups and TLS setup.
 2. **[Open] SMS gateway provider** for Yemen (needed before pilot; mock until then).
 3. **[Open] Mobile wallet providers** (Phase 7).
 4. **[Open] Digit style** (see 4.2).
 5. **[Open] ICD-10 Arabic labels source** (Phase 4).
 6. **[Open] Drug catalog source** for Yemen (Phase 6).
 7. **[Open] District list** for Taiz (Phase 2 search): official list to seed.
+
+## 7. Phase 1 decisions (owner, 2026-12-10)
+
+- License documents: any of Health Office license, commercial registration, ID; one or more files.
+- Districts: fixed official list of the 23 Taiz districts.
+- Specialties: standard Arabic list (32), editable by admins later.
+- Admin verifies facilities only, not each doctor's license number.
+- Dependents: no age limit (children and elderly parents).
+- Service prices: fixed price per service, whole Yemeni Rials.

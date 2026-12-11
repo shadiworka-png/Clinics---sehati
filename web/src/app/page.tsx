@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { PageShell } from "@/components/PageShell";
 import { SystemStatus } from "@/components/SystemStatus";
 import { Card, IconLabel, type IconName } from "@/components/ui";
@@ -23,6 +24,14 @@ export default async function HomePage() {
         <p className="inline-block rounded-full bg-brand-100 px-3 py-1 text-sm font-medium text-brand-700">
           {t("pilot")}
         </p>
+        <div>
+          <Link
+            href="/login"
+            className="inline-flex min-h-12 items-center rounded-xl bg-brand-600 px-5 font-medium text-white hover:bg-brand-700"
+          >
+            {t("login")}
+          </Link>
+        </div>
       </section>
 
       <section className="mt-6 grid gap-3 sm:grid-cols-2" aria-label={t("title")}>

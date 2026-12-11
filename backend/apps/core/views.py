@@ -21,6 +21,7 @@ class HealthView(APIView):
 
     permission_classes = [AllowAny]
     authentication_classes: list[type] = []
+    throttle_classes: list[type] = []  # probes must never be rate limited
 
     @extend_schema(responses={200: _HealthSerializer, 503: _HealthSerializer})
     def get(self, request: Request) -> Response:
@@ -40,6 +41,7 @@ class LivenessView(APIView):
 
     permission_classes = [AllowAny]
     authentication_classes: list[type] = []
+    throttle_classes: list[type] = []  # probes must never be rate limited
 
     @extend_schema(
         responses=inline_serializer(name="Liveness", fields={"status": serializers.CharField()})

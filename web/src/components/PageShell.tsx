@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Icon } from "./ui";
 
-export async function PageShell({ children }: { children: ReactNode }) {
+export async function PageShell({ children, nav }: { children: ReactNode; nav?: ReactNode }) {
   const t = await getTranslations();
   return (
     <div className="flex min-h-dvh flex-col">
@@ -15,6 +15,7 @@ export async function PageShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
+      {nav}
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
       <footer className="border-t border-line py-4 text-center text-sm text-ink-muted">
         {t("footer.rights", { year: new Date().getFullYear() })}

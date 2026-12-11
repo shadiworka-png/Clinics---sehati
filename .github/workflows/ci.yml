@@ -75,6 +75,69 @@ jobs:
       - name: Dependency vulnerability scan
         run: npm audit --omit=dev --audit-level=high
 
+  e2e:
+    name: End-to-end (backend + web)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: sehati
+          POSTGRES_USER: sehati
+          POSTGRES_PASSWORD: sehati
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sehati" --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      DATABASE_URL: postgres://sehati:sehati@localhost:5432/sehati
+      REDIS_URL: redis://localhost:6379/0
+      SMS_PROVIDER: apps.accounts.sms.FileSMSProvider
+      SMS_OUTBOX_FILE: /tmp/sehati-sms-outbox.jsonl
+      CELERY_TASK_ALWAYS_EAGER: "true"
+      THROTTLE_AUTH: 200/min
+      API_INTERNAL_URL: http://localhost:8000
+      E2E_BACKEND_DIR: ${{ github.workspace }}/backend
+      E2E_BASE_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Throwaway keys for this run
+        run: |
+          echo "FIELD_ENCRYPTION_KEYS=$(python3 -c 'import base64,os;print(base64.urlsafe_b64encode(os.urandom(32)).decode())')" >> "$GITHUB_ENV"
+          echo "DJANGO_SECRET_KEY=$(python3 -c 'import secrets;print(secrets.token_urlsafe(50))')" >> "$GITHUB_ENV"
+      - name: Start backend
+        working-directory: backend
+        run: |
+          uv sync --frozen
+          uv run python manage.py migrate --noinput
+          nohup uv run python manage.py runserver 8000 > /tmp/django.log 2>&1 &
+      - name: Build and start web
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          nohup npm start -- -p 3000 > /tmp/next.log 2>&1 &
+          npx playwright install --with-deps chromium
+          for i in $(seq 1 30); do curl -sf localhost:8000/api/health/ && curl -sf -o /dev/null localhost:3000 && break; sleep 2; done
+      - name: Run end-to-end tests
+        working-directory: web
+        run: npx playwright test --project=desktop
+      - name: Server logs on failure
+        if: failure()
+        run: tail -n 100 /tmp/django.log /tmp/next.log
+
   docker:
     name: Docker images build
     runs-on: ubuntu-latest

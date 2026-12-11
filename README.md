@@ -6,7 +6,7 @@ Digital health platform for Yemen (pilot: Taiz). Connects patients, clinics, lab
 - Phase plans: [`docs/plans/`](docs/plans/)
 - Changes: [`docs/CHANGELOG.md`](docs/CHANGELOG.md)
 
-**Status:** Phase 0 (foundation) complete, awaiting owner approval.
+**Status:** Phase 1 (accounts, roles, facilities) complete, awaiting owner approval.
 
 ## Repository layout
 
@@ -34,6 +34,27 @@ docker compose up --build
 | API docs (dev only) | http://localhost:8000/api/docs/ |
 
 The home page shows a "حالة النظام" (system status) card that turns green when the API, database and Redis are healthy. Migrations run automatically when the backend starts.
+
+### Demo data and first login
+
+```bash
+docker compose exec backend python manage.py seed_demo
+```
+
+This loads fake data: an approved clinic with three doctors and a receptionist, a lab waiting for review, and patients including one possible duplicate. All phone numbers are fake (`+96770000xxxx`).
+
+| Who | Phone to type on the login page |
+|---|---|
+| Platform admin | `700000001` |
+| Clinic owner | `700000010` |
+| Lab owner (pending review) | `700000011` |
+| Receptionist | `700000030` |
+| Doctor | `700000020` |
+
+In development, SMS codes are printed in the worker log: `docker compose logs -f worker | grep "DEV SMS"`.
+Admins and owners are asked to set up an authenticator app (Google Authenticator, Microsoft Authenticator, etc.) on first login.
+
+To create the first real admin on a server: `python manage.py create_platform_admin --phone 7XXXXXXXX --name "..."`.
 
 ## Run without Docker
 
@@ -76,6 +97,24 @@ cd backend
 uv export --frozen --no-dev --no-emit-project -o requirements.txt
 uv export --frozen --only-dev --no-emit-project -o requirements-dev.txt
 ```
+
+## End-to-end test
+
+The full Phase 1 flow (owner registers → admin approves → owner adds staff → receptionist signs in) runs against a real backend:
+
+```bash
+# backend with SMS_PROVIDER=apps.accounts.sms.FileSMSProvider and CELERY_TASK_ALWAYS_EAGER=true, then:
+cd web
+E2E_BACKEND_DIR=../backend E2E_BASE_URL=http://localhost:3000 npx playwright test
+```
+
+CI runs this in the "End-to-end" job.
+
+## Architecture notes
+
+- Browser → Next.js only. The Next.js server keeps JWTs in httpOnly cookies and proxies `/api/backend/*` to Django `/api/v1/*`.
+- Django enforces every permission; the web app never decides access.
+- Set `TRUSTED_PROXY_NETWORKS` to the web server / reverse proxy addresses so rate limits see real client IPs.
 
 ## Conventions
 

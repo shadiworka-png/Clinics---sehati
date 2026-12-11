@@ -35,3 +35,11 @@ test("no horizontal scroll on small screens", async ({ page }) => {
   );
   expect(overflow).toBe(false);
 });
+
+test("security headers are sent", async ({ request }) => {
+  const response = await request.get("/");
+  const csp = response.headers()["content-security-policy"] ?? "";
+  expect(csp).toContain("default-src 'self'");
+  expect(csp).toContain("frame-ancestors 'none'");
+  expect(response.headers()["x-frame-options"]).toBe("DENY");
+});
