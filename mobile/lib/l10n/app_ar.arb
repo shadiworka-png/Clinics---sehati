@@ -139,5 +139,75 @@
   "weekday3": "الثلاثاء",
   "weekday4": "الأربعاء",
   "weekday5": "الخميس",
-  "weekday6": "الجمعة"
+  "weekday6": "الجمعة",
+  "navHome": "الرئيسية",
+  "navAppointments": "مواعيدي",
+  "navAccount": "حسابي",
+  "bookTitle": "احجز",
+  "bookTime": "موعد بوقت محدد",
+  "joinQueue": "طابور اليوم",
+  "service": "الخدمة",
+  "noService": "كشف عام",
+  "day": "اليوم",
+  "today": "اليوم",
+  "tomorrow": "غدًا",
+  "chooseSlot": "اختر الوقت",
+  "noSlots": "لا توجد مواعيد متاحة في هذا اليوم. جرّب يومًا آخر.",
+  "forWhom": "الحجز لـ",
+  "self": "لي أنا",
+  "loginToBook": "سجّل الدخول لإتمام الحجز",
+  "profileRequired": "أكمل ملفك الشخصي أولًا (الاسم وتاريخ الميلاد) ثم عد للحجز.",
+  "completeProfile": "إكمال الملف",
+  "confirmBooking": "تأكيد الحجز",
+  "confirmJoin": "تأكيد الانضمام",
+  "remoteQueueOff": "هذه المنشأة لا تتيح الانضمام للطابور عن بُعد. يمكنك الحجز بموعد أو الحضور مباشرة.",
+  "queuePaused": "الطابور متوقف مؤقتًا الآن.",
+  "queueClosed": "الطابور مغلق اليوم.",
+  "bookingCheckAfterDrop": "انقطع الاتصال أثناء الحجز. تحققنا من مواعيدك قبل المحاولة من جديد.",
+  "appointmentsTitle": "مواعيدي",
+  "upcoming": "القادمة",
+  "past": "السابقة",
+  "noAppointments": "لا توجد مواعيد.",
+  "findDoctor": "ابحث عن طبيب",
+  "cancelBooking": "إلغاء الحجز",
+  "cancelConfirm": "هل تريد إلغاء هذا الحجز؟",
+  "cancelYes": "نعم، ألغِ الحجز",
+  "cancelNo": "لا",
+  "cancelled": "تم إلغاء الحجز",
+  "cancelHint": "يمكن الإلغاء حتى موعد الإلغاء المسموح في المنشأة.",
+  "booked": "تم الحجز بنجاح",
+  "yourNumber": "رقمك {number}",
+  "@yourNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "atTime": "الساعة {time}",
+  "@atTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "forPatient": "المريض: {name}",
+  "@forPatient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "followTurn": "تابع دورك",
+  "kindScheduled": "موعد محدد",
+  "kindQueue": "طابور اليوم",
+  "statusBooked": "محجوز",
+  "statusCheckedIn": "حاضر",
+  "statusCalled": "تم النداء",
+  "statusInConsultation": "عند الطبيب",
+  "statusDone": "انتهى",
+  "statusCancelled": "ملغى",
+  "statusNoShow": "لم يحضر"
 }

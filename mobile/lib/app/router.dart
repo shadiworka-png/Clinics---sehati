@@ -1,19 +1,58 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../auth/auth_controller.dart';
+import '../l10n/gen/app_localizations.dart';
+import '../screens/appointment_screen.dart';
+import '../screens/appointments_screen.dart';
 import '../screens/doctor_screen.dart';
 import '../screens/facility_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/search_screen.dart';
+import 'providers.dart';
 
 int _id(GoRouterState state) =>
     int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
 
+/// Pages that show the patient's own data.
+bool needsSignIn(String path) =>
+    path.startsWith('/appointments') || path.startsWith('/account');
+
 final routerProvider = Provider<GoRouter>((ref) {
+  // Checked on each navigation. (Refreshing the router on every sign-in change would
+  // rebuild the pages on the stack, including the login screen in mid-flow.)
   return GoRouter(
+    redirect: (context, state) {
+      final auth = ref.read(authProvider);
+      if (auth is SignedOut && needsSignIn(state.uri.path)) {
+        return Uri(
+          path: '/login',
+          queryParameters: {'next': state.uri.toString()},
+        ).toString();
+      }
+      return null;
+    },
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
+      ShellRoute(
+        builder: (context, state, child) =>
+            _Shell(location: state.uri.path, child: child),
+        routes: [
+          GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
+          GoRoute(
+            path: '/appointments',
+            builder: (context, state) => const AppointmentsScreen(),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/appointments/:id',
+        builder: (context, state) => AppointmentScreen(
+          id: _id(state),
+          justBooked: state.uri.queryParameters['new'] == '1',
+        ),
+      ),
       GoRoute(
         path: '/login',
         builder: (context, state) =>
@@ -39,3 +78,39 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+class _Shell extends StatelessWidget {
+  const _Shell({required this.location, required this.child});
+
+  final String location;
+  final Widget child;
+
+  static const _tabs = ['/', '/appointments'];
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final index = _tabs.indexOf(location).clamp(0, _tabs.length - 1);
+    return Scaffold(
+      body: child,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: index,
+        onDestinationSelected: (i) => context.go(_tabs[i]),
+        destinations: [
+          NavigationDestination(
+            key: const Key('tab-home'),
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home),
+            label: t.navHome,
+          ),
+          NavigationDestination(
+            key: const Key('tab-appointments'),
+            icon: const Icon(Icons.event_note_outlined),
+            selectedIcon: const Icon(Icons.event_note),
+            label: t.navAppointments,
+          ),
+        ],
+      ),
+    );
+  }
+}

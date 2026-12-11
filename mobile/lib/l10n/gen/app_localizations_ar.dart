@@ -261,4 +261,160 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get weekday6 => 'الجمعة';
+
+  @override
+  String get navHome => 'الرئيسية';
+
+  @override
+  String get navAppointments => 'مواعيدي';
+
+  @override
+  String get navAccount => 'حسابي';
+
+  @override
+  String get bookTitle => 'احجز';
+
+  @override
+  String get bookTime => 'موعد بوقت محدد';
+
+  @override
+  String get joinQueue => 'طابور اليوم';
+
+  @override
+  String get service => 'الخدمة';
+
+  @override
+  String get noService => 'كشف عام';
+
+  @override
+  String get day => 'اليوم';
+
+  @override
+  String get today => 'اليوم';
+
+  @override
+  String get tomorrow => 'غدًا';
+
+  @override
+  String get chooseSlot => 'اختر الوقت';
+
+  @override
+  String get noSlots => 'لا توجد مواعيد متاحة في هذا اليوم. جرّب يومًا آخر.';
+
+  @override
+  String get forWhom => 'الحجز لـ';
+
+  @override
+  String get self => 'لي أنا';
+
+  @override
+  String get loginToBook => 'سجّل الدخول لإتمام الحجز';
+
+  @override
+  String get profileRequired =>
+      'أكمل ملفك الشخصي أولًا (الاسم وتاريخ الميلاد) ثم عد للحجز.';
+
+  @override
+  String get completeProfile => 'إكمال الملف';
+
+  @override
+  String get confirmBooking => 'تأكيد الحجز';
+
+  @override
+  String get confirmJoin => 'تأكيد الانضمام';
+
+  @override
+  String get remoteQueueOff =>
+      'هذه المنشأة لا تتيح الانضمام للطابور عن بُعد. يمكنك الحجز بموعد أو الحضور مباشرة.';
+
+  @override
+  String get queuePaused => 'الطابور متوقف مؤقتًا الآن.';
+
+  @override
+  String get queueClosed => 'الطابور مغلق اليوم.';
+
+  @override
+  String get bookingCheckAfterDrop =>
+      'انقطع الاتصال أثناء الحجز. تحققنا من مواعيدك قبل المحاولة من جديد.';
+
+  @override
+  String get appointmentsTitle => 'مواعيدي';
+
+  @override
+  String get upcoming => 'القادمة';
+
+  @override
+  String get past => 'السابقة';
+
+  @override
+  String get noAppointments => 'لا توجد مواعيد.';
+
+  @override
+  String get findDoctor => 'ابحث عن طبيب';
+
+  @override
+  String get cancelBooking => 'إلغاء الحجز';
+
+  @override
+  String get cancelConfirm => 'هل تريد إلغاء هذا الحجز؟';
+
+  @override
+  String get cancelYes => 'نعم، ألغِ الحجز';
+
+  @override
+  String get cancelNo => 'لا';
+
+  @override
+  String get cancelled => 'تم إلغاء الحجز';
+
+  @override
+  String get cancelHint => 'يمكن الإلغاء حتى موعد الإلغاء المسموح في المنشأة.';
+
+  @override
+  String get booked => 'تم الحجز بنجاح';
+
+  @override
+  String yourNumber(int number) {
+    return 'رقمك $number';
+  }
+
+  @override
+  String atTime(String time) {
+    return 'الساعة $time';
+  }
+
+  @override
+  String forPatient(String name) {
+    return 'المريض: $name';
+  }
+
+  @override
+  String get followTurn => 'تابع دورك';
+
+  @override
+  String get kindScheduled => 'موعد محدد';
+
+  @override
+  String get kindQueue => 'طابور اليوم';
+
+  @override
+  String get statusBooked => 'محجوز';
+
+  @override
+  String get statusCheckedIn => 'حاضر';
+
+  @override
+  String get statusCalled => 'تم النداء';
+
+  @override
+  String get statusInConsultation => 'عند الطبيب';
+
+  @override
+  String get statusDone => 'انتهى';
+
+  @override
+  String get statusCancelled => 'ملغى';
+
+  @override
+  String get statusNoShow => 'لم يحضر';
 }

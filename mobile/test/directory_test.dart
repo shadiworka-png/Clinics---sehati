@@ -46,10 +46,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('د. منى أحمد العبسي'), findsOneWidget);
     expect(find.text('في الطابور الآن: 4'), findsOneWidget);
-    expect(find.text('معلم قريب: بجوار البريد'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('3000 ريال · 15 دقيقة'), 200);
-    expect(find.text('3000 ريال · 15 دقيقة'), findsOneWidget);
-    expect(find.text('السبت'), findsOneWidget);
+    await scrollTo(tester, find.text('معلم قريب: بجوار البريد'));
+    await scrollTo(tester, find.text('السبت'));
+    await scrollTo(tester, find.text('3000 ريال · 15 دقيقة'));
   });
 
   testWidgets('specialty chips on the home screen open a filtered search', (

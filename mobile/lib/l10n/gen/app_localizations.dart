@@ -510,6 +510,300 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الجمعة'**
   String get weekday6;
+
+  /// No description provided for @navHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرئيسية'**
+  String get navHome;
+
+  /// No description provided for @navAppointments.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيدي'**
+  String get navAppointments;
+
+  /// No description provided for @navAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابي'**
+  String get navAccount;
+
+  /// No description provided for @bookTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'احجز'**
+  String get bookTitle;
+
+  /// No description provided for @bookTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد بوقت محدد'**
+  String get bookTime;
+
+  /// No description provided for @joinQueue.
+  ///
+  /// In ar, this message translates to:
+  /// **'طابور اليوم'**
+  String get joinQueue;
+
+  /// No description provided for @service.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخدمة'**
+  String get service;
+
+  /// No description provided for @noService.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف عام'**
+  String get noService;
+
+  /// No description provided for @day.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get day;
+
+  /// No description provided for @today.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get today;
+
+  /// No description provided for @tomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'غدًا'**
+  String get tomorrow;
+
+  /// No description provided for @chooseSlot.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الوقت'**
+  String get chooseSlot;
+
+  /// No description provided for @noSlots.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مواعيد متاحة في هذا اليوم. جرّب يومًا آخر.'**
+  String get noSlots;
+
+  /// No description provided for @forWhom.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجز لـ'**
+  String get forWhom;
+
+  /// No description provided for @self.
+  ///
+  /// In ar, this message translates to:
+  /// **'لي أنا'**
+  String get self;
+
+  /// No description provided for @loginToBook.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول لإتمام الحجز'**
+  String get loginToBook;
+
+  /// No description provided for @profileRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل ملفك الشخصي أولًا (الاسم وتاريخ الميلاد) ثم عد للحجز.'**
+  String get profileRequired;
+
+  /// No description provided for @completeProfile.
+  ///
+  /// In ar, this message translates to:
+  /// **'إكمال الملف'**
+  String get completeProfile;
+
+  /// No description provided for @confirmBooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الحجز'**
+  String get confirmBooking;
+
+  /// No description provided for @confirmJoin.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الانضمام'**
+  String get confirmJoin;
+
+  /// No description provided for @remoteQueueOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه المنشأة لا تتيح الانضمام للطابور عن بُعد. يمكنك الحجز بموعد أو الحضور مباشرة.'**
+  String get remoteQueueOff;
+
+  /// No description provided for @queuePaused.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطابور متوقف مؤقتًا الآن.'**
+  String get queuePaused;
+
+  /// No description provided for @queueClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطابور مغلق اليوم.'**
+  String get queueClosed;
+
+  /// No description provided for @bookingCheckAfterDrop.
+  ///
+  /// In ar, this message translates to:
+  /// **'انقطع الاتصال أثناء الحجز. تحققنا من مواعيدك قبل المحاولة من جديد.'**
+  String get bookingCheckAfterDrop;
+
+  /// No description provided for @appointmentsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيدي'**
+  String get appointmentsTitle;
+
+  /// No description provided for @upcoming.
+  ///
+  /// In ar, this message translates to:
+  /// **'القادمة'**
+  String get upcoming;
+
+  /// No description provided for @past.
+  ///
+  /// In ar, this message translates to:
+  /// **'السابقة'**
+  String get past;
+
+  /// No description provided for @noAppointments.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مواعيد.'**
+  String get noAppointments;
+
+  /// No description provided for @findDoctor.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن طبيب'**
+  String get findDoctor;
+
+  /// No description provided for @cancelBooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الحجز'**
+  String get cancelBooking;
+
+  /// No description provided for @cancelConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد إلغاء هذا الحجز؟'**
+  String get cancelConfirm;
+
+  /// No description provided for @cancelYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، ألغِ الحجز'**
+  String get cancelYes;
+
+  /// No description provided for @cancelNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا'**
+  String get cancelNo;
+
+  /// No description provided for @cancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء الحجز'**
+  String get cancelled;
+
+  /// No description provided for @cancelHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن الإلغاء حتى موعد الإلغاء المسموح في المنشأة.'**
+  String get cancelHint;
+
+  /// No description provided for @booked.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحجز بنجاح'**
+  String get booked;
+
+  /// No description provided for @yourNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقمك {number}'**
+  String yourNumber(int number);
+
+  /// No description provided for @atTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'الساعة {time}'**
+  String atTime(String time);
+
+  /// No description provided for @forPatient.
+  ///
+  /// In ar, this message translates to:
+  /// **'المريض: {name}'**
+  String forPatient(String name);
+
+  /// No description provided for @followTurn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع دورك'**
+  String get followTurn;
+
+  /// No description provided for @kindScheduled.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد محدد'**
+  String get kindScheduled;
+
+  /// No description provided for @kindQueue.
+  ///
+  /// In ar, this message translates to:
+  /// **'طابور اليوم'**
+  String get kindQueue;
+
+  /// No description provided for @statusBooked.
+  ///
+  /// In ar, this message translates to:
+  /// **'محجوز'**
+  String get statusBooked;
+
+  /// No description provided for @statusCheckedIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاضر'**
+  String get statusCheckedIn;
+
+  /// No description provided for @statusCalled.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النداء'**
+  String get statusCalled;
+
+  /// No description provided for @statusInConsultation.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند الطبيب'**
+  String get statusInConsultation;
+
+  /// No description provided for @statusDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى'**
+  String get statusDone;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغى'**
+  String get statusCancelled;
+
+  /// No description provided for @statusNoShow.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يحضر'**
+  String get statusNoShow;
 }
 
 class _AppLocalizationsDelegate

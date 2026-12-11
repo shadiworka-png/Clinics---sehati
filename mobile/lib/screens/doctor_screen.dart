@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/theme.dart';
+import '../booking/booking_panel.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../models/directory.dart';
 import '../widgets/cached_view.dart';
@@ -18,9 +19,10 @@ class DoctorScreen extends StatelessWidget {
       appBar: AppBar(),
       body: CachedView(
         path: 'public/doctors/$id/',
-        builder: (context, data) => DoctorDetails(
-          DoctorProfile.fromJson(data! as Map<String, dynamic>),
-        ),
+        builder: (context, data) {
+          final doctor = DoctorProfile.fromJson(data! as Map<String, dynamic>);
+          return DoctorDetails(doctor, booking: BookingPanel(doctor));
+        },
       ),
     );
   }

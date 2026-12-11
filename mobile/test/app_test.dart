@@ -8,14 +8,14 @@ void main() {
   testWidgets('app is Arabic and right-to-left', (tester) async {
     await Harness().pump(tester);
     expect(find.text('صحتي'), findsWidgets);
-    final context = tester.element(find.byType(Scaffold));
+    final context = tester.element(find.byType(Scaffold).first);
     expect(Directionality.of(context), TextDirection.rtl);
     expect(Localizations.localeOf(context).languageCode, 'ar');
   });
 
   testWidgets('uses the Arabic font from the web design', (tester) async {
     await Harness().pump(tester);
-    final context = tester.element(find.byType(Scaffold));
+    final context = tester.element(find.byType(Scaffold).first);
     expect(Theme.of(context).textTheme.bodyMedium?.fontFamily, fontFamily);
   });
 

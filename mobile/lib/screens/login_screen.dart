@@ -116,13 +116,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
   }
 
+  /// Back to where sign-in was asked for (e.g. the doctor page), or to [LoginScreen.next].
   void _done() {
     final next = widget.next;
-    context.go(
-      next != null && next.startsWith('/') && !next.startsWith('//')
-          ? next
-          : '/',
-    );
+    final safe = next != null && next.startsWith('/') && !next.startsWith('//');
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(safe ? next : '/');
+    }
   }
 
   @override

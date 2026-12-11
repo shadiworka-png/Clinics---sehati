@@ -49,3 +49,7 @@ class Harness {
     }
   }
 }
+
+/// Scrolls the page's main list (not the day picker) until [finder] is on screen.
+Future<void> scrollTo(WidgetTester tester, Finder finder) => tester
+    .scrollUntilVisible(finder, 200, scrollable: find.byType(Scrollable).first);
