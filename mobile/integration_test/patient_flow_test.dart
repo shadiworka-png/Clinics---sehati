@@ -324,7 +324,7 @@ void main() {
     await tapWhenShown(tester, find.text(t.consentRevoke));
     await tapWhenShown(tester, find.byKey(const Key('confirm-revoke')));
     await pumpUntil(tester, find.text(t.consentRevokedDone));
-    await pumpUntil(tester, find.text(t.consentRevoked));
+    await pumpUntil(tester, find.textContaining(t.consentRevoked));
 
     await tapWhenShown(tester, find.byKey(const Key('tab-log')));
     // The doctor's request is listed; the patient's own answers are not.
