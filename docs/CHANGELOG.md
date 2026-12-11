@@ -2,6 +2,25 @@
 
 All notable changes to Sehati are recorded here, by phase.
 
+## Phase 4: Unified medical record and consent (awaiting owner approval)
+
+### Added
+- Medical record (`apps/records`): medical profile, visits with ICD-10 diagnoses, addenda, versions of every edit, encrypted attachments, visit templates. All free text is encrypted.
+- ICD-10 starter list of 451 common conditions with Arabic labels, spelling-tolerant search in Arabic, English or by code; admins add and edit codes.
+- Consent: the patient grants a whole facility or one doctor, until revoked or for 24 hours, and revokes at any time. At the clinic the doctor asks and the patient gets an SMS code (and an in-app request they can accept).
+- Emergency access: 24 hours, read-only, with a written reason, SMS to the patient, admin review, and "not justified" outcomes shown to the facility owner.
+- Patient API and pages: whole record, own uploads, consents, pending requests and "who viewed my record", also for family members.
+- Web: doctor's "today" list and visit screen (allergies first, history by access level, consent by SMS code, emergency button, visit form with templates and ICD-10 search, files), patient "سجلي الطبي", admin emergency review, owner "الدخول الطارئ" tab.
+- App: "سجلي الطبي" with profile, visits, files list, consents, requests and access log; 4-digit PIN plus fingerprint lock; screenshots blocked on medical screens; consent and emergency notifications open the record.
+- Tests: 1,063 backend tests in total (the permission matrix covers every route × 9 roles), a full Playwright flow across two clinics, 13 new app widget tests and an extended emulator flow.
+- `seed_demo`: a second clinic ("مستوصف السلام", doctor `700000024` on duty all day) and a short fake history for the demo patient.
+- Phase 4 security review in `docs/security/phase-4-review.md`.
+
+### Changed
+- `GET /api/v1/me/facilities/` includes `doctor_id` for the caller's doctor role.
+- New setting `OTP_REQUESTS_PER_IP` (default 10).
+- Android: `MainActivity` is a `FlutterFragmentActivity` (needed by the fingerprint prompt) and the launch themes are AppCompat.
+
 ## Phase 3: Patient mobile app (approved 2026-12-11)
 
 ### Added

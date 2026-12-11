@@ -6,7 +6,7 @@ Digital health platform for Yemen (pilot: Taiz). Connects patients, clinics, lab
 - Phase plans: [`docs/plans/`](docs/plans/)
 - Changes: [`docs/CHANGELOG.md`](docs/CHANGELOG.md)
 
-**Status:** Phases 0–3 approved. Phase 4 (medical record and consent) plan awaiting owner approval.
+**Status:** Phases 0–3 approved. Phase 4 (medical record and consent) built, awaiting owner approval.
 
 ## Repository layout
 
@@ -79,6 +79,16 @@ flutter build apk --release --split-per-abi --dart-define=API_BASE_URL=https://a
 ```
 
 Sign in as the patient `700000050`, find "د. أنور ناجي الأغبري", join today's queue for the child, then press "التالي" on the web front desk (receptionist `700000030`) and watch the app. Push notifications need the owner's Firebase project; add `--dart-define=FIREBASE_API_KEY=… FIREBASE_APP_ID=… FIREBASE_PROJECT_ID=… FIREBASE_SENDER_ID=…` to the build (CI takes them from the repository secrets of the same names) and set `FCM_PROJECT_ID` and `FCM_CREDENTIALS_JSON` on the backend. Without them the app works and notifications go by SMS.
+
+### Try Phase 4 (medical record and consent)
+
+1. Sign in on the web as the patient `700000050` and open "سجلي الطبي": a past visit, allergies and the access log.
+2. Join today's queue with "د. أنور ناجي الأغبري" (clinic مجمع الأمل) and with "د. هشام علي الصلوي" (clinic مستوصف السلام).
+3. Sign in as `700000023`, open the clinic, press "عيادتي اليوم", open the patient and record a visit with a diagnosis and a file.
+4. Sign in as `700000024` at the other clinic: only that clinic's notes are visible. Press "طلب الاطلاع على السجل", read the code from the worker log (`DEV SMS`) and enter it; the whole record appears. Revoke from the patient's "من يحق له الاطلاع" tab and it disappears again.
+5. Try "دخول طارئ" as the second doctor, then review it as the admin at `/admin/emergency`.
+
+In the app, "سجلي الطبي" is in the account tab; the first visit asks you to choose a 4-digit PIN.
 
 ## Run without Docker
 
