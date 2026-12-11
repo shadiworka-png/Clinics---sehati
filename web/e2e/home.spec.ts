@@ -43,3 +43,17 @@ test("security headers are sent", async ({ request }) => {
   expect(csp).toContain("frame-ancestors 'none'");
   expect(response.headers()["x-frame-options"]).toBe("DENY");
 });
+
+test("doctor page has no horizontal scroll on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/search");
+  await page.waitForLoadState("networkidle");
+  const card = page.getByTestId("doctor-card").first();
+  test.skip((await card.count()) === 0, "needs demo data");
+  await card.click();
+  await page.getByTestId("booking-panel").waitFor();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});

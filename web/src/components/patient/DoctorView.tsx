@@ -19,7 +19,7 @@ export function DoctorView({ id, signedIn }: { id: number; signedIn: boolean }) 
 
   return (
     <div className="grid gap-5 lg:grid-cols-[1fr_24rem]">
-      <div className="space-y-4">
+      <div className="min-w-0 space-y-4">
         <header className="space-y-1">
           <h1 className="text-2xl font-bold">{doctor.full_name}</h1>
           <p className="text-lg text-brand-700">
@@ -85,7 +85,7 @@ export function DoctorView({ id, signedIn }: { id: number; signedIn: boolean }) 
           </Card>
         )}
       </div>
-      <div>
+      <div className="min-w-0">
         <BookingPanel doctor={doctor} signedIn={signedIn} />
       </div>
     </div>

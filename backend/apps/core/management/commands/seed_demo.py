@@ -77,6 +77,19 @@ class Command(BaseCommand):
                         start_time=time(8),
                         end_time=time(13),
                     )
+        # An emergency doctor on duty around the clock: lets demos and E2E tests use today's
+        # queue at any hour.
+        er_user = self._user(23, "د. أنور ناجي الأغبري")
+        er, _ = StaffMembership.objects.get_or_create(
+            user=er_user, facility=clinic, role=Role.DOCTOR
+        )
+        er_doctor, _ = Doctor.objects.get_or_create(user=er_user)
+        er_doctor.specialties.add(spec["الطوارئ"])
+        if not er.working_hours.exists():
+            for weekday in range(7):
+                WorkingHours.objects.create(
+                    membership=er, weekday=weekday, start_time=time(0), end_time=time(23, 59)
+                )
         receptionist = self._user(30, "أمل علي الصبري")
         StaffMembership.objects.get_or_create(
             user=receptionist, facility=clinic, role=Role.RECEPTIONIST
@@ -118,3 +131,48 @@ class Command(BaseCommand):
             )
             if created:
                 flag_duplicates(patient)
+
+        # A patient account with a child, and a few bookings for the demo day.
+        mother = self._user(50, "سارة محمد الشميري")
+        Patient.objects.get_or_create(
+            user=mother,
+            defaults={
+                "full_name": mother.full_name,
+                "date_of_birth": date(1990, 4, 12),
+                "sex": "female",
+                "phone": mother.phone,
+            },
+        )
+        Patient.objects.get_or_create(
+            manager=mother,
+            full_name="يوسف عبدالله",
+            defaults={"date_of_birth": date(2019, 3, 3), "sex": "male", "relationship": "ابن"},
+        )
+        self._demo_bookings(clinic, er)
+
+    def _demo_bookings(self, clinic: Facility, er: StaffMembership) -> None:
+        from apps.booking import queue
+        from apps.booking.models import Appointment, FacilityPolicy
+
+        FacilityPolicy.objects.get_or_create(facility=clinic)
+        today = timezone.localdate()
+        if Appointment.objects.filter(doctor=er, date=today).exists():
+            return
+        desk = User.objects.get(phone=fake_phone(30))
+        for name, dob, sex in [
+            ("عبدالله سعيد المقطري", date(1970, 1, 20), "male"),
+            ("هدى علي الحميري", date(1995, 6, 6), "female"),
+        ]:
+            patient, _ = Patient.objects.get_or_create(
+                full_name=name,
+                date_of_birth=dob,
+                defaults={"sex": sex, "registered_by_facility": clinic},
+            )
+            queue.join(
+                patient=patient,
+                doctor=er,
+                service_id=None,
+                source=Appointment.Source.DESK,
+                by=desk,
+                online=False,
+            )

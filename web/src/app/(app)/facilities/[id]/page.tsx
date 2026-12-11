@@ -1,8 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { use, useState } from "react";
 import { DoctorsTab } from "@/components/facility/DoctorsTab";
+import { PolicyTab } from "@/components/facility/PolicyTab";
+import { TodayTab } from "@/components/facility/TodayTab";
 import { ProfileTab } from "@/components/facility/ProfileTab";
 import { ServicesTab } from "@/components/facility/ServicesTab";
 import { StaffTab } from "@/components/facility/StaffTab";
@@ -10,12 +13,13 @@ import { Alert, Tabs } from "@/components/ui";
 import { useApi } from "@/lib/hooks/useApi";
 import type { MyFacility } from "@/lib/types";
 
-type Tab = "profile" | "staff" | "doctors" | "services";
+type Tab = "profile" | "staff" | "doctors" | "services" | "rules" | "today";
 
 export default function FacilityPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const t = useTranslations("facility");
   const tc = useTranslations("common");
+  const td = useTranslations("desk");
   const mine = useApi<MyFacility[]>("me/facilities");
   const [tab, setTab] = useState<Tab>("profile");
 
@@ -30,10 +34,24 @@ export default function FacilityPage({ params }: { params: Promise<{ id: string 
     if (isOwner) tabs.push({ id: "staff", label: t("tabs.staff") });
     if (facility.kind === "clinic") tabs.push({ id: "doctors", label: t("tabs.doctors") });
     tabs.push({ id: "services", label: t("tabs.services") });
+    if (isOwner && facility.kind === "clinic") {
+      tabs.push({ id: "today", label: t("tabs.today") });
+      tabs.push({ id: "rules", label: t("tabs.rules") });
+    }
   }
+  const frontDesk = facility.roles.includes("owner") || facility.roles.includes("receptionist");
 
   return (
     <div className="space-y-4">
+      {approved && frontDesk && facility.kind === "clinic" && (
+        <Link
+          href={`/desk/${facility.id}`}
+          className="flex min-h-14 items-center justify-center rounded-xl bg-brand-600 px-5 text-lg font-bold text-white hover:bg-brand-700"
+          data-testid="open-desk"
+        >
+          {td("open")}
+        </Link>
+      )}
       <Tabs tabs={tabs} active={tab} onChange={setTab} />
       {!approved && isOwner && <Alert tone="warn">{t("notApprovedYet")}</Alert>}
       {tab === "profile" && (
@@ -42,6 +60,8 @@ export default function FacilityPage({ params }: { params: Promise<{ id: string 
       {tab === "staff" && <StaffTab facility={facility} />}
       {tab === "doctors" && <DoctorsTab facility={facility} isOwner={isOwner} />}
       {tab === "services" && <ServicesTab facility={facility} isOwner={isOwner} />}
+      {tab === "today" && <TodayTab facility={facility} />}
+      {tab === "rules" && <PolicyTab facility={facility} />}
     </div>
   );
 }
