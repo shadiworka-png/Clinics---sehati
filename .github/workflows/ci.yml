@@ -247,11 +247,11 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 26
-          arch: x86
+          arch: x86_64
           target: default
           ram-size: 1024M
           disk-size: 2048M
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics -memory 1024
           disable-animations: true
           working-directory: mobile
           script: flutter drive -d emulator-5554 --driver=test_driver/integration_test.dart --target=integration_test/patient_flow_test.dart --dart-define=API_BASE_URL=http://10.0.2.2:8000 --dart-define=SMS_OUTBOX_URL=http://10.0.2.2:8090/outbox.jsonl
