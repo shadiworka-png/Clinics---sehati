@@ -254,7 +254,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           working-directory: mobile
-          script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/patient_flow_test.dart --dart-define=API_BASE_URL=http://10.0.2.2:8000 --dart-define=SMS_OUTBOX_URL=http://10.0.2.2:8090/outbox.jsonl
+          script: flutter drive -d emulator-5554 --driver=test_driver/integration_test.dart --target=integration_test/patient_flow_test.dart --dart-define=API_BASE_URL=http://10.0.2.2:8000 --dart-define=SMS_OUTBOX_URL=http://10.0.2.2:8090/outbox.jsonl
       - uses: actions/upload-artifact@v4
         if: always()
         with:
