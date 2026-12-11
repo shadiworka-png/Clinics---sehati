@@ -89,6 +89,9 @@ class _SehatiAppState extends ConsumerState<SehatiApp> {
         key: const Key('push-banner'),
         content: Text(text),
         duration: const Duration(seconds: 8),
+        // A snackbar with an action stays open by default, which would block
+        // every later message in the app.
+        persist: false,
         action: record != null
             ? SnackBarAction(
                 key: const Key('push-open-record'),

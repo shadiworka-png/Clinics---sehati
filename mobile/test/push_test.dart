@@ -76,6 +76,18 @@ void main() {
     expect(find.byKey(const Key('live-card')), findsOneWidget);
   });
 
+  testWidgets('an in-app push goes away by itself', (tester) async {
+    await h.pump(tester);
+    h.push.foreground.add(
+      const PushMessage(appointmentId: 41, body: 'حان دورك'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('حان دورك'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 9));
+    await tester.pumpAndSettle();
+    expect(find.text('حان دورك'), findsNothing);
+  });
+
   testWidgets('the notification that opened the app is followed', (
     tester,
   ) async {
