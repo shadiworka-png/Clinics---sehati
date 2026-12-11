@@ -515,3 +515,55 @@ class FacilitySync(APIView):
             rejected=sum(1 for r in results if r["status"] == "rejected"),
         )
         return Response({"results": results, "server_time": timezone.now()})
+
+
+class FacilityDashboard(APIView):
+    """Owner's day at a glance: bookings, queue, no-shows and waiting times (no patient data)."""
+
+    permission_classes = (FacilityRolePermission,)
+    facility_roles = {"GET": (Role.OWNER,)}
+
+    @extend_schema(parameters=[OpenApiParameter("date", str)], responses={200: dict})
+    def get(self, request: Request, facility_pk: int) -> Response:
+        facility = get_facility(self)
+        day = _day(request)
+        appointments = list(
+            Appointment.objects.filter(facility=facility, date=day).select_related("doctor__user")
+        )
+        by_status: dict[str, int] = dict.fromkeys(Appointment.Status.values, 0)
+        by_source: dict[str, int] = dict.fromkeys(Appointment.Source.values, 0)
+        waits: list[float] = []
+        consults: list[float] = []
+        per_doctor: dict[int, dict[str, Any]] = {}
+        for a in appointments:
+            by_status[a.status] += 1
+            by_source[a.source] += 1
+            if a.checked_in_at and a.called_at and a.called_at >= a.checked_in_at:
+                waits.append((a.called_at - a.checked_in_at).total_seconds() / 60)
+            if a.started_at and a.finished_at:
+                consults.append((a.finished_at - a.started_at).total_seconds() / 60)
+            row = per_doctor.setdefault(
+                a.doctor_id,
+                {"doctor": a.doctor_id, "name": a.doctor.user.full_name, "total": 0, "done": 0},
+            )
+            row["total"] += 1
+            row["done"] += a.status == Appointment.Status.DONE
+        waiting_now = sum(
+            1 for a in appointments if a.status in queue.WAITING and a.queue_key is not None
+        )
+
+        def avg(values: list[float]) -> int | None:
+            return round(sum(values) / len(values)) if values else None
+
+        return Response(
+            {
+                "date": day,
+                "total": len(appointments),
+                "by_status": by_status,
+                "by_source": by_source,
+                "waiting_now": waiting_now,
+                "avg_wait_minutes": avg(waits),
+                "avg_consult_minutes": avg(consults),
+                "doctors": sorted(per_doctor.values(), key=lambda r: r["name"]),
+            }
+        )

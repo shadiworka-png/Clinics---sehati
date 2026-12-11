@@ -293,7 +293,7 @@ def test_desk_booking_attaches_to_existing_account_by_phone_and_name(
     assert response.status_code == 201, response.json()
     body = response.json()
     assert body["patient"]["id"] == child.pk
-    assert body["status"] == "checked_in"
+    assert body["status"] == "booked"  # a phone caller is in line but not here yet
     assert body["source"] == "phone"
     # It shows in the family account.
     mine = client_for(father).get("/api/v1/me/appointments/").json()["results"]
@@ -478,3 +478,24 @@ def test_only_front_desk_runs_the_queue(doctor: StaffMembership, who: str, allow
     ]
     for response in responses:
         assert (response.status_code not in (401, 403, 404)) is allowed, response.status_code
+
+
+def test_owner_dashboard_counts_the_day(doctor: StaffMembership, desk: APIClient) -> None:
+    first = walk_in(doctor, at(8))
+    walk_in(doctor, at(8, 5))
+    absent = scheduled(doctor, time(23, 0))
+    q = queue.get_queue(doctor, TODAY)
+    user = make_user()
+    queue.next_patient(q, user, at=at(8, 20))
+    queue.done(first, user, at=at(8, 30))
+    queue.no_show(absent, user)
+    owner = StaffMembership.objects.get(facility=doctor.facility, role="owner").user
+    data = client_for(owner).get(facility_url(doctor, "dashboard/")).json()
+    assert data["total"] == 3
+    assert data["by_status"]["done"] == 1
+    assert data["by_status"]["no_show"] == 1
+    assert data["waiting_now"] == 1
+    assert data["avg_wait_minutes"] == 20
+    assert data["by_source"]["desk"] == 2
+    assert data["doctors"][0]["total"] == 3
+    assert desk.get(facility_url(doctor, "dashboard/")).status_code == 403

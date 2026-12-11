@@ -122,6 +122,7 @@ ENDPOINTS = [
     E("GET", f"{FAC}/queues/", {"owner", "receptionist"}),
     E("POST", f"{FAC}/appointments/", {"owner", "receptionist"}),
     E("POST", f"{FAC}/sync/", {"owner", "receptionist"}),
+    E("GET", f"{FAC}/dashboard/", {"owner"}),
     E("GET", f"{FAC}/doctors/{{doc}}/queue/", {"owner", "receptionist", "doctor"}),
     E("POST", "/api/v1/appointments/", EVERYONE_SIGNED_IN),
     E("GET", "/api/v1/me/appointments/", EVERYONE_SIGNED_IN),

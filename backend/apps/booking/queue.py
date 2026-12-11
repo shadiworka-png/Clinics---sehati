@@ -170,13 +170,15 @@ def join(
             booked_by=by,
             queue_key=now,
         )
-        if not online:
+        if not online and source == Appointment.Source.DESK:
+            # Standing at the desk: already arrived. Phone/WhatsApp callers are on their way.
             appointment.status = Appointment.Status.CHECKED_IN
             appointment.checked_in_at = now
         _assign_number(queue, appointment)
         appointment.save()
         log(queue, QueueEvent.Action.JOIN, by, appointment, at=now)
-        if online and in_line(queue).filter(queue_key__lt=now).count() <= 3:
+        not_arrived = appointment.status == Appointment.Status.BOOKED
+        if not_arrived and in_line(queue).filter(queue_key__lt=now).count() <= 3:
             # Already near the front and the screen says so: no "your turn is near" later.
             from apps.notifications.models import Notification
 
