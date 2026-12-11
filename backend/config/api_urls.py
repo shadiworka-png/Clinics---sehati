@@ -188,6 +188,14 @@ urlpatterns = [
         records.MyVisitTemplateDetail.as_view(),
         name="my-visit-template",
     ),
+    path("me/record/", records.MyRecord.as_view(), name="my-record"),
+    path("me/record/attachments/", records.MyAttachments.as_view(), name="my-attachments"),
+    path(
+        "me/record/attachments/<int:pk>/",
+        records.MyAttachmentDownload.as_view(),
+        name="my-attachment",
+    ),
+    path("me/record/access-log/", records.MyAccessLog.as_view(), name="my-access-log"),
     path("me/consents/", records.MyConsents.as_view(), name="my-consents"),
     path(
         "me/consents/<int:pk>/revoke/", records.MyConsentRevoke.as_view(), name="my-consent-revoke"

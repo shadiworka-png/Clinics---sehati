@@ -51,7 +51,9 @@ def grant(
     method: str,
     doctor: StaffMembership | None = None,
     duration: str = ConsentRequest.Duration.UNTIL_REVOKED,
+    actor: User | None = None,
 ) -> Consent:
+    """`by` is who agreed (None for an SMS code); `actor` is who did it, for the audit log."""
     if not facility.is_approved:
         raise ConsentError("المنشأة غير معتمدة", "facility_not_approved")
     if doctor is not None and (
@@ -69,7 +71,7 @@ def grant(
     )
     record(
         AuditLog.Action.CREATE,
-        actor=by,
+        actor=actor or by,
         target=consent,
         patient_id=patient.pk,
         facility_id=facility.pk,
@@ -167,6 +169,7 @@ def _accept(req: ConsentRequest, *, by: User | None, method: str) -> Consent:
         req.patient,
         req.facility,
         by=by,
+        actor=by or req.doctor.user,
         method=method,
         doctor=req.doctor if req.scope == ConsentRequest.Scope.DOCTOR else None,
         duration=req.duration,

@@ -23,8 +23,9 @@ from apps.facilities.models import Facility
 from apps.patients.models import Patient
 from apps.staff.models import Role, StaffMembership
 
-from . import access, attachments, consents, emergency, icd10, visits
+from . import access, access_log, attachments, consents, emergency, icd10, visits
 from .models import (
+    Attachment,
     Consent,
     ConsentRequest,
     EmergencyAccess,
@@ -622,3 +623,89 @@ class AdminEmergencyReview(APIView):
         except emergency.EmergencyError as e:
             return Response({"detail": e.message, "code": e.code}, status=400)
         return Response(EmergencyAccessSerializer(item).data)
+
+
+# --- Record: patient side (self and dependents with ?patient=) ---------------------------------
+
+PATIENT_PARAM = OpenApiParameter("patient", int, description="A dependent's id; empty for self")
+
+
+def _my_patient(request: Request) -> Patient:
+    return access.patient_for(current_user(request), request.query_params.get("patient"))
+
+
+class MyRecord(APIView):
+    """The whole record: profile, every visit (all facilities), counts."""
+
+    @extend_schema(parameters=[PATIENT_PARAM], responses={200: dict})
+    def get(self, request: Request) -> Response:
+        user = current_user(request)
+        patient = _my_patient(request)
+        rows = list(visits_queryset(Visit.objects.filter(patient=patient)))
+        profile = MedicalProfile.objects.filter(patient=patient).first()
+        visits.log_read(
+            user,
+            patient,
+            facility_id=None,
+            what="record",
+            level="owner",
+            visits=[v.pk for v in rows],
+            request=request,
+        )
+        return Response(
+            {
+                "patient": {"id": patient.pk, "full_name": patient.full_name},
+                "profile": MedicalProfileSerializer(profile or MedicalProfile()).data,
+                "visits": VisitSerializer(rows, many=True, context={"user": user}).data,
+            }
+        )
+
+
+class MyAttachments(APIView):
+    parser_classes = (MultiPartParser, FormParser)
+
+    @extend_schema(parameters=[PATIENT_PARAM], responses={200: AttachmentSerializer(many=True)})
+    def get(self, request: Request) -> Response:
+        patient = _my_patient(request)
+        rows = Attachment.objects.filter(patient=patient).select_related("uploaded_by", "facility")
+        return Response(AttachmentSerializer(rows, many=True).data)
+
+    @extend_schema(
+        parameters=[PATIENT_PARAM],
+        request=AttachmentUploadSerializer,
+        responses={201: AttachmentSerializer},
+    )
+    def post(self, request: Request) -> Response:
+        """The patient adds an old report; it is marked 'رفعه المريض'."""
+        patient = _my_patient(request)
+        body = AttachmentUploadSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            attachment = attachments.upload(
+                patient,
+                body.validated_data["file"],
+                title=str(body.validated_data["title"]),
+                by=current_user(request),
+                by_patient=True,
+            )
+        except DjangoValidationError as e:
+            return Response({"file": e.messages}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(AttachmentSerializer(attachment).data, status=status.HTTP_201_CREATED)
+
+
+class MyAttachmentDownload(APIView):
+    @extend_schema(responses={(200, "application/octet-stream"): bytes})
+    def get(self, request: Request, pk: int) -> HttpResponse:
+        user = current_user(request)
+        attachment = get_object_or_404(Attachment, pk=pk, patient__in=access.patients_of(user))
+        return attachments.download(attachment, by=user, facility_id=None, request=request)
+
+
+class MyAccessLog(generics.GenericAPIView[AuditLog]):
+    """Who opened, wrote or asked for this record, newest first."""
+
+    @extend_schema(parameters=[PATIENT_PARAM], responses={200: dict})
+    def get(self, request: Request) -> Response:
+        patient = _my_patient(request)
+        page = self.paginate_queryset(access_log.entries(patient, current_user(request)))
+        return self.get_paginated_response(access_log.serialize(list(page or [])))

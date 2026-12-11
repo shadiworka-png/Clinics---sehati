@@ -208,6 +208,11 @@ ENDPOINTS = [
     E("GET", "/api/v1/admin/icd10/{icd}/", {"admin"}),
     E("PATCH", "/api/v1/admin/icd10/{icd}/", {"admin"}, lambda: {"label_ar": "تسمية"}),
     # Consent: the patient side. Accounts without a patient profile have nothing to manage.
+    E("GET", "/api/v1/me/record/", {"patient"}),
+    E("GET", "/api/v1/me/record/attachments/", {"patient"}),
+    E("POST", "/api/v1/me/record/attachments/", {"patient"}),
+    E("GET", "/api/v1/me/record/attachments/{att}/", {"patient"}),
+    E("GET", "/api/v1/me/record/access-log/", {"patient"}),
     E("GET", "/api/v1/me/consents/", {"patient"}),
     E("POST", "/api/v1/me/consents/", {"patient"}),
     E("POST", "/api/v1/me/consents/{consent}/revoke/", {"patient"}),
@@ -302,7 +307,8 @@ def test_every_v1_route_is_in_the_matrix() -> None:
         .replace("{pid}", "<int:pid>")
         .replace("{vid}", "<int:vid>")
         .replace("{tpl}", "<int:pk>")
-        .replace("{att}", "<int:aid>")
+        .replace("/attachments/{att}/", "/attachments/<int:aid>/")
+        .replace("me/record/attachments/<int:aid>/", "me/record/attachments/<int:pk>/")
         .replace("{emg}", "<int:pk>")
         for e in ENDPOINTS
     }
