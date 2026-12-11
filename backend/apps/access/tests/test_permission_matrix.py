@@ -86,6 +86,7 @@ ENDPOINTS = [
     E("GET", "/api/v1/me/", EVERYONE_SIGNED_IN),
     E("GET", "/api/v1/me/facilities/", EVERYONE_SIGNED_IN),
     E("GET", "/api/v1/me/dependents/", EVERYONE_SIGNED_IN),
+    E("GET", "/api/v1/app/config/", set(ACTORS)),
     E("GET", "/api/v1/districts/", set(ACTORS)),
     E("GET", "/api/v1/specialties/", set(ACTORS)),
     E("GET", "/api/v1/search/doctors/", set(ACTORS)),

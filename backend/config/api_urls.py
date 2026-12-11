@@ -4,6 +4,7 @@ from django.urls import include, path
 
 from apps.accounts import admin_views
 from apps.booking import views as booking
+from apps.core import views as core_views
 from apps.directory import views as directory
 from apps.facilities import views as fac
 from apps.notifications import views as notifications
@@ -91,6 +92,7 @@ admin_routes = [
 
 urlpatterns = [
     path("", include("apps.accounts.urls")),
+    path("app/config/", core_views.AppConfigView.as_view(), name="app-config"),
     path("districts/", fac.DistrictList.as_view(), name="districts"),
     path("search/doctors/", directory.DoctorSearch.as_view(), name="search-doctors"),
     path("search/facilities/", directory.FacilitySearch.as_view(), name="search-facilities"),

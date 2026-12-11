@@ -9,7 +9,7 @@ from apps.accounts.sms import MemorySMSProvider
 from apps.booking import queue
 from apps.booking.models import Appointment, DoctorQueue
 from apps.notifications import tasks
-from apps.notifications.models import DeviceToken, Notification
+from apps.notifications.models import DeviceToken, Notification, token_digest
 from apps.notifications.push import MemoryPushProvider
 from apps.patients.models import Patient
 from apps.staff.models import StaffMembership, WorkingHours
@@ -118,6 +118,18 @@ def test_sms_when_push_fails(world: dict[str, Any]) -> None:
         )
     )
     assert statuses == {"push": "failed", "sms": "sent"}
+
+
+def test_every_device_gets_the_push_and_dead_tokens_are_removed(world: dict[str, Any]) -> None:
+    user, patient = app_user(token="phone-a")
+    DeviceToken.objects.create(user=user, platform="android", token="gone-old-phone")
+    DeviceToken.objects.create(user=user, platform="android", token="phone-b")
+    remote_join(world, user, patient)
+    queue.next_patient(queue.get_queue(world["doctor"], TODAY), world["desk"])
+    tokens = {token for token, _, body in MemoryPushProvider.outbox if "حان دورك" in body}
+    assert tokens == {"phone-a", "phone-b"}
+    assert not DeviceToken.objects.filter(token_hash=token_digest("gone-old-phone")).exists()
+    assert sms_to(user.phone) == []
 
 
 def test_no_sms_for_patients_already_in_the_waiting_room(world: dict[str, Any]) -> None:

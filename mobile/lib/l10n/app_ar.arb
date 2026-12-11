@@ -1,0 +1,303 @@
+{
+  "@@locale": "ar",
+  "appName": "صحتي",
+  "appTagline": "منصة صحتي الموحدة",
+  "homeTitle": "مرحبًا بك في صحتي",
+  "homeBody": "ابحث عن طبيب، احجز موعدك، وتابع دورك في الطابور من هاتفك.",
+  "homeGreeting": "أهلًا {name}",
+  "@homeGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "comingSoon": "قريبًا",
+  "errorGeneric": "حدث خطأ. حاول مرة أخرى.",
+  "errorOffline": "لا يوجد اتصال بالإنترنت. تأكد من الشبكة وحاول مجددًا.",
+  "retry": "إعادة المحاولة",
+  "loginButton": "تسجيل الدخول",
+  "logoutButton": "تسجيل الخروج",
+  "loginTitle": "تسجيل الدخول إلى صحتي",
+  "loginIntro": "أدخل رقم جوالك وسنرسل لك رمز دخول برسالة نصية.",
+  "phoneLabel": "رقم الجوال",
+  "phoneHint": "مثال: 777123456",
+  "phoneInvalid": "أدخل رقم جوال يمني من 9 أرقام يبدأ بـ 7",
+  "sendCode": "أرسل رمز الدخول",
+  "codeLabel": "رمز الدخول",
+  "codeHint": "أرسلنا رمزًا من 6 أرقام إلى {phone}",
+  "@codeHint": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "verify": "دخول",
+  "changePhone": "تغيير الرقم",
+  "resend": "إعادة إرسال الرمز",
+  "resendIn": "إعادة الإرسال بعد {seconds} ثانية",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "codeResent": "أرسلنا رمزًا جديدًا",
+  "nameTitle": "ما اسمك؟",
+  "nameIntro": "اكتب اسمك الكامل كما في البطاقة، ليظهر للعيادة عند الحجز.",
+  "nameLabel": "الاسم الكامل",
+  "nameRequired": "اكتب اسمك الكامل",
+  "continueButton": "متابعة",
+  "staffAccountTitle": "هذا الحساب لإدارة منشأة",
+  "staffAccountBody": "حسابات المدراء وأصحاب المنشآت تُستخدم من لوحة التحكم على الموقع. تطبيق صحتي مخصص للمرضى.",
+  "backButton": "رجوع",
+  "searchTitle": "ابحث عن طبيب",
+  "searchHint": "اسم الطبيب أو التخصص أو العيادة",
+  "searchTabDoctors": "الأطباء",
+  "searchTabClinics": "العيادات",
+  "specialty": "التخصص",
+  "district": "المديرية",
+  "all": "الكل",
+  "availableToday": "يعمل اليوم",
+  "resultsCount": "{count, plural, =0{لا توجد نتائج} =1{نتيجة واحدة} =2{نتيجتان} few{{count} نتائج} many{{count} نتيجة} other{{count} نتيجة}}",
+  "@resultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noResults": "لم نجد نتائج بهذه المواصفات. جرّب كلمة أقصر أو أزل بعض الفلاتر.",
+  "loadMore": "عرض المزيد",
+  "specialtiesTitle": "التخصصات",
+  "worksToday": "يعمل اليوم",
+  "doctorFacility": "مكان العمل",
+  "doctorHours": "أوقات الدوام",
+  "doctorServices": "الخدمات والأسعار",
+  "doctorAbout": "نبذة",
+  "facilityPhone": "هاتف المنشأة",
+  "facilityDoctors": "الأطباء",
+  "landmark": "معلم قريب: {landmark}",
+  "@landmark": {
+    "placeholders": {
+      "landmark": {
+        "type": "String"
+      }
+    }
+  },
+  "priceYer": "{price} ريال",
+  "@priceYer": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "minutes": "{count} دقيقة",
+  "@minutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queueNow": "في الطابور الآن: {waiting}",
+  "@queueNow": {
+    "placeholders": {
+      "waiting": {
+        "type": "int"
+      }
+    }
+  },
+  "servingNow": "الرقم الحالي عند الطبيب: {number}",
+  "@servingNow": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "notWorkingToday": "الطبيب لا يعمل اليوم.",
+  "cachedJustNow": "معروض من آخر تحديث على هذا الهاتف",
+  "cachedAgo": "{minutes, plural, =1{آخر تحديث قبل دقيقة} =2{آخر تحديث قبل دقيقتين} few{آخر تحديث قبل {minutes} دقائق} other{آخر تحديث قبل {minutes} دقيقة}}",
+  "@cachedAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "cachedOffline": "لا يوجد اتصال. نعرض آخر بيانات محفوظة.",
+  "kindClinic": "عيادة",
+  "kindLab": "مختبر",
+  "kindPharmacy": "صيدلية",
+  "weekday0": "السبت",
+  "weekday1": "الأحد",
+  "weekday2": "الاثنين",
+  "weekday3": "الثلاثاء",
+  "weekday4": "الأربعاء",
+  "weekday5": "الخميس",
+  "weekday6": "الجمعة",
+  "navHome": "الرئيسية",
+  "navAppointments": "مواعيدي",
+  "navAccount": "حسابي",
+  "bookTitle": "احجز",
+  "bookTime": "موعد بوقت محدد",
+  "joinQueue": "طابور اليوم",
+  "service": "الخدمة",
+  "noService": "كشف عام",
+  "day": "اليوم",
+  "today": "اليوم",
+  "tomorrow": "غدًا",
+  "chooseSlot": "اختر الوقت",
+  "noSlots": "لا توجد مواعيد متاحة في هذا اليوم. جرّب يومًا آخر.",
+  "forWhom": "الحجز لـ",
+  "self": "لي أنا",
+  "loginToBook": "سجّل الدخول لإتمام الحجز",
+  "profileRequired": "أكمل ملفك الشخصي أولًا (الاسم وتاريخ الميلاد) ثم عد للحجز.",
+  "completeProfile": "إكمال الملف",
+  "confirmBooking": "تأكيد الحجز",
+  "confirmJoin": "تأكيد الانضمام",
+  "remoteQueueOff": "هذه المنشأة لا تتيح الانضمام للطابور عن بُعد. يمكنك الحجز بموعد أو الحضور مباشرة.",
+  "queuePaused": "الطابور متوقف مؤقتًا الآن.",
+  "queueClosed": "الطابور مغلق اليوم.",
+  "bookingCheckAfterDrop": "انقطع الاتصال أثناء الحجز. تحققنا من مواعيدك قبل المحاولة من جديد.",
+  "appointmentsTitle": "مواعيدي",
+  "upcoming": "القادمة",
+  "past": "السابقة",
+  "noAppointments": "لا توجد مواعيد.",
+  "findDoctor": "ابحث عن طبيب",
+  "cancelBooking": "إلغاء الحجز",
+  "cancelConfirm": "هل تريد إلغاء هذا الحجز؟",
+  "cancelYes": "نعم، ألغِ الحجز",
+  "cancelNo": "لا",
+  "cancelled": "تم إلغاء الحجز",
+  "cancelHint": "يمكن الإلغاء حتى موعد الإلغاء المسموح في المنشأة.",
+  "booked": "تم الحجز بنجاح",
+  "yourNumber": "رقمك {number}",
+  "@yourNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "atTime": "الساعة {time}",
+  "@atTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "forPatient": "المريض: {name}",
+  "@forPatient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "followTurn": "تابع دورك",
+  "kindScheduled": "موعد محدد",
+  "kindQueue": "طابور اليوم",
+  "statusBooked": "محجوز",
+  "statusCheckedIn": "حاضر",
+  "statusCalled": "تم النداء",
+  "statusInConsultation": "عند الطبيب",
+  "statusDone": "انتهى",
+  "statusCancelled": "ملغى",
+  "statusNoShow": "لم يحضر",
+  "liveTitle": "متابعة الدور",
+  "liveYourNumber": "رقمك",
+  "liveServing": "الرقم الحالي",
+  "liveAhead": "{count, plural, =0{لا أحد أمامك} =1{أمامك مريض واحد} =2{أمامك مريضان} few{أمامك {count} مرضى} many{أمامك {count} مريضًا} other{أمامك {count} مريض}}",
+  "@liveAhead": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveNext": "أنت التالي، استعد",
+  "liveWait": "الانتظار المتوقع {min}–{max} دقيقة",
+  "@liveWait": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "liveNotInLine": "ستدخل الطابور عند تسجيل حضورك في الاستقبال.",
+  "liveYourTurn": "حان دورك، تفضل إلى غرفة الطبيب",
+  "liveWithDoctor": "أنت الآن عند الطبيب",
+  "liveFinished": "انتهت الزيارة. نتمنى لك الصحة.",
+  "liveCancelled": "هذا الحجز ملغى.",
+  "liveNoShow": "سُجّل الحجز كغياب.",
+  "livePaused": "الطابور متوقف مؤقتًا، سيُستأنف قريبًا.",
+  "liveClosed": "الطابور مغلق.",
+  "liveModeLive": "تحديث مباشر",
+  "liveModePolling": "يتحدّث كل بضع ثوانٍ",
+  "liveEstimateNote": "الوقت تقديري ويعتمد على مدة الكشف الفعلية.",
+  "accountTitle": "حسابي",
+  "myProfile": "ملفي الشخصي",
+  "myProfileHint": "الاسم وتاريخ الميلاد والجنس",
+  "profileMissing": "لم تكمل ملفك بعد. تحتاجه العيادة عند الحجز.",
+  "familyTitle": "أفراد العائلة",
+  "familyHint": "احجز لأطفالك أو والديك من حسابك",
+  "familyEmpty": "لم تضف أحدًا بعد. أضف أطفالك أو والديك لتحجز لهم من حسابك.",
+  "addFamilyMember": "إضافة فرد",
+  "editFamilyMember": "تعديل البيانات",
+  "newFamilyMember": "فرد جديد من العائلة",
+  "birthDateLabel": "تاريخ الميلاد",
+  "birthDateHint": "سنة-شهر-يوم، مثال: 2015-03-21",
+  "birthDateInvalid": "اكتب التاريخ بالشكل 2015-03-21",
+  "birthDateFuture": "تاريخ الميلاد في المستقبل",
+  "pickDate": "اختر من التقويم",
+  "sexLabel": "الجنس",
+  "sexMale": "ذكر",
+  "sexFemale": "أنثى",
+  "sexRequired": "اختر الجنس",
+  "relationshipLabel": "صلة القرابة",
+  "relationshipHint": "مثال: ابن، ابنة، أم، أب",
+  "saveButton": "حفظ",
+  "saved": "تم الحفظ",
+  "ageYears": "{years} سنة",
+  "@ageYears": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsTitle": "الإعدادات",
+  "notificationsSwitch": "إشعارات الدور والمواعيد",
+  "notificationsHint": "عند إيقافها تصلك الرسائل المهمة برسالة نصية فقط.",
+  "appVersion": "إصدار التطبيق {version}",
+  "@appVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "supportPhone": "الدعم: {phone}",
+  "@supportPhone": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "updateTitle": "يلزم تحديث التطبيق",
+  "updateBody": "هذا الإصدار من صحتي لم يعد مدعومًا. حدّث التطبيق لتتابع الحجز ومتابعة دورك.",
+  "updateButton": "تحديث التطبيق",
+  "updateAvailable": "يتوفر إصدار أحدث من صحتي",
+  "nextAppointment": "موعدك القادم",
+  "viewAppointment": "عرض الموعد"
+}

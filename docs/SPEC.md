@@ -115,7 +115,7 @@ Modular Django apps per domain, type hints, ruff, black, mypy, OpenAPI docs.
 1. **[Open] Hosting and data residency** (also decides the S3-compatible storage provider). Cloud outside Yemen or a server in-country? Any legal requirement for data to stay in Yemen? Needed by Phase 8; affects backups and TLS setup.
 2. **[Open] SMS gateway provider** for Yemen (needed before pilot; mock until then).
 3. **[Open] Mobile wallet providers** (Phase 7).
-4. **[Open] Digit style** (see 4.2).
+4. ~~Digit style~~ – decided 2026-12-11: Western digits (see §9).
 5. **[Open] ICD-10 Arabic labels source** (Phase 4).
 6. **[Open] Drug catalog source** for Yemen (Phase 6).
 7. **[Open] District list** for Taiz (Phase 2 search): official list to seed.
@@ -137,3 +137,12 @@ Modular Django apps per domain, type hints, ruff, black, mypy, OpenAPI docs.
 - SMS only when the patient has no app/push, plus always for facility cancellations and desk bookings for patients without the app.
 - Remote queue joining allowed while the queue is open, one active place per patient per doctor; facilities can turn it off.
 - No WhatsApp integration in Phase 2; desk records source "WhatsApp".
+
+## 9. Phase 3 decisions (owner, 2026-12-11)
+
+- Push: Firebase project owned by the owner; until its files are provided the app relies on SMS and the live page.
+- Distribution: build both Play bundle (AAB) and direct APK; store listing decided in Phase 8.
+- App name "صحتي", Android application id `ye.sehati.patient` (permanent after first public release).
+- No app lock in Phase 3; PIN/fingerprint lock comes with medical records in Phase 4.
+- Digits: Western 0–9, as on the web (closes open question 4).
+- The app is for patients only; staff use the web dashboard.

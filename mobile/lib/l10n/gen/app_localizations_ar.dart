@@ -1,0 +1,599 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get appName => 'صحتي';
+
+  @override
+  String get appTagline => 'منصة صحتي الموحدة';
+
+  @override
+  String get homeTitle => 'مرحبًا بك في صحتي';
+
+  @override
+  String get homeBody =>
+      'ابحث عن طبيب، احجز موعدك، وتابع دورك في الطابور من هاتفك.';
+
+  @override
+  String homeGreeting(String name) {
+    return 'أهلًا $name';
+  }
+
+  @override
+  String get comingSoon => 'قريبًا';
+
+  @override
+  String get errorGeneric => 'حدث خطأ. حاول مرة أخرى.';
+
+  @override
+  String get errorOffline =>
+      'لا يوجد اتصال بالإنترنت. تأكد من الشبكة وحاول مجددًا.';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get loginButton => 'تسجيل الدخول';
+
+  @override
+  String get logoutButton => 'تسجيل الخروج';
+
+  @override
+  String get loginTitle => 'تسجيل الدخول إلى صحتي';
+
+  @override
+  String get loginIntro => 'أدخل رقم جوالك وسنرسل لك رمز دخول برسالة نصية.';
+
+  @override
+  String get phoneLabel => 'رقم الجوال';
+
+  @override
+  String get phoneHint => 'مثال: 777123456';
+
+  @override
+  String get phoneInvalid => 'أدخل رقم جوال يمني من 9 أرقام يبدأ بـ 7';
+
+  @override
+  String get sendCode => 'أرسل رمز الدخول';
+
+  @override
+  String get codeLabel => 'رمز الدخول';
+
+  @override
+  String codeHint(String phone) {
+    return 'أرسلنا رمزًا من 6 أرقام إلى $phone';
+  }
+
+  @override
+  String get verify => 'دخول';
+
+  @override
+  String get changePhone => 'تغيير الرقم';
+
+  @override
+  String get resend => 'إعادة إرسال الرمز';
+
+  @override
+  String resendIn(int seconds) {
+    return 'إعادة الإرسال بعد $seconds ثانية';
+  }
+
+  @override
+  String get codeResent => 'أرسلنا رمزًا جديدًا';
+
+  @override
+  String get nameTitle => 'ما اسمك؟';
+
+  @override
+  String get nameIntro =>
+      'اكتب اسمك الكامل كما في البطاقة، ليظهر للعيادة عند الحجز.';
+
+  @override
+  String get nameLabel => 'الاسم الكامل';
+
+  @override
+  String get nameRequired => 'اكتب اسمك الكامل';
+
+  @override
+  String get continueButton => 'متابعة';
+
+  @override
+  String get staffAccountTitle => 'هذا الحساب لإدارة منشأة';
+
+  @override
+  String get staffAccountBody =>
+      'حسابات المدراء وأصحاب المنشآت تُستخدم من لوحة التحكم على الموقع. تطبيق صحتي مخصص للمرضى.';
+
+  @override
+  String get backButton => 'رجوع';
+
+  @override
+  String get searchTitle => 'ابحث عن طبيب';
+
+  @override
+  String get searchHint => 'اسم الطبيب أو التخصص أو العيادة';
+
+  @override
+  String get searchTabDoctors => 'الأطباء';
+
+  @override
+  String get searchTabClinics => 'العيادات';
+
+  @override
+  String get specialty => 'التخصص';
+
+  @override
+  String get district => 'المديرية';
+
+  @override
+  String get all => 'الكل';
+
+  @override
+  String get availableToday => 'يعمل اليوم';
+
+  @override
+  String resultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نتيجة',
+      many: '$count نتيجة',
+      few: '$count نتائج',
+      two: 'نتيجتان',
+      one: 'نتيجة واحدة',
+      zero: 'لا توجد نتائج',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noResults =>
+      'لم نجد نتائج بهذه المواصفات. جرّب كلمة أقصر أو أزل بعض الفلاتر.';
+
+  @override
+  String get loadMore => 'عرض المزيد';
+
+  @override
+  String get specialtiesTitle => 'التخصصات';
+
+  @override
+  String get worksToday => 'يعمل اليوم';
+
+  @override
+  String get doctorFacility => 'مكان العمل';
+
+  @override
+  String get doctorHours => 'أوقات الدوام';
+
+  @override
+  String get doctorServices => 'الخدمات والأسعار';
+
+  @override
+  String get doctorAbout => 'نبذة';
+
+  @override
+  String get facilityPhone => 'هاتف المنشأة';
+
+  @override
+  String get facilityDoctors => 'الأطباء';
+
+  @override
+  String landmark(String landmark) {
+    return 'معلم قريب: $landmark';
+  }
+
+  @override
+  String priceYer(int price) {
+    return '$price ريال';
+  }
+
+  @override
+  String minutes(int count) {
+    return '$count دقيقة';
+  }
+
+  @override
+  String queueNow(int waiting) {
+    return 'في الطابور الآن: $waiting';
+  }
+
+  @override
+  String servingNow(int number) {
+    return 'الرقم الحالي عند الطبيب: $number';
+  }
+
+  @override
+  String get notWorkingToday => 'الطبيب لا يعمل اليوم.';
+
+  @override
+  String get cachedJustNow => 'معروض من آخر تحديث على هذا الهاتف';
+
+  @override
+  String cachedAgo(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'آخر تحديث قبل $minutes دقيقة',
+      few: 'آخر تحديث قبل $minutes دقائق',
+      two: 'آخر تحديث قبل دقيقتين',
+      one: 'آخر تحديث قبل دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cachedOffline => 'لا يوجد اتصال. نعرض آخر بيانات محفوظة.';
+
+  @override
+  String get kindClinic => 'عيادة';
+
+  @override
+  String get kindLab => 'مختبر';
+
+  @override
+  String get kindPharmacy => 'صيدلية';
+
+  @override
+  String get weekday0 => 'السبت';
+
+  @override
+  String get weekday1 => 'الأحد';
+
+  @override
+  String get weekday2 => 'الاثنين';
+
+  @override
+  String get weekday3 => 'الثلاثاء';
+
+  @override
+  String get weekday4 => 'الأربعاء';
+
+  @override
+  String get weekday5 => 'الخميس';
+
+  @override
+  String get weekday6 => 'الجمعة';
+
+  @override
+  String get navHome => 'الرئيسية';
+
+  @override
+  String get navAppointments => 'مواعيدي';
+
+  @override
+  String get navAccount => 'حسابي';
+
+  @override
+  String get bookTitle => 'احجز';
+
+  @override
+  String get bookTime => 'موعد بوقت محدد';
+
+  @override
+  String get joinQueue => 'طابور اليوم';
+
+  @override
+  String get service => 'الخدمة';
+
+  @override
+  String get noService => 'كشف عام';
+
+  @override
+  String get day => 'اليوم';
+
+  @override
+  String get today => 'اليوم';
+
+  @override
+  String get tomorrow => 'غدًا';
+
+  @override
+  String get chooseSlot => 'اختر الوقت';
+
+  @override
+  String get noSlots => 'لا توجد مواعيد متاحة في هذا اليوم. جرّب يومًا آخر.';
+
+  @override
+  String get forWhom => 'الحجز لـ';
+
+  @override
+  String get self => 'لي أنا';
+
+  @override
+  String get loginToBook => 'سجّل الدخول لإتمام الحجز';
+
+  @override
+  String get profileRequired =>
+      'أكمل ملفك الشخصي أولًا (الاسم وتاريخ الميلاد) ثم عد للحجز.';
+
+  @override
+  String get completeProfile => 'إكمال الملف';
+
+  @override
+  String get confirmBooking => 'تأكيد الحجز';
+
+  @override
+  String get confirmJoin => 'تأكيد الانضمام';
+
+  @override
+  String get remoteQueueOff =>
+      'هذه المنشأة لا تتيح الانضمام للطابور عن بُعد. يمكنك الحجز بموعد أو الحضور مباشرة.';
+
+  @override
+  String get queuePaused => 'الطابور متوقف مؤقتًا الآن.';
+
+  @override
+  String get queueClosed => 'الطابور مغلق اليوم.';
+
+  @override
+  String get bookingCheckAfterDrop =>
+      'انقطع الاتصال أثناء الحجز. تحققنا من مواعيدك قبل المحاولة من جديد.';
+
+  @override
+  String get appointmentsTitle => 'مواعيدي';
+
+  @override
+  String get upcoming => 'القادمة';
+
+  @override
+  String get past => 'السابقة';
+
+  @override
+  String get noAppointments => 'لا توجد مواعيد.';
+
+  @override
+  String get findDoctor => 'ابحث عن طبيب';
+
+  @override
+  String get cancelBooking => 'إلغاء الحجز';
+
+  @override
+  String get cancelConfirm => 'هل تريد إلغاء هذا الحجز؟';
+
+  @override
+  String get cancelYes => 'نعم، ألغِ الحجز';
+
+  @override
+  String get cancelNo => 'لا';
+
+  @override
+  String get cancelled => 'تم إلغاء الحجز';
+
+  @override
+  String get cancelHint => 'يمكن الإلغاء حتى موعد الإلغاء المسموح في المنشأة.';
+
+  @override
+  String get booked => 'تم الحجز بنجاح';
+
+  @override
+  String yourNumber(int number) {
+    return 'رقمك $number';
+  }
+
+  @override
+  String atTime(String time) {
+    return 'الساعة $time';
+  }
+
+  @override
+  String forPatient(String name) {
+    return 'المريض: $name';
+  }
+
+  @override
+  String get followTurn => 'تابع دورك';
+
+  @override
+  String get kindScheduled => 'موعد محدد';
+
+  @override
+  String get kindQueue => 'طابور اليوم';
+
+  @override
+  String get statusBooked => 'محجوز';
+
+  @override
+  String get statusCheckedIn => 'حاضر';
+
+  @override
+  String get statusCalled => 'تم النداء';
+
+  @override
+  String get statusInConsultation => 'عند الطبيب';
+
+  @override
+  String get statusDone => 'انتهى';
+
+  @override
+  String get statusCancelled => 'ملغى';
+
+  @override
+  String get statusNoShow => 'لم يحضر';
+
+  @override
+  String get liveTitle => 'متابعة الدور';
+
+  @override
+  String get liveYourNumber => 'رقمك';
+
+  @override
+  String get liveServing => 'الرقم الحالي';
+
+  @override
+  String liveAhead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أمامك $count مريض',
+      many: 'أمامك $count مريضًا',
+      few: 'أمامك $count مرضى',
+      two: 'أمامك مريضان',
+      one: 'أمامك مريض واحد',
+      zero: 'لا أحد أمامك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveNext => 'أنت التالي، استعد';
+
+  @override
+  String liveWait(int min, int max) {
+    return 'الانتظار المتوقع $min–$max دقيقة';
+  }
+
+  @override
+  String get liveNotInLine => 'ستدخل الطابور عند تسجيل حضورك في الاستقبال.';
+
+  @override
+  String get liveYourTurn => 'حان دورك، تفضل إلى غرفة الطبيب';
+
+  @override
+  String get liveWithDoctor => 'أنت الآن عند الطبيب';
+
+  @override
+  String get liveFinished => 'انتهت الزيارة. نتمنى لك الصحة.';
+
+  @override
+  String get liveCancelled => 'هذا الحجز ملغى.';
+
+  @override
+  String get liveNoShow => 'سُجّل الحجز كغياب.';
+
+  @override
+  String get livePaused => 'الطابور متوقف مؤقتًا، سيُستأنف قريبًا.';
+
+  @override
+  String get liveClosed => 'الطابور مغلق.';
+
+  @override
+  String get liveModeLive => 'تحديث مباشر';
+
+  @override
+  String get liveModePolling => 'يتحدّث كل بضع ثوانٍ';
+
+  @override
+  String get liveEstimateNote => 'الوقت تقديري ويعتمد على مدة الكشف الفعلية.';
+
+  @override
+  String get accountTitle => 'حسابي';
+
+  @override
+  String get myProfile => 'ملفي الشخصي';
+
+  @override
+  String get myProfileHint => 'الاسم وتاريخ الميلاد والجنس';
+
+  @override
+  String get profileMissing => 'لم تكمل ملفك بعد. تحتاجه العيادة عند الحجز.';
+
+  @override
+  String get familyTitle => 'أفراد العائلة';
+
+  @override
+  String get familyHint => 'احجز لأطفالك أو والديك من حسابك';
+
+  @override
+  String get familyEmpty =>
+      'لم تضف أحدًا بعد. أضف أطفالك أو والديك لتحجز لهم من حسابك.';
+
+  @override
+  String get addFamilyMember => 'إضافة فرد';
+
+  @override
+  String get editFamilyMember => 'تعديل البيانات';
+
+  @override
+  String get newFamilyMember => 'فرد جديد من العائلة';
+
+  @override
+  String get birthDateLabel => 'تاريخ الميلاد';
+
+  @override
+  String get birthDateHint => 'سنة-شهر-يوم، مثال: 2015-03-21';
+
+  @override
+  String get birthDateInvalid => 'اكتب التاريخ بالشكل 2015-03-21';
+
+  @override
+  String get birthDateFuture => 'تاريخ الميلاد في المستقبل';
+
+  @override
+  String get pickDate => 'اختر من التقويم';
+
+  @override
+  String get sexLabel => 'الجنس';
+
+  @override
+  String get sexMale => 'ذكر';
+
+  @override
+  String get sexFemale => 'أنثى';
+
+  @override
+  String get sexRequired => 'اختر الجنس';
+
+  @override
+  String get relationshipLabel => 'صلة القرابة';
+
+  @override
+  String get relationshipHint => 'مثال: ابن، ابنة، أم، أب';
+
+  @override
+  String get saveButton => 'حفظ';
+
+  @override
+  String get saved => 'تم الحفظ';
+
+  @override
+  String ageYears(int years) {
+    return '$years سنة';
+  }
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get notificationsSwitch => 'إشعارات الدور والمواعيد';
+
+  @override
+  String get notificationsHint =>
+      'عند إيقافها تصلك الرسائل المهمة برسالة نصية فقط.';
+
+  @override
+  String appVersion(String version) {
+    return 'إصدار التطبيق $version';
+  }
+
+  @override
+  String supportPhone(String phone) {
+    return 'الدعم: $phone';
+  }
+
+  @override
+  String get updateTitle => 'يلزم تحديث التطبيق';
+
+  @override
+  String get updateBody =>
+      'هذا الإصدار من صحتي لم يعد مدعومًا. حدّث التطبيق لتتابع الحجز ومتابعة دورك.';
+
+  @override
+  String get updateButton => 'تحديث التطبيق';
+
+  @override
+  String get updateAvailable => 'يتوفر إصدار أحدث من صحتي';
+
+  @override
+  String get nextAppointment => 'موعدك القادم';
+
+  @override
+  String get viewAppointment => 'عرض الموعد';
+}

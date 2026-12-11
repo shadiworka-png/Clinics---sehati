@@ -56,7 +56,12 @@ def notify(appointment: Appointment, kind: str, *, sms_allowed: bool = True) -> 
         if note is not None:
             provider = push.get_provider()
             data = {"appointment": str(appointment.pk), "kind": kind}
-            pushed = any(provider.send(t.token, title, body, data) for t in tokens)
+            pushed = False
+            for device in tokens:  # every device of the account, not just the first
+                try:
+                    pushed = provider.send(device.token, title, body, data) or pushed
+                except push.InvalidToken:
+                    device.delete()  # the app was removed or the token rotated
             _finish(note, Notification.Status.SENT if pushed else Notification.Status.FAILED)
             sent.append(note)
         else:

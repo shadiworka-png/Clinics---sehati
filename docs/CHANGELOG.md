@@ -2,7 +2,25 @@
 
 All notable changes to Sehati are recorded here, by phase.
 
-## [Unreleased] – Phase 2: Booking and live queues
+## Phase 3: Patient mobile app (awaiting owner approval)
+
+### Added
+- Flutter patient app for Android 8.0+ (`mobile/`), Arabic RTL only, IBM Plex Sans Arabic, colors from the web design. App name "صحتي", id `ye.sehati.patient`.
+- SMS code sign-in with automatic token refresh; staff accounts are sent to the web dashboard.
+- Doctor and clinic search, profiles, working hours and services, with an offline cache (marked as saved data when stale).
+- Booking a time or joining today's queue, for yourself or a family member; my appointments (upcoming/past) and cancellation. A dropped connection never causes a double booking.
+- Live queue page over WebSocket with ETag polling fallback; vibration when called; "next appointment" card on the home screen.
+- Push notifications through Firebase Cloud Messaging (HTTP v1) with SMS fallback; tapping a notification opens the live page; notifications can be turned off in the app.
+- Account tab: own patient profile, family members (add/edit), notifications switch, logout, app version and support phone.
+- Forced-update screen driven by `GET /api/v1/app/config/` (`APP_MIN_VERSION`, `APP_LATEST_VERSION`, `APP_DOWNLOAD_URL`, `SUPPORT_PHONE`).
+- CI: analyze, format, 70 widget/unit tests, APK size gate (< 20 MB per APK, about 9 MB today), and the full patient flow on an Android 8.0 emulator against a real backend, with screenshots. The job asks for 1 GB RAM, but the Android emulator raises 64-bit images to at least 1.5 GB (Flutter no longer supports 32-bit x86 images).
+- Phase 3 security review in `docs/security/phase-3-review.md`.
+
+### Changed
+- Push is sent to every device of the account (not only the first), and installation ids that Firebase reports as gone are removed.
+- New settings: `FCM_PROJECT_ID`, `FCM_CREDENTIALS_JSON` / `FCM_CREDENTIALS_FILE`, `APP_MIN_VERSION`, `APP_LATEST_VERSION`, `APP_DOWNLOAD_URL`, `SUPPORT_PHONE`.
+
+## Phase 2: Booking and live queues (approved 2026-12-11)
 
 ### Added
 - Public Arabic search for doctors and clinics (spelling-tolerant, by specialty, district, "available today"), doctor and clinic profiles.

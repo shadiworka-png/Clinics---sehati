@@ -48,3 +48,35 @@ class LivenessView(APIView):
     )
     def get(self, request: Request) -> Response:
         return Response({"status": "ok"})
+
+
+class AppConfigView(APIView):
+    """Public settings for the patient app: minimum version (forced update) and support."""
+
+    permission_classes = [AllowAny]
+    authentication_classes: list[type] = []
+
+    @extend_schema(
+        responses=inline_serializer(
+            name="AppConfig",
+            fields={
+                "min_version": serializers.CharField(),
+                "latest_version": serializers.CharField(),
+                "download_url": serializers.CharField(),
+                "support_phone": serializers.CharField(),
+            },
+        )
+    )
+    def get(self, request: Request) -> Response:
+        from django.conf import settings
+
+        response = Response(
+            {
+                "min_version": settings.APP_MIN_VERSION,
+                "latest_version": settings.APP_LATEST_VERSION,
+                "download_url": settings.APP_DOWNLOAD_URL,
+                "support_phone": settings.SUPPORT_PHONE,
+            }
+        )
+        response["Cache-Control"] = "public, max-age=300"
+        return response
