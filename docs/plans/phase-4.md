@@ -1,6 +1,6 @@
 # Phase 4 – Unified Medical Record and Consent
 
-Status: **Draft, awaiting owner approval.** No code until approved.
+Status: **Approved 2026-12-11.** Owner accepted all seven proposed answers in section 5.
 
 Goal: every patient has one medical record that doctors add to at each visit. The patient controls which doctors and facilities can read it, sees every access, and emergencies are possible but always logged and reviewed.
 
@@ -87,7 +87,7 @@ Done when: a doctor records a visit (diagnosis, notes, attachment) for a checked
 8. App: record, consents, access log, PIN/fingerprint lock, screenshot blocking, tests and emulator flow.
 9. Security review, README, CHANGELOG, screenshots, PR.
 
-## 5. Owner decisions needed (proposed default in brackets)
+## 5. Owner decisions (2026-12-11: all defaults in brackets accepted)
 
 1. **Consent scope:** does a patient's permission cover the whole facility or only one doctor? [The patient chooses. The default button is "this facility", because patients often see a different doctor in the same clinic.]
 2. **Consent duration:** [Until the patient revokes it. "For this visit only (24 hours)" is offered as a second choice.]
