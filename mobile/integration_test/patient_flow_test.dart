@@ -258,7 +258,9 @@ void main() {
     expect(ownAppointment, isNot(childAppointment));
     await tapWhenShown(tester, find.byKey(const Key('cancel-booking')));
     await tapWhenShown(tester, find.byKey(const Key('cancel-yes')));
-    await pumpUntil(tester, find.text(t.cancelled));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
+    await reveal(tester, find.text(t.statusCancelled));
     await screenshot(tester, 'cancelled');
 
     // The family list in the account tab.
