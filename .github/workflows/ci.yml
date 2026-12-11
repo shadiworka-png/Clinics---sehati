@@ -177,6 +177,95 @@ jobs:
           path: mobile/build/app/outputs/flutter-apk/app-*-release.apk
           retention-days: 14
 
+  mobile-emulator:
+    name: Mobile on Android 8 emulator (1 GB RAM, full patient flow)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: sehati
+          POSTGRES_USER: sehati
+          POSTGRES_PASSWORD: sehati
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sehati" --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,10.0.2.2
+      DATABASE_URL: postgres://sehati:sehati@localhost:5432/sehati
+      REDIS_URL: redis://localhost:6379/0
+      SMS_PROVIDER: apps.accounts.sms.FileSMSProvider
+      SMS_OUTBOX_FILE: /tmp/sms/outbox.jsonl
+      CELERY_TASK_ALWAYS_EAGER: "true"
+      THROTTLE_AUTH: 200/min
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Throwaway keys for this run
+        run: |
+          echo "FIELD_ENCRYPTION_KEYS=$(python3 -c 'import base64,os;print(base64.urlsafe_b64encode(os.urandom(32)).decode())')" >> "$GITHUB_ENV"
+          echo "DJANGO_SECRET_KEY=$(python3 -c 'import secrets;print(secrets.token_urlsafe(50))')" >> "$GITHUB_ENV"
+      - name: Start backend with demo data
+        working-directory: backend
+        run: |
+          mkdir -p /tmp/sms && touch /tmp/sms/outbox.jsonl
+          uv sync --frozen
+          uv run python manage.py migrate --noinput
+          uv run python manage.py seed_demo
+          nohup uv run uvicorn config.asgi:application --host 0.0.0.0 --port 8000 > /tmp/django.log 2>&1 &
+          # Test-only: lets the on-device test read login codes (as the web e2e tests do).
+          nohup python3 -m http.server 8090 --directory /tmp/sms > /tmp/sms-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf localhost:8000/api/health/ && break; sleep 2; done
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.3"
+          channel: stable
+          cache: true
+      - name: Get packages
+        working-directory: mobile
+        run: |
+          flutter config --no-analytics
+          flutter pub get
+      - name: Run the patient flow on Android 8.0 (API 26), 1 GB RAM
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 26
+          arch: x86
+          target: default
+          ram-size: 1024M
+          disk-size: 2048M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          working-directory: mobile
+          script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/patient_flow_test.dart --dart-define=API_BASE_URL=http://10.0.2.2:8000 --dart-define=SMS_OUTBOX_URL=http://10.0.2.2:8090/outbox.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase3-emulator-screenshots
+          path: mobile/build/screenshots/
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Server logs on failure
+        if: failure()
+        run: tail -n 100 /tmp/django.log
+
   docker:
     name: Docker images build
     runs-on: ubuntu-latest
