@@ -117,6 +117,10 @@ ENDPOINTS = [
         {"owner", "receptionist"},
         lambda: {"full_name": "م", "date_of_birth": "2000-01-01", "sex": "male"},
     ),
+    E("GET", f"{FAC}/policy/", {"owner", "receptionist"}),
+    E("PUT", f"{FAC}/policy/", {"owner"}, lambda: {"booking_window_days": 10}),
+    E("POST", "/api/v1/appointments/", EVERYONE_SIGNED_IN),
+    E("GET", "/api/v1/me/appointments/", EVERYONE_SIGNED_IN),
     E("GET", "/api/v1/admin/facilities/", {"admin"}),
     E("GET", "/api/v1/admin/facilities/{f}/", {"admin"}),
     E("POST", "/api/v1/admin/facilities/{f}/approve/", {"admin"}),
@@ -192,6 +196,10 @@ def test_every_v1_route_is_in_the_matrix() -> None:
         # Public, read-only profiles: apps/directory/tests/test_search.py.
         "api/v1/public/facilities/<int:pk>/",
         "api/v1/public/doctors/<int:pk>/",
+        # Public slots and the patient's own appointments: apps/booking/tests/.
+        "api/v1/public/doctors/<int:pk>/slots/",
+        "api/v1/appointments/<int:pk>/",
+        "api/v1/appointments/<int:pk>/cancel/",
     }
     missing = routes - covered_paths - covered_elsewhere
     assert not missing, f"Add these routes to the permission matrix: {sorted(missing)}"

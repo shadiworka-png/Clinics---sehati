@@ -3,6 +3,7 @@
 from django.urls import include, path
 
 from apps.accounts import admin_views
+from apps.booking import views as booking
 from apps.directory import views as directory
 from apps.facilities import views as fac
 from apps.patients import views as pat
@@ -21,6 +22,7 @@ facility_routes = [
     path("doctors/<int:pk>/", staff.DoctorDetail.as_view(), name="facility-doctor"),
     path("doctors/<int:pk>/hours/", staff.DoctorHours.as_view(), name="facility-doctor-hours"),
     path("patients/", pat.FacilityPatients.as_view(), name="facility-patients"),
+    path("policy/", booking.FacilityPolicyView.as_view(), name="facility-policy"),
 ]
 
 admin_routes = [
@@ -66,6 +68,17 @@ urlpatterns = [
         "public/facilities/<int:pk>/", directory.FacilityProfile.as_view(), name="public-facility"
     ),
     path("public/doctors/<int:pk>/", directory.DoctorProfile.as_view(), name="public-doctor"),
+    path(
+        "public/doctors/<int:pk>/slots/", booking.PublicDoctorSlots.as_view(), name="doctor-slots"
+    ),
+    path("appointments/", booking.AppointmentCreate.as_view(), name="appointments"),
+    path("appointments/<int:pk>/", booking.AppointmentDetail.as_view(), name="appointment"),
+    path(
+        "appointments/<int:pk>/cancel/",
+        booking.AppointmentCancel.as_view(),
+        name="appointment-cancel",
+    ),
+    path("me/appointments/", booking.MyAppointments.as_view(), name="my-appointments"),
     path("specialties/", fac.SpecialtyList.as_view(), name="specialties"),
     path("me/patient/", pat.MyPatientProfile.as_view(), name="my-patient"),
     path("me/dependents/", pat.DependentListCreate.as_view(), name="my-dependents"),
