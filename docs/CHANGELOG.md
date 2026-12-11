@@ -2,7 +2,7 @@
 
 All notable changes to Sehati are recorded here, by phase.
 
-## Phase 3: Patient mobile app (awaiting owner approval)
+## Phase 3: Patient mobile app (approved 2026-12-11)
 
 ### Added
 - Flutter patient app for Android 8.0+ (`mobile/`), Arabic RTL only, IBM Plex Sans Arabic, colors from the web design. App name "صحتي", id `ye.sehati.patient`.
