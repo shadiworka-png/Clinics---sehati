@@ -6,7 +6,7 @@ Digital health platform for Yemen (pilot: Taiz). Connects patients, clinics, lab
 - Phase plans: [`docs/plans/`](docs/plans/)
 - Changes: [`docs/CHANGELOG.md`](docs/CHANGELOG.md)
 
-**Status:** Phase 2 (booking and live queues) complete, awaiting owner approval. Phases 0 and 1 are approved.
+**Status:** Phases 0–2 approved. Phase 3 (patient mobile app) plan awaiting owner approval.
 
 ## Repository layout
 

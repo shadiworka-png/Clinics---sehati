@@ -2,7 +2,7 @@
 
 All notable changes to Sehati are recorded here, by phase.
 
-## [Unreleased] – Phase 2: Booking and live queues
+## Phase 2: Booking and live queues (approved 2026-12-11)
 
 ### Added
 - Public Arabic search for doctors and clinics (spelling-tolerant, by specialty, district, "available today"), doctor and clinic profiles.
