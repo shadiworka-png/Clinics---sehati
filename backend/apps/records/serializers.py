@@ -10,6 +10,7 @@ from .models import (
     Consent,
     ConsentRequest,
     Diagnosis,
+    EmergencyAccess,
     Icd10Code,
     MedicalProfile,
     Visit,
@@ -296,3 +297,63 @@ class AttachmentUploadSerializer(serializers.Serializer[dict[str, object]]):
     file = serializers.FileField()
     title = serializers.CharField(max_length=200)
     visit = serializers.IntegerField(required=False, allow_null=True)
+
+
+class EmergencyOpenSerializer(serializers.Serializer[dict[str, object]]):
+    reason = serializers.CharField(max_length=1000)
+
+
+class EmergencyAccessSerializer(serializers.ModelSerializer[EmergencyAccess]):
+    """For the doctor who opened it and for the admin reviewer."""
+
+    doctor = serializers.SerializerMethodField()
+    facility = serializers.SerializerMethodField()
+    reviewed_by = serializers.SerializerMethodField()
+
+    class Meta:
+        model = EmergencyAccess
+        fields = (
+            "id",
+            "patient",
+            "facility",
+            "doctor",
+            "reason",
+            "starts_at",
+            "ends_at",
+            "review",
+            "review_note",
+            "reviewed_by",
+            "reviewed_at",
+        )
+        read_only_fields = fields
+
+    def get_doctor(self, obj: EmergencyAccess) -> dict[str, object] | None:
+        return _doctor(obj.doctor)
+
+    def get_facility(self, obj: EmergencyAccess) -> dict[str, object]:
+        return {"id": obj.facility_id, "name": obj.facility.name}
+
+    def get_reviewed_by(self, obj: EmergencyAccess) -> str | None:
+        return obj.reviewed_by.full_name if obj.reviewed_by else None
+
+
+class OwnerEmergencySerializer(EmergencyAccessSerializer):
+    """What a facility owner sees: the outcome, never the reason or the patient."""
+
+    class Meta(EmergencyAccessSerializer.Meta):
+        fields: tuple[str, ...] = (  # type: ignore[assignment]
+            "id",
+            "doctor",
+            "starts_at",
+            "review",
+            "review_note",
+            "reviewed_at",
+        )
+        read_only_fields = fields  # type: ignore[assignment]
+
+
+class EmergencyReviewSerializer(serializers.Serializer[dict[str, object]]):
+    outcome = serializers.ChoiceField(
+        choices=[EmergencyAccess.Review.JUSTIFIED, EmergencyAccess.Review.NOT_JUSTIFIED]
+    )
+    note = serializers.CharField(required=False, allow_blank=True, default="", max_length=2000)

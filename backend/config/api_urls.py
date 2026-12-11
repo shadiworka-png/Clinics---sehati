@@ -75,6 +75,16 @@ facility_routes = [
         records.DoctorAttachmentDownload.as_view(),
         name="doctor-attachment",
     ),
+    path(
+        "patients/<int:pid>/emergency-access/",
+        records.DoctorEmergencyAccess.as_view(),
+        name="doctor-emergency-access",
+    ),
+    path(
+        "emergency-access/",
+        records.FacilityEmergencyOutcomes.as_view(),
+        name="facility-emergency-outcomes",
+    ),
     path("dashboard/", booking.FacilityDashboard.as_view(), name="facility-dashboard"),
     path("doctors/<int:pk>/queue/", booking.DoctorOwnQueue.as_view(), name="doctor-queue"),
     path("appointments/", booking.FacilityAppointments.as_view(), name="facility-appointments"),
@@ -96,6 +106,12 @@ facility_routes = [
 ]
 
 admin_routes = [
+    path("emergency-access/", records.AdminEmergencyList.as_view(), name="admin-emergency"),
+    path(
+        "emergency-access/<int:pk>/review/",
+        records.AdminEmergencyReview.as_view(),
+        name="admin-emergency-review",
+    ),
     path("icd10/", records.AdminIcd10List.as_view(), name="admin-icd10"),
     path("icd10/<int:pk>/", records.AdminIcd10Detail.as_view(), name="admin-icd10-code"),
     path("facilities/", fac.AdminFacilityList.as_view(), name="admin-facilities"),

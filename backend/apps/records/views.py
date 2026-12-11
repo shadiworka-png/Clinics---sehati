@@ -23,10 +23,11 @@ from apps.facilities.models import Facility
 from apps.patients.models import Patient
 from apps.staff.models import Role, StaffMembership
 
-from . import access, attachments, consents, icd10, visits
+from . import access, attachments, consents, emergency, icd10, visits
 from .models import (
     Consent,
     ConsentRequest,
+    EmergencyAccess,
     Icd10Code,
     MedicalProfile,
     Visit,
@@ -40,9 +41,13 @@ from .serializers import (
     AttachmentUploadSerializer,
     ConsentRequestSerializer,
     ConsentSerializer,
+    EmergencyAccessSerializer,
+    EmergencyOpenSerializer,
+    EmergencyReviewSerializer,
     GrantSerializer,
     Icd10Serializer,
     MedicalProfileSerializer,
+    OwnerEmergencySerializer,
     RequestAccessSerializer,
     VerifyCodeSerializer,
     VisitSerializer,
@@ -541,3 +546,79 @@ class DoctorAttachmentDownload(DoctorPatientView):
         return attachments.download(
             attachment, by=current_user(request), facility_id=doctor.facility_id, request=request
         )
+
+
+# --- Emergency access -------------------------------------------------------------------------
+
+
+class DoctorEmergencyAccess(DoctorPatientView):
+    """Break glass: 24 hours of read-only access with a written reason. Always reviewed."""
+
+    facility_roles = {"POST": (Role.DOCTOR,)}
+
+    @extend_schema(request=EmergencyOpenSerializer, responses={201: EmergencyAccessSerializer})
+    def post(self, request: Request, facility_pk: int, pid: int) -> Response:
+        doctor, patient = self.doctor_and_patient(request, pid)
+        body = EmergencyOpenSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            opened, created = emergency.open_access(
+                doctor, patient, str(body.validated_data["reason"])
+            )
+        except emergency.EmergencyError as e:
+            return Response({"detail": e.message, "code": e.code}, status=400)
+        return Response(
+            EmergencyAccessSerializer(opened).data,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
+
+
+class FacilityEmergencyOutcomes(generics.ListAPIView[EmergencyAccess]):
+    """For the owner: their doctors' emergency uses judged not justified."""
+
+    permission_classes = (FacilityRolePermission,)
+    facility_roles = {"GET": (Role.OWNER,)}
+    serializer_class = OwnerEmergencySerializer
+
+    def get_queryset(self) -> QuerySet[EmergencyAccess]:
+        if getattr(self, "swagger_fake_view", False):
+            return EmergencyAccess.objects.none()
+        return EmergencyAccess.objects.filter(
+            facility=get_facility(self), review=EmergencyAccess.Review.NOT_JUSTIFIED
+        ).select_related("doctor__user")
+
+
+class AdminEmergencyList(generics.ListAPIView[EmergencyAccess]):
+    """Every emergency use, newest first; ?review=pending for the work queue."""
+
+    permission_classes = (IsPlatformAdmin,)
+    serializer_class = EmergencyAccessSerializer
+    filterset_fields = ("review",)
+
+    def get_queryset(self) -> QuerySet[EmergencyAccess]:
+        return EmergencyAccess.objects.select_related("facility", "doctor__user", "reviewed_by")
+
+    def list(self, request: Request, *args: object, **kwargs: object) -> Response:
+        response = super().list(request, *args, **kwargs)
+        record(AuditLog.Action.READ, request=request, event="emergency.listed")
+        return response
+
+
+class AdminEmergencyReview(APIView):
+    permission_classes = (IsPlatformAdmin,)
+
+    @extend_schema(request=EmergencyReviewSerializer, responses={200: EmergencyAccessSerializer})
+    def post(self, request: Request, pk: int) -> Response:
+        item = get_object_or_404(EmergencyAccess, pk=pk)
+        body = EmergencyReviewSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            item = emergency.review(
+                item,
+                by=current_user(request),
+                outcome=str(body.validated_data["outcome"]),
+                note=str(body.validated_data["note"]),
+            )
+        except emergency.EmergencyError as e:
+            return Response({"detail": e.message, "code": e.code}, status=400)
+        return Response(EmergencyAccessSerializer(item).data)

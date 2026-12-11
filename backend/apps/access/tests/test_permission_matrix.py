@@ -16,7 +16,7 @@ from apps.booking.models import Appointment
 from apps.core.files import save_encrypted
 from apps.patients.models import Patient
 from apps.records import consents
-from apps.records.models import Attachment, Icd10Code, Visit, VisitTemplate
+from apps.records.models import Attachment, EmergencyAccess, Icd10Code, Visit, VisitTemplate
 from apps.staff.models import StaffMembership
 from conftest import add_member, client_for, make_facility, make_user
 
@@ -112,6 +112,14 @@ def world() -> World:
             "vid": visit.pk,
             "tpl": template.pk,
             "att": attachment.pk,
+            "emg": EmergencyAccess.objects.create(
+                patient=me,
+                facility=facility,
+                doctor=doctor,
+                reason="فاقد الوعي",
+                starts_at=timezone.now(),
+                ends_at=timezone.now(),
+            ).pk,
         },
     )
 
@@ -224,6 +232,20 @@ ENDPOINTS = [
     E("GET", f"{FAC}/patients/{{pid}}/attachments/", {"doctor"}),
     E("POST", f"{FAC}/patients/{{pid}}/attachments/", {"doctor"}),
     E("GET", f"{FAC}/patients/{{pid}}/attachments/{{att}}/", {"doctor"}),
+    E(
+        "POST",
+        f"{FAC}/patients/{{pid}}/emergency-access/",
+        {"doctor"},
+        lambda: {"reason": "فاقد الوعي بعد حادث سير"},
+    ),
+    E("GET", f"{FAC}/emergency-access/", {"owner"}),
+    E("GET", "/api/v1/admin/emergency-access/", {"admin"}),
+    E(
+        "POST",
+        "/api/v1/admin/emergency-access/{emg}/review/",
+        {"admin"},
+        lambda: {"outcome": "justified"},
+    ),
     E("GET", "/api/v1/me/visit-templates/", {"doctor"}),
     E("POST", "/api/v1/me/visit-templates/", {"doctor"}, lambda: {"name": "زكام"}),
     E("GET", "/api/v1/me/visit-templates/{tpl}/", {"doctor"}),
@@ -281,6 +303,7 @@ def test_every_v1_route_is_in_the_matrix() -> None:
         .replace("{vid}", "<int:vid>")
         .replace("{tpl}", "<int:pk>")
         .replace("{att}", "<int:aid>")
+        .replace("{emg}", "<int:pk>")
         for e in ENDPOINTS
     }
     # Routes tested elsewhere with dedicated tests (auth flow, object-level ids).
