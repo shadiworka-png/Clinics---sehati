@@ -13,9 +13,10 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.booking.models import Appointment
+from apps.core.files import save_encrypted
 from apps.patients.models import Patient
 from apps.records import consents
-from apps.records.models import Icd10Code, Visit, VisitTemplate
+from apps.records.models import Attachment, Icd10Code, Visit, VisitTemplate
 from apps.staff.models import StaffMembership
 from conftest import add_member, client_for, make_facility, make_user
 
@@ -89,6 +90,15 @@ def world() -> World:
         patient=me, facility=facility, doctor=doctor, visit_date=timezone.localdate()
     )
     template = VisitTemplate.objects.create(owner=users["doctor"], name="قالب")
+    attachment = Attachment.objects.create(
+        patient=me,
+        facility=facility,
+        title="تقرير",
+        storage_key=save_encrypted("records/test", b"%PDF-1.4 test", "application/pdf"),
+        content_type="application/pdf",
+        size=13,
+        uploaded_by=users["doctor"],
+    )
     return World(
         facility_id=facility.pk,
         doctor_membership=doctor.pk,
@@ -101,6 +111,7 @@ def world() -> World:
             "creq": creq.pk,
             "vid": visit.pk,
             "tpl": template.pk,
+            "att": attachment.pk,
         },
     )
 
@@ -210,6 +221,9 @@ ENDPOINTS = [
     E("POST", f"{FAC}/patients/{{pid}}/visits/", {"doctor"}, lambda: {"complaint": "صداع"}),
     E("PATCH", f"{FAC}/patients/{{pid}}/visits/{{vid}}/", {"doctor"}, lambda: {"plan": "راحة"}),
     E("POST", f"{FAC}/patients/{{pid}}/visits/{{vid}}/addenda/", {"doctor"}, lambda: {"text": "x"}),
+    E("GET", f"{FAC}/patients/{{pid}}/attachments/", {"doctor"}),
+    E("POST", f"{FAC}/patients/{{pid}}/attachments/", {"doctor"}),
+    E("GET", f"{FAC}/patients/{{pid}}/attachments/{{att}}/", {"doctor"}),
     E("GET", "/api/v1/me/visit-templates/", {"doctor"}),
     E("POST", "/api/v1/me/visit-templates/", {"doctor"}, lambda: {"name": "زكام"}),
     E("GET", "/api/v1/me/visit-templates/{tpl}/", {"doctor"}),
@@ -266,6 +280,7 @@ def test_every_v1_route_is_in_the_matrix() -> None:
         .replace("{pid}", "<int:pid>")
         .replace("{vid}", "<int:vid>")
         .replace("{tpl}", "<int:pk>")
+        .replace("{att}", "<int:aid>")
         for e in ENDPOINTS
     }
     # Routes tested elsewhere with dedicated tests (auth flow, object-level ids).

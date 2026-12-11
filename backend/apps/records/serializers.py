@@ -6,6 +6,7 @@ from rest_framework import serializers
 from . import visits
 from .models import (
     Addendum,
+    Attachment,
     Consent,
     ConsentRequest,
     Diagnosis,
@@ -262,3 +263,36 @@ class VisitTemplateSerializer(serializers.ModelSerializer[VisitTemplate]):
         if qs.exists():
             raise serializers.ValidationError("لديك قالب بهذا الاسم")
         return value.strip()
+
+
+class AttachmentSerializer(serializers.ModelSerializer[Attachment]):
+    uploaded_by = serializers.SerializerMethodField()
+    facility = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Attachment
+        fields = (
+            "id",
+            "title",
+            "content_type",
+            "size",
+            "visit",
+            "facility",
+            "by_patient",
+            "uploaded_by",
+            "created_at",
+        )
+
+    def get_uploaded_by(self, obj: Attachment) -> str:
+        return obj.uploaded_by.full_name
+
+    def get_facility(self, obj: Attachment) -> dict[str, object] | None:
+        if obj.facility is None:
+            return None
+        return {"id": obj.facility_id, "name": obj.facility.name}
+
+
+class AttachmentUploadSerializer(serializers.Serializer[dict[str, object]]):
+    file = serializers.FileField()
+    title = serializers.CharField(max_length=200)
+    visit = serializers.IntegerField(required=False, allow_null=True)

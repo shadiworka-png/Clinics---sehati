@@ -1,10 +1,12 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import QuerySet
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics, status
 from rest_framework.exceptions import PermissionDenied
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -21,12 +23,21 @@ from apps.facilities.models import Facility
 from apps.patients.models import Patient
 from apps.staff.models import Role, StaffMembership
 
-from . import access, consents, icd10, visits
-from .models import Consent, ConsentRequest, Icd10Code, MedicalProfile, Visit, VisitTemplate
+from . import access, attachments, consents, icd10, visits
+from .models import (
+    Consent,
+    ConsentRequest,
+    Icd10Code,
+    MedicalProfile,
+    Visit,
+    VisitTemplate,
+)
 from .serializers import (
     AddendumSerializer,
     AddendumWriteSerializer,
     AnswerSerializer,
+    AttachmentSerializer,
+    AttachmentUploadSerializer,
     ConsentRequestSerializer,
     ConsentSerializer,
     GrantSerializer,
@@ -475,3 +486,58 @@ class MyVisitTemplateDetail(generics.RetrieveUpdateDestroyAPIView[VisitTemplate]
 
     def get_serializer_context(self) -> dict[str, object]:
         return {**super().get_serializer_context(), "user": current_user(self.request)}
+
+
+# --- Attachments: doctor side -------------------------------------------------------------------
+
+
+class DoctorAttachments(DoctorPatientView):
+    """List the files this doctor may see; upload one during today's appointment."""
+
+    parser_classes = (MultiPartParser, FormParser)
+
+    @extend_schema(responses={200: AttachmentSerializer(many=True)})
+    def get(self, request: Request, facility_pk: int, pid: int) -> Response:
+        doctor, patient = self.doctor_and_patient(request, pid)
+        rows = attachments.visible_to_doctor(doctor, patient).select_related(
+            "uploaded_by", "facility"
+        )
+        return Response(AttachmentSerializer(rows, many=True).data)
+
+    @extend_schema(request=AttachmentUploadSerializer, responses={201: AttachmentSerializer})
+    def post(self, request: Request, facility_pk: int, pid: int) -> Response:
+        doctor, patient = self.doctor_and_patient(request, pid)
+        if access.todays_appointment(doctor, patient) is None:
+            return Response(
+                {"detail": "لا يوجد موعد اليوم لهذا المريض معك", "code": "no_appointment"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        body = AttachmentUploadSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        visit = None
+        if body.validated_data.get("visit"):
+            visit = get_object_or_404(
+                Visit, pk=body.validated_data["visit"], patient=patient, doctor__user=doctor.user
+            )
+        try:
+            attachment = attachments.upload(
+                patient,
+                body.validated_data["file"],
+                title=str(body.validated_data["title"]),
+                by=current_user(request),
+                facility_id=doctor.facility_id,
+                visit=visit,
+            )
+        except DjangoValidationError as e:
+            return Response({"file": e.messages}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(AttachmentSerializer(attachment).data, status=status.HTTP_201_CREATED)
+
+
+class DoctorAttachmentDownload(DoctorPatientView):
+    @extend_schema(responses={(200, "application/octet-stream"): bytes})
+    def get(self, request: Request, facility_pk: int, pid: int, aid: int) -> HttpResponse:
+        doctor, patient = self.doctor_and_patient(request, pid)
+        attachment = get_object_or_404(attachments.visible_to_doctor(doctor, patient), pk=aid)
+        return attachments.download(
+            attachment, by=current_user(request), facility_id=doctor.facility_id, request=request
+        )

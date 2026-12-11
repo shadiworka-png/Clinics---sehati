@@ -65,6 +65,16 @@ facility_routes = [
         records.DoctorAddenda.as_view(),
         name="doctor-visit-addenda",
     ),
+    path(
+        "patients/<int:pid>/attachments/",
+        records.DoctorAttachments.as_view(),
+        name="doctor-attachments",
+    ),
+    path(
+        "patients/<int:pid>/attachments/<int:aid>/",
+        records.DoctorAttachmentDownload.as_view(),
+        name="doctor-attachment",
+    ),
     path("dashboard/", booking.FacilityDashboard.as_view(), name="facility-dashboard"),
     path("doctors/<int:pk>/queue/", booking.DoctorOwnQueue.as_view(), name="doctor-queue"),
     path("appointments/", booking.FacilityAppointments.as_view(), name="facility-appointments"),
