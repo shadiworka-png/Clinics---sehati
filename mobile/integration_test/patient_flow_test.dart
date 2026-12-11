@@ -20,6 +20,7 @@ import 'package:sehati_patient/cache/cache_store.dart';
 import 'package:sehati_patient/l10n/gen/app_localizations.dart';
 import 'package:sehati_patient/push/push_client.dart';
 import 'package:sehati_patient/push/push_controller.dart';
+import 'package:sehati_patient/screens/appointment_screen.dart';
 
 import '../test/support/fake_push.dart';
 
@@ -150,25 +151,8 @@ Future<void> enter(WidgetTester tester, Finder field, String text) async {
   await tester.pump(const Duration(milliseconds: 300));
 }
 
-int appointmentIdOnScreen(WidgetTester tester) {
-  final router = GoRouterLocation.of(tester);
-  return int.parse(RegExp(r'/appointments/(\d+)').firstMatch(router)![1]!);
-}
-
-/// Reads the current location from the router.
-class GoRouterLocation {
-  static String of(WidgetTester tester) {
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(SehatiApp)),
-    );
-    return container
-        .read(routerProvider)
-        .routerDelegate
-        .currentConfiguration
-        .uri
-        .toString();
-  }
-}
+int appointmentIdOnScreen(WidgetTester tester) =>
+    tester.widget<AppointmentScreen>(find.byType(AppointmentScreen).last).id;
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
