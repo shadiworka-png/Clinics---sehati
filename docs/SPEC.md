@@ -102,7 +102,8 @@ Modular Django apps per domain, type hints, ruff, black, mypy, OpenAPI docs.
 | Web | Next.js (TypeScript, App Router), next-intl, Tailwind CSS |
 | Mobile | Flutter (Phase 3) |
 | Auth | phone + SMS OTP, JWT (SimpleJWT) |
-| Jobs | Celery + Redis |
+| Jobs | Celery + Redis (+ Celery beat for scheduled jobs) |
+| Live updates | **[Decision, owner-approved 2026-12-11]** Django Channels over Redis, Django served by uvicorn (ASGI) |
 | Notifications | SMS gateway interface (mock in dev), Firebase push |
 | Storage | S3-compatible in staging/production. **[Decision]** Development uses local disk (MinIO community edition was archived in 2025). Sensitive files are encrypted by the app before storage. |
 | Dev env | Docker Compose |
@@ -127,3 +128,12 @@ Modular Django apps per domain, type hints, ruff, black, mypy, OpenAPI docs.
 - Admin verifies facilities only, not each doctor's license number.
 - Dependents: no age limit (children and elderly parents).
 - Service prices: fixed price per service, whole Yemeni Rials.
+
+## 8. Phase 2 decisions (owner, 2026-12-11)
+
+- Queue order: checked-in scheduled patients are ordered by appointment time among walk-ins (by join time); arrivals after the grace period go to the end.
+- Booking window: 14 days ahead, per-facility setting.
+- Cancellation up to 2 hours before; 15-minute grace; 3 no-shows in 90 days pause online booking at that facility for 30 days (desk booking still allowed).
+- SMS only when the patient has no app/push, plus always for facility cancellations and desk bookings for patients without the app.
+- Remote queue joining allowed while the queue is open, one active place per patient per doctor; facilities can turn it off.
+- No WhatsApp integration in Phase 2; desk records source "WhatsApp".

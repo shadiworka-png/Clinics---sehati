@@ -3,7 +3,10 @@
 from django.urls import include, path
 
 from apps.accounts import admin_views
+from apps.booking import views as booking
+from apps.directory import views as directory
 from apps.facilities import views as fac
+from apps.notifications import views as notifications
 from apps.patients import views as pat
 from apps.staff import views as staff
 
@@ -20,6 +23,36 @@ facility_routes = [
     path("doctors/<int:pk>/", staff.DoctorDetail.as_view(), name="facility-doctor"),
     path("doctors/<int:pk>/hours/", staff.DoctorHours.as_view(), name="facility-doctor-hours"),
     path("patients/", pat.FacilityPatients.as_view(), name="facility-patients"),
+    path("policy/", booking.FacilityPolicyView.as_view(), name="facility-policy"),
+    path("queues/", booking.FacilityQueues.as_view(), name="facility-queues"),
+    path("queues/<int:pk>/next/", booking.QueueNext.as_view(), name="queue-next"),
+    *[
+        path(
+            f"queues/<int:pk>/{verb}/",
+            booking.QueueSetStatus.as_view(status_value=value),
+            name=f"queue-{verb}",
+        )
+        for verb, value in (("open", "open"), ("pause", "paused"), ("close", "closed"))
+    ],
+    path("sync/", booking.FacilitySync.as_view(), name="facility-sync"),
+    path("dashboard/", booking.FacilityDashboard.as_view(), name="facility-dashboard"),
+    path("doctors/<int:pk>/queue/", booking.DoctorOwnQueue.as_view(), name="doctor-queue"),
+    path("appointments/", booking.FacilityAppointments.as_view(), name="facility-appointments"),
+    *[
+        path(
+            f"appointments/<int:pk>/{verb}/",
+            booking.FacilityAppointmentAction.as_view(action=action),
+            name=f"facility-appointment-{verb}",
+        )
+        for verb, action in (
+            ("check-in", "check_in"),
+            ("call", "call"),
+            ("start", "start"),
+            ("done", "done"),
+            ("no-show", "no_show"),
+            ("cancel", "cancel"),
+        )
+    ],
 ]
 
 admin_routes = [
@@ -59,6 +92,31 @@ admin_routes = [
 urlpatterns = [
     path("", include("apps.accounts.urls")),
     path("districts/", fac.DistrictList.as_view(), name="districts"),
+    path("search/doctors/", directory.DoctorSearch.as_view(), name="search-doctors"),
+    path("search/facilities/", directory.FacilitySearch.as_view(), name="search-facilities"),
+    path(
+        "public/facilities/<int:pk>/", directory.FacilityProfile.as_view(), name="public-facility"
+    ),
+    path("public/doctors/<int:pk>/", directory.DoctorProfile.as_view(), name="public-doctor"),
+    path(
+        "public/doctors/<int:pk>/slots/", booking.PublicDoctorSlots.as_view(), name="doctor-slots"
+    ),
+    path(
+        "public/queues/<int:pk>/status/",
+        booking.PublicQueueStatus.as_view(),
+        name="public-queue-status",
+    ),
+    path("ws-ticket/", booking.WebSocketTicket.as_view(), name="ws-ticket"),
+    path("appointments/", booking.AppointmentCreate.as_view(), name="appointments"),
+    path("appointments/<int:pk>/", booking.AppointmentDetail.as_view(), name="appointment"),
+    path(
+        "appointments/<int:pk>/cancel/",
+        booking.AppointmentCancel.as_view(),
+        name="appointment-cancel",
+    ),
+    path("appointments/<int:pk>/live/", booking.AppointmentLive.as_view(), name="appointment-live"),
+    path("me/devices/", notifications.MyDevices.as_view(), name="my-devices"),
+    path("me/appointments/", booking.MyAppointments.as_view(), name="my-appointments"),
     path("specialties/", fac.SpecialtyList.as_view(), name="specialties"),
     path("me/patient/", pat.MyPatientProfile.as_view(), name="my-patient"),
     path("me/dependents/", pat.DependentListCreate.as_view(), name="my-dependents"),

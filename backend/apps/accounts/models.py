@@ -1,6 +1,7 @@
 from typing import Any, ClassVar
 
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
+from django.contrib.postgres.indexes import GinIndex
 from django.db import models
 from django.utils import timezone
 
@@ -53,6 +54,9 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     class Meta:
         ordering: ClassVar[list[str]] = ["id"]
+        indexes: ClassVar[list[models.Index]] = [
+            GinIndex(fields=["name_normalized"], name="user_name_trgm", opclasses=["gin_trgm_ops"])
+        ]
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         self.name_normalized = normalize_arabic(self.full_name)

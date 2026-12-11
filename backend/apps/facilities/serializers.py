@@ -46,6 +46,7 @@ class FacilitySerializer(serializers.ModelSerializer[Facility]):
             "district",
             "district_name",
             "address",
+            "landmark",
             "phone",
             "description",
             "status",

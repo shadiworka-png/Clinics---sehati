@@ -26,12 +26,14 @@ async function handle(request: NextRequest, ctx: { params: Promise<{ path: strin
       : Buffer.from(await request.arrayBuffer());
   const contentType = request.headers.get("content-type");
   const forwardedFor = request.headers.get("x-forwarded-for");
+  const ifNoneMatch = request.headers.get("if-none-match");
 
   const send = (access?: string) => {
     const headers: Record<string, string> = { Accept: "application/json" };
     if (contentType) headers["Content-Type"] = contentType;
     if (access) headers.Authorization = `Bearer ${access}`;
     if (forwardedFor) headers["X-Forwarded-For"] = forwardedFor;
+    if (ifNoneMatch) headers["If-None-Match"] = ifNoneMatch;
     return fetch(target, { method: request.method, headers, body, cache: "no-store" });
   };
 
@@ -44,12 +46,18 @@ async function handle(request: NextRequest, ctx: { params: Promise<{ path: strin
   }
 
   const passHeaders = new Headers();
-  for (const name of ["content-type", "content-disposition", "retry-after", "cache-control"]) {
+  for (const name of [
+    "content-type",
+    "content-disposition",
+    "retry-after",
+    "cache-control",
+    "etag",
+  ]) {
     const value = upstream.headers.get(name);
     if (value) passHeaders.set(name, value);
   }
   passHeaders.set("X-Content-Type-Options", "nosniff");
-  const response = new NextResponse(upstream.body, {
+  const response = new NextResponse(upstream.status === 304 ? null : upstream.body, {
     status: upstream.status,
     headers: passHeaders,
   });

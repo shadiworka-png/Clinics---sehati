@@ -40,7 +40,7 @@ services:
 
   backend:
     <<: *backend
-    command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
+    command: sh -c "python manage.py migrate --noinput && uvicorn config.asgi:application --host 0.0.0.0 --port 8000 --reload"
     ports:
       - "8000:8000"
     healthcheck:
@@ -56,6 +56,11 @@ services:
   worker:
     <<: *backend
     command: celery -A config worker --loglevel=INFO
+
+  beat:
+    <<: *backend
+    # Scheduled jobs: appointment reminders, end-of-day no-shows.
+    command: celery -A config beat --loglevel=INFO --schedule /tmp/celerybeat-schedule
 
   web:
     build:

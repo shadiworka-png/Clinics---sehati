@@ -100,6 +100,7 @@ jobs:
       CELERY_TASK_ALWAYS_EAGER: "true"
       THROTTLE_AUTH: 200/min
       API_INTERNAL_URL: http://localhost:8000
+      NEXT_PUBLIC_API_URL: http://localhost:8000
       E2E_BACKEND_DIR: ${{ github.workspace }}/backend
       E2E_BASE_URL: http://localhost:3000
     steps:
@@ -122,7 +123,7 @@ jobs:
         run: |
           uv sync --frozen
           uv run python manage.py migrate --noinput
-          nohup uv run python manage.py runserver 8000 > /tmp/django.log 2>&1 &
+          nohup uv run uvicorn config.asgi:application --port 8000 > /tmp/django.log 2>&1 &
       - name: Build and start web
         working-directory: web
         run: |

@@ -88,6 +88,8 @@ ENDPOINTS = [
     E("GET", "/api/v1/me/dependents/", EVERYONE_SIGNED_IN),
     E("GET", "/api/v1/districts/", set(ACTORS)),
     E("GET", "/api/v1/specialties/", set(ACTORS)),
+    E("GET", "/api/v1/search/doctors/", set(ACTORS)),
+    E("GET", "/api/v1/search/facilities/", set(ACTORS)),
     E("GET", f"{FAC}/", STAFF),
     E("PATCH", f"{FAC}/", {"owner"}, lambda: {"address": "عنوان"}),
     E("POST", f"{FAC}/resubmit/", {"owner"}),
@@ -115,6 +117,18 @@ ENDPOINTS = [
         {"owner", "receptionist"},
         lambda: {"full_name": "م", "date_of_birth": "2000-01-01", "sex": "male"},
     ),
+    E("GET", f"{FAC}/policy/", {"owner", "receptionist"}),
+    E("PUT", f"{FAC}/policy/", {"owner"}, lambda: {"booking_window_days": 10}),
+    E("GET", f"{FAC}/queues/", {"owner", "receptionist"}),
+    E("POST", f"{FAC}/appointments/", {"owner", "receptionist"}),
+    E("POST", f"{FAC}/sync/", {"owner", "receptionist"}),
+    E("GET", f"{FAC}/dashboard/", {"owner"}),
+    E("GET", f"{FAC}/doctors/{{doc}}/queue/", {"owner", "receptionist", "doctor"}),
+    E("POST", "/api/v1/appointments/", EVERYONE_SIGNED_IN),
+    E("GET", "/api/v1/me/appointments/", EVERYONE_SIGNED_IN),
+    E("POST", "/api/v1/ws-ticket/", EVERYONE_SIGNED_IN),
+    E("POST", "/api/v1/me/devices/", EVERYONE_SIGNED_IN),
+    E("DELETE", "/api/v1/me/devices/", EVERYONE_SIGNED_IN),
     E("GET", "/api/v1/admin/facilities/", {"admin"}),
     E("GET", "/api/v1/admin/facilities/{f}/", {"admin"}),
     E("POST", "/api/v1/admin/facilities/{f}/approve/", {"admin"}),
@@ -187,6 +201,25 @@ def test_every_v1_route_is_in_the_matrix() -> None:
         "api/v1/admin/facilities/<int:facility_pk>/licenses/<int:pk>/",
         "api/v1/admin/users/<int:pk>/",
         "api/v1/admin/duplicates/<int:pk>/resolve/",
+        # Public, read-only profiles: apps/directory/tests/test_search.py.
+        "api/v1/public/facilities/<int:pk>/",
+        "api/v1/public/doctors/<int:pk>/",
+        # Public slots and the patient's own appointments: apps/booking/tests/.
+        "api/v1/public/doctors/<int:pk>/slots/",
+        "api/v1/appointments/<int:pk>/",
+        "api/v1/appointments/<int:pk>/cancel/",
+        "api/v1/appointments/<int:pk>/live/",
+        "api/v1/public/queues/<int:pk>/status/",  # public numbers only: test_live.py
+        # Queue and appointment actions need real queue/appointment ids:
+        # apps/booking/tests/test_queue.py (incl. cross-facility 404s).
+        "api/v1/facilities/<int:facility_pk>/queues/<int:pk>/next/",
+        "api/v1/facilities/<int:facility_pk>/queues/<int:pk>/open/",
+        "api/v1/facilities/<int:facility_pk>/queues/<int:pk>/pause/",
+        "api/v1/facilities/<int:facility_pk>/queues/<int:pk>/close/",
+        *(
+            f"api/v1/facilities/<int:facility_pk>/appointments/<int:pk>/{verb}/"
+            for verb in ("check-in", "call", "start", "done", "no-show", "cancel")
+        ),
     }
     missing = routes - covered_paths - covered_elsewhere
     assert not missing, f"Add these routes to the permission matrix: {sorted(missing)}"

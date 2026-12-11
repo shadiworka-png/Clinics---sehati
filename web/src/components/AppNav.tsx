@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { session } from "@/lib/client";
+import { idbClear } from "@/lib/idb";
 import { useApi } from "@/lib/hooks/useApi";
 import type { Me } from "@/lib/types";
 import { Icon } from "./ui";
@@ -15,6 +16,7 @@ export function AppNav() {
 
   async function logout() {
     await session("logout");
+    await idbClear().catch(() => undefined); // no patient names stay on a shared device
     router.replace("/login");
   }
 
@@ -25,6 +27,18 @@ export function AppNav() {
         <Link href="/dashboard" className={link}>
           <Icon name="building" size={18} />
           {t("dashboard")}
+        </Link>
+        <Link href="/search" className={link}>
+          <Icon name="search" size={18} />
+          {t("search")}
+        </Link>
+        <Link href="/appointments" className={link}>
+          <Icon name="calendar" size={18} />
+          {t("appointments")}
+        </Link>
+        <Link href="/profile" className={link}>
+          <Icon name="users" size={18} />
+          {t("profile")}
         </Link>
         {me?.is_platform_admin && (
           <>

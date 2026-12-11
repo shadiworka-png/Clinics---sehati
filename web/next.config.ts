@@ -5,7 +5,11 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const isDev = process.env.NODE_ENV !== "production";
 
-// All API calls go through our own server (/api/...), so the browser only talks to 'self'.
+// All API calls go through our own server (/api/...), so the browser only talks to 'self',
+// plus the API's WebSocket origin for live queue updates.
+const wsUrl =
+  process.env.NEXT_PUBLIC_WS_URL ?? (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/^http/, "ws");
+const wsOrigin = wsUrl ? new URL(wsUrl).origin : "";
 // Next.js still needs inline scripts for hydration; nonces can tighten this later.
 const csp = [
   "default-src 'self'",
@@ -13,7 +17,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
-  `connect-src 'self'${isDev ? " ws:" : ""}`,
+  `connect-src 'self'${wsOrigin ? ` ${wsOrigin}` : ""}${isDev ? " ws:" : ""}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

@@ -19,10 +19,43 @@ def _run_on_commit_immediately(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture(autouse=True)
 def _clean_cache_and_outbox() -> Iterator[None]:
+    from apps.notifications.push import MemoryPushProvider
+
     cache.clear()
     MemorySMSProvider.outbox.clear()
+    MemoryPushProvider.outbox.clear()
     yield
     cache.clear()
+
+
+@pytest.fixture
+def concurrent_db(transactional_db: None) -> Iterator[None]:
+    """Real commits, for tests that race several connections.
+
+    Use with `@pytest.mark.django_db(transaction=True, serialized_rollback=True)` so the
+    reference data seeded by migrations (districts, specialties) is restored afterwards.
+
+    Transactional tests end by truncating every table, which the append-only audit table
+    refuses. The trigger is switched off for that flush only; `pytest_runtest_teardown` below
+    switches it back on once the flush is done.
+    """
+    yield
+    from django.db import connection
+
+    with connection.cursor() as cursor:
+        cursor.execute("ALTER TABLE audit_auditlog DISABLE TRIGGER audit_auditlog_no_truncate")
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_teardown(item: pytest.Item) -> Iterator[None]:
+    result = yield
+    if "concurrent_db" in getattr(item, "fixturenames", ()):
+        from django.db import connection
+        from pytest_django.plugin import blocking_manager_key
+
+        with item.config.stash[blocking_manager_key].unblock(), connection.cursor() as cursor:
+            cursor.execute("ALTER TABLE audit_auditlog ENABLE TRIGGER audit_auditlog_no_truncate")
+    return result
 
 
 @pytest.fixture
