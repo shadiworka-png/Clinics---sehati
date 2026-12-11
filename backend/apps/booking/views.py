@@ -116,6 +116,8 @@ class MyAppointments(generics.ListAPIView[Appointment]):
         return super().get(request, *args, **kwargs)
 
     def get_queryset(self) -> QuerySet[Appointment]:
+        if getattr(self, "swagger_fake_view", False):
+            return Appointment.objects.none()
         qs = _my_appointments(self.request)
         today = timezone.localdate()
         when = self.request.query_params.get("when", "upcoming")
@@ -130,6 +132,8 @@ class AppointmentDetail(generics.RetrieveAPIView[Appointment]):
     serializer_class = AppointmentSerializer
 
     def get_queryset(self) -> QuerySet[Appointment]:
+        if getattr(self, "swagger_fake_view", False):
+            return Appointment.objects.none()
         return _my_appointments(self.request)
 
 
