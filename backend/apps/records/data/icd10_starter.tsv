@@ -1,0 +1,453 @@
+# Sehati ICD-10 starter list: common conditions in primary care in Yemen.
+# Columns: WHO ICD-10 code<TAB>English label<TAB>Arabic label. Arabic labels need review by the owner or a doctor.
+A00.9	Cholera, unspecified	الكوليرا
+A01.0	Typhoid fever	حمى التيفوئيد
+A01.4	Paratyphoid fever, unspecified	الحمى نظيرة التيفية
+A02.0	Salmonella enteritis	التهاب الأمعاء بالسالمونيلا
+A03.9	Shigellosis, unspecified	داء الشيغيلات (الزحار العصوي)
+A06.0	Acute amoebic dysentery	الزحار الأميبي الحاد
+A06.4	Amoebic liver abscess	خراج الكبد الأميبي
+A07.1	Giardiasis	داء الجيارديا
+A08.4	Viral intestinal infection, unspecified	عدوى معوية فيروسية
+A09	Diarrhoea and gastroenteritis of presumed infectious origin	إسهال والتهاب معدة وأمعاء معدٍ
+A15.0	Tuberculosis of lung, confirmed by sputum microscopy	سل رئوي مؤكد بفحص البلغم
+A16.2	Tuberculosis of lung, without bacteriological confirmation	سل رئوي دون تأكيد جرثومي
+A18.2	Tuberculous peripheral lymphadenopathy	سل العقد اللمفاوية
+A23.9	Brucellosis, unspecified	داء البروسيلا (الحمى المالطية)
+A27.9	Leptospirosis, unspecified	داء البريميات
+A30.9	Leprosy, unspecified	الجذام
+A33	Tetanus neonatorum	كزاز الوليد
+A35	Other tetanus	الكزاز
+A36.9	Diphtheria, unspecified	الخناق (الدفتيريا)
+A37.9	Whooping cough, unspecified	السعال الديكي
+A38	Scarlet fever	الحمى القرمزية
+A39.0	Meningococcal meningitis	التهاب السحايا بالمكورات السحائية
+A41.9	Sepsis, unspecified	الإنتان (تسمم الدم)
+A46	Erysipelas	الحمرة
+A49.9	Bacterial infection, unspecified	عدوى جرثومية غير محددة
+A51.0	Primary genital syphilis	الزهري التناسلي الأولي
+A54.9	Gonococcal infection, unspecified	السيلان
+A56.0	Chlamydial infection of lower genitourinary tract	عدوى المتدثرة (الكلاميديا) التناسلية
+A59.0	Urogenital trichomoniasis	داء المشعرات البولي التناسلي
+A60.0	Herpesviral infection of genitalia and urogenital tract	الهربس التناسلي
+A63.0	Anogenital (venereal) warts	الثآليل التناسلية
+A71.9	Trachoma, unspecified	التراخوما
+A77.9	Spotted fever, unspecified	الحمى المبقعة (الريكتسية)
+A82.9	Rabies, unspecified	داء الكلب
+A90	Dengue fever	حمى الضنك
+A91	Dengue haemorrhagic fever	حمى الضنك النزفية
+A92.0	Chikungunya virus disease	حمى شيكونغونيا
+B00.9	Herpesviral infection, unspecified	عدوى الهربس البسيط
+B01.9	Varicella without complication	جدري الماء (الحماق)
+B02.9	Zoster without complication	الحزام الناري (الهربس النطاقي)
+B05.9	Measles without complication	الحصبة
+B06.9	Rubella without complication	الحصبة الألمانية
+B07	Viral warts	الثآليل الفيروسية
+B08.1	Molluscum contagiosum	المليساء المعدية
+B08.4	Enteroviral vesicular stomatitis with exanthem	مرض اليد والقدم والفم
+B15.9	Hepatitis A without hepatic coma	التهاب الكبد الفيروسي أ
+B16.9	Acute hepatitis B without delta-agent and without hepatic coma	التهاب الكبد الفيروسي ب الحاد
+B17.1	Acute hepatitis C	التهاب الكبد الفيروسي ج الحاد
+B18.1	Chronic viral hepatitis B without delta-agent	التهاب الكبد ب المزمن
+B18.2	Chronic viral hepatitis C	التهاب الكبد ج المزمن
+B20	HIV disease resulting in infectious and parasitic diseases	مرض فيروس نقص المناعة البشرية
+B26.9	Mumps without complication	النكاف (أبو كعب)
+B27.9	Infectious mononucleosis, unspecified	داء وحيدات النوى العدوائي
+B34.9	Viral infection, unspecified	عدوى فيروسية غير محددة
+B35.0	Tinea barbae and tinea capitis	سعفة الرأس
+B35.1	Tinea unguium	فطريات الأظافر
+B35.3	Tinea pedis	سعفة القدم (قدم الرياضي)
+B35.4	Tinea corporis	سعفة الجسم
+B35.6	Tinea cruris	سعفة المغبن
+B36.0	Pityriasis versicolor	النخالية المبرقشة
+B37.0	Candidal stomatitis	سلاق الفم (المبيضات الفموية)
+B37.3	Candidiasis of vulva and vagina	داء المبيضات المهبلي
+B37.9	Candidiasis, unspecified	داء المبيضات
+B50.9	Plasmodium falciparum malaria, unspecified	الملاريا المنجلية
+B51.9	Plasmodium vivax malaria without complication	الملاريا النشيطة
+B54	Unspecified malaria	ملاريا غير محددة
+B55.1	Cutaneous leishmaniasis	داء الليشمانيات الجلدي
+B55.0	Visceral leishmaniasis	داء الليشمانيات الحشوي (الكالازار)
+B65.0	Schistosomiasis due to Schistosoma haematobium	البلهارسيا البولية
+B65.1	Schistosomiasis due to Schistosoma mansoni	البلهارسيا المعوية
+B68.9	Taeniasis, unspecified	داء الشريطيات
+B76.9	Hookworm disease, unspecified	داء الملقوات (الدودة الشصية)
+B77.9	Ascariasis, unspecified	داء الصفر (الأسكارس)
+B79	Trichuriasis	داء المسلكات (الدودة السوطية)
+B80	Enterobiasis	داء الدودة الدبوسية
+B82.9	Intestinal parasitism, unspecified	طفيليات معوية غير محددة
+B85.0	Pediculosis due to Pediculus humanus capitis	قمل الرأس
+B86	Scabies	الجرب
+B96.8	Other specified bacterial agents as the cause of diseases	جرثومة أخرى محددة كسبب للمرض
+C16.9	Malignant neoplasm of stomach, unspecified	سرطان المعدة
+C18.9	Malignant neoplasm of colon, unspecified	سرطان القولون
+C22.0	Liver cell carcinoma	سرطان خلايا الكبد
+C34.9	Malignant neoplasm of bronchus or lung, unspecified	سرطان الرئة
+C50.9	Malignant neoplasm of breast, unspecified	سرطان الثدي
+C53.9	Malignant neoplasm of cervix uteri, unspecified	سرطان عنق الرحم
+C61	Malignant neoplasm of prostate	سرطان البروستاتا
+C73	Malignant neoplasm of thyroid gland	سرطان الغدة الدرقية
+C91.0	Acute lymphoblastic leukaemia	ابيضاض الدم اللمفاوي الحاد
+C92.0	Acute myeloid leukaemia	ابيضاض الدم النقوي الحاد
+D10.9	Benign neoplasm of pharynx, unspecified	ورم حميد في البلعوم
+D17.9	Benign lipomatous neoplasm, unspecified	ورم شحمي حميد
+D24	Benign neoplasm of breast	ورم حميد في الثدي
+D25.9	Leiomyoma of uterus, unspecified	الورم الليفي الرحمي
+D50.9	Iron deficiency anaemia, unspecified	فقر الدم بنقص الحديد
+D51.9	Vitamin B12 deficiency anaemia, unspecified	فقر الدم بنقص فيتامين ب12
+D52.9	Folate deficiency anaemia, unspecified	فقر الدم بنقص الفولات
+D55.0	Anaemia due to glucose-6-phosphate dehydrogenase deficiency	فقر الدم بعوز G6PD (التفول)
+D56.1	Beta thalassaemia	الثلاسيميا بيتا
+D57.1	Sickle-cell disease without crisis	فقر الدم المنجلي
+D57.0	Sickle-cell anaemia with crisis	فقر الدم المنجلي مع نوبة
+D64.9	Anaemia, unspecified	فقر الدم غير محدد
+D69.6	Thrombocytopenia, unspecified	نقص الصفيحات
+D72.8	Other specified disorders of white blood cells	اضطراب آخر في كريات الدم البيض
+E03.9	Hypothyroidism, unspecified	قصور الغدة الدرقية
+E04.9	Nontoxic goitre, unspecified	تضخم الغدة الدرقية غير السمي
+E05.9	Thyrotoxicosis, unspecified	فرط نشاط الغدة الدرقية
+E10.9	Type 1 diabetes mellitus without complications	السكري من النوع الأول
+E11.9	Type 2 diabetes mellitus without complications	السكري من النوع الثاني
+E11.2	Type 2 diabetes mellitus with renal complications	السكري من النوع الثاني مع مضاعفات كلوية
+E11.3	Type 2 diabetes mellitus with ophthalmic complications	السكري من النوع الثاني مع مضاعفات عينية
+E11.4	Type 2 diabetes mellitus with neurological complications	السكري من النوع الثاني مع اعتلال الأعصاب
+E11.5	Type 2 diabetes mellitus with peripheral circulatory complications	السكري من النوع الثاني مع مضاعفات الدورة الطرفية (القدم السكرية)
+E11.6	Type 2 diabetes mellitus with other specified complications	السكري من النوع الثاني مع مضاعفات أخرى
+E16.2	Hypoglycaemia, unspecified	نقص سكر الدم
+E28.2	Polycystic ovarian syndrome	متلازمة تكيس المبايض
+E34.3	Short stature, not elsewhere classified	قصر القامة
+E40	Kwashiorkor	الكواشيوركور
+E41	Nutritional marasmus	السغل (الهزال الغذائي)
+E43	Unspecified severe protein-energy malnutrition	سوء تغذية حاد شديد
+E44.0	Moderate protein-energy malnutrition	سوء تغذية متوسط
+E46	Unspecified protein-energy malnutrition	سوء التغذية
+E50.9	Vitamin A deficiency, unspecified	نقص فيتامين أ
+E55.0	Rickets, active	الكساح (الرخد)
+E55.9	Vitamin D deficiency, unspecified	نقص فيتامين د
+E61.1	Iron deficiency	نقص الحديد دون فقر دم
+E66.9	Obesity, unspecified	السمنة
+E78.0	Pure hypercholesterolaemia	ارتفاع الكوليسترول
+E78.5	Hyperlipidaemia, unspecified	ارتفاع دهون الدم
+E79.0	Hyperuricaemia without signs of inflammatory arthritis	ارتفاع حمض اليوريك
+E86	Volume depletion	الجفاف (نقص السوائل)
+E87.6	Hypokalaemia	نقص البوتاسيوم
+F10.2	Mental and behavioural disorders due to use of alcohol: dependence syndrome	الاعتماد على الكحول
+F12.2	Mental and behavioural disorders due to use of cannabinoids: dependence syndrome	الاعتماد على القنب
+F17.2	Mental and behavioural disorders due to use of tobacco: dependence syndrome	الاعتماد على التبغ
+F20.9	Schizophrenia, unspecified	الفصام
+F31.9	Bipolar affective disorder, unspecified	الاضطراب الوجداني ثنائي القطب
+F32.9	Depressive episode, unspecified	نوبة اكتئاب
+F33.9	Recurrent depressive disorder, unspecified	اضطراب اكتئابي متكرر
+F40.9	Phobic anxiety disorder, unspecified	اضطراب القلق الرهابي
+F41.0	Panic disorder	اضطراب الهلع
+F41.1	Generalized anxiety disorder	اضطراب القلق المعمم
+F41.9	Anxiety disorder, unspecified	اضطراب القلق
+F43.1	Post-traumatic stress disorder	اضطراب ما بعد الصدمة
+F43.2	Adjustment disorders	اضطراب التكيف
+F45.9	Somatoform disorder, unspecified	اضطراب جسدي الشكل
+F51.0	Nonorganic insomnia	الأرق غير العضوي
+F70	Mild mental retardation	إعاقة ذهنية خفيفة
+F80.9	Developmental disorder of speech and language, unspecified	اضطراب نمو الكلام واللغة
+F84.0	Childhood autism	التوحد عند الأطفال
+F90.0	Disturbance of activity and attention	اضطراب نقص الانتباه وفرط الحركة
+F98.0	Nonorganic enuresis	سلس البول الليلي غير العضوي
+G03.9	Meningitis, unspecified	التهاب السحايا
+G04.9	Encephalitis, myelitis and encephalomyelitis, unspecified	التهاب الدماغ
+G20	Parkinson disease	مرض باركنسون
+G30.9	Alzheimer disease, unspecified	مرض ألزهايمر
+G35	Multiple sclerosis	التصلب المتعدد
+G40.9	Epilepsy, unspecified	الصرع
+G41.9	Status epilepticus, unspecified	الحالة الصرعية
+G43.9	Migraine, unspecified	الصداع النصفي (الشقيقة)
+G44.2	Tension-type headache	صداع التوتر
+G45.9	Transient cerebral ischaemic attack, unspecified	نوبة إقفارية دماغية عابرة
+G47.3	Sleep apnoea	انقطاع النفس النومي
+G51.0	Bell palsy	شلل بل (شلل العصب الوجهي)
+G54.2	Cervical root disorders, not elsewhere classified	اعتلال جذور الأعصاب الرقبية
+G56.0	Carpal tunnel syndrome	متلازمة النفق الرسغي
+G62.9	Polyneuropathy, unspecified	اعتلال الأعصاب المتعدد
+G80.9	Cerebral palsy, unspecified	الشلل الدماغي
+H00.0	Hordeolum and other deep inflammation of eyelid	شحاذ العين (الدمل)
+H00.1	Chalazion	البردة (كيس الجفن)
+H01.0	Blepharitis	التهاب الجفن
+H10.1	Acute atopic conjunctivitis	التهاب الملتحمة التحسسي الحاد
+H10.9	Conjunctivitis, unspecified	التهاب الملتحمة (الرمد)
+H11.0	Pterygium	الظفرة (اللحمية)
+H16.9	Keratitis, unspecified	التهاب القرنية
+H26.9	Cataract, unspecified	الساد (الماء الأبيض)
+H40.9	Glaucoma, unspecified	الزرق (الماء الأزرق)
+H52.1	Myopia	قصر النظر
+H52.0	Hypermetropia	طول النظر
+H52.4	Presbyopia	قصو البصر الشيخوخي
+H54.9	Unspecified visual impairment	ضعف البصر
+H60.9	Otitis externa, unspecified	التهاب الأذن الخارجية
+H61.2	Impacted cerumen	انسداد الأذن بالشمع
+H65.9	Nonsuppurative otitis media, unspecified	التهاب الأذن الوسطى غير القيحي
+H66.0	Acute suppurative otitis media	التهاب الأذن الوسطى القيحي الحاد
+H66.3	Other chronic suppurative otitis media	التهاب الأذن الوسطى القيحي المزمن
+H72.9	Perforation of tympanic membrane, unspecified	ثقب طبلة الأذن
+H81.1	Benign paroxysmal vertigo	الدوار الانتيابي الحميد
+H91.9	Hearing loss, unspecified	ضعف السمع
+H93.1	Tinnitus	طنين الأذن
+I05.9	Mitral valve disease, unspecified	مرض الصمام التاجي (روماتيزمي)
+I10	Essential (primary) hypertension	ارتفاع ضغط الدم الأساسي
+I11.9	Hypertensive heart disease without (congestive) heart failure	مرض القلب الناتج عن ارتفاع الضغط
+I20.9	Angina pectoris, unspecified	الذبحة الصدرية
+I21.9	Acute myocardial infarction, unspecified	احتشاء عضلة القلب الحاد (الجلطة القلبية)
+I25.9	Chronic ischaemic heart disease, unspecified	مرض القلب الإقفاري المزمن
+I26.9	Pulmonary embolism without mention of acute cor pulmonale	الانصمام الرئوي
+I42.9	Cardiomyopathy, unspecified	اعتلال عضلة القلب
+I48	Atrial fibrillation and flutter	الرجفان الأذيني
+I49.9	Cardiac arrhythmia, unspecified	اضطراب نظم القلب
+I50.9	Heart failure, unspecified	قصور القلب
+I63.9	Cerebral infarction, unspecified	احتشاء دماغي (سكتة دماغية إقفارية)
+I61.9	Intracerebral haemorrhage, unspecified	نزف داخل الدماغ
+I64	Stroke, not specified as haemorrhage or infarction	السكتة الدماغية
+I80.2	Phlebitis and thrombophlebitis of other deep vessels of lower extremities	خثار الأوردة العميقة في الساق
+I83.9	Varicose veins of lower extremities without ulcer or inflammation	دوالي الساقين
+I84.9	Unspecified haemorrhoids without complication	البواسير
+I95.9	Hypotension, unspecified	انخفاض ضغط الدم
+J00	Acute nasopharyngitis [common cold]	الزكام (نزلة البرد)
+J01.9	Acute sinusitis, unspecified	التهاب الجيوب الأنفية الحاد
+J02.0	Streptococcal pharyngitis	التهاب البلعوم العقدي
+J02.9	Acute pharyngitis, unspecified	التهاب البلعوم الحاد
+J03.9	Acute tonsillitis, unspecified	التهاب اللوزتين الحاد
+J04.0	Acute laryngitis	التهاب الحنجرة الحاد
+J05.0	Acute obstructive laryngitis [croup]	الخانوق (التهاب الحنجرة الانسدادي)
+J06.9	Acute upper respiratory infection, unspecified	عدوى الجهاز التنفسي العلوي الحادة
+J11.1	Influenza with other respiratory manifestations, virus not identified	الإنفلونزا
+J15.9	Bacterial pneumonia, unspecified	ذات الرئة الجرثومية
+J18.9	Pneumonia, unspecified	ذات الرئة (التهاب رئوي)
+J20.9	Acute bronchitis, unspecified	التهاب القصبات الحاد
+J21.9	Acute bronchiolitis, unspecified	التهاب القصيبات الحاد
+J30.4	Allergic rhinitis, unspecified	التهاب الأنف التحسسي
+J31.0	Chronic rhinitis	التهاب الأنف المزمن
+J32.9	Chronic sinusitis, unspecified	التهاب الجيوب الأنفية المزمن
+J33.9	Nasal polyp, unspecified	سلائل الأنف (اللحمية الأنفية)
+J34.2	Deviated nasal septum	انحراف الحاجز الأنفي
+J35.0	Chronic tonsillitis	التهاب اللوزتين المزمن
+J35.2	Hypertrophy of adenoids	تضخم اللحمية
+J42	Unspecified chronic bronchitis	التهاب القصبات المزمن
+J44.9	Chronic obstructive pulmonary disease, unspecified	الانسداد الرئوي المزمن
+J45.9	Asthma, unspecified	الربو
+J46	Status asthmaticus	نوبة ربو حادة شديدة
+J47	Bronchiectasis	توسع القصبات
+J81	Pulmonary oedema	وذمة الرئة
+J90	Pleural effusion, not elsewhere classified	انصباب الجنب
+J93.9	Pneumothorax, unspecified	استرواح الصدر
+K02.9	Dental caries, unspecified	تسوس الأسنان
+K04.7	Periapical abscess without sinus	خراج الأسنان
+K05.1	Chronic gingivitis	التهاب اللثة المزمن
+K05.3	Chronic periodontitis	التهاب دواعم السن المزمن
+K12.0	Recurrent oral aphthae	قلاع الفم المتكرر
+K21.9	Gastro-oesophageal reflux disease without oesophagitis	ارتجاع المريء
+K25.9	Gastric ulcer, unspecified	قرحة المعدة
+K26.9	Duodenal ulcer, unspecified	قرحة الاثني عشر
+K29.7	Gastritis, unspecified	التهاب المعدة
+K30	Functional dyspepsia	عسر الهضم الوظيفي
+K35.8	Acute appendicitis, other and unspecified	التهاب الزائدة الدودية الحاد
+K40.9	Unilateral or unspecified inguinal hernia, without obstruction or gangrene	الفتق الإربي
+K42.9	Umbilical hernia without obstruction or gangrene	الفتق السري
+K43.9	Ventral hernia without obstruction or gangrene	الفتق البطني
+K52.9	Noninfective gastroenteritis and colitis, unspecified	التهاب المعدة والأمعاء غير المعدي
+K56.6	Other and unspecified intestinal obstruction	انسداد الأمعاء
+K58.9	Irritable bowel syndrome without diarrhoea	القولون العصبي
+K59.0	Constipation	الإمساك
+K60.2	Anal fissure, unspecified	الشرخ الشرجي
+K61.0	Anal abscess	الخراج الشرجي
+K64.9	Haemorrhoids, unspecified	البواسير غير محددة
+K70.3	Alcoholic cirrhosis of liver	تشمع الكبد الكحولي
+K74.6	Other and unspecified cirrhosis of liver	تليف (تشمع) الكبد
+K76.0	Fatty (change of) liver, not elsewhere classified	الكبد الدهني
+K80.2	Calculus of gallbladder without cholecystitis	حصى المرارة
+K81.0	Acute cholecystitis	التهاب المرارة الحاد
+K85.9	Acute pancreatitis, unspecified	التهاب البنكرياس الحاد
+K92.2	Gastrointestinal haemorrhage, unspecified	نزف هضمي
+L01.0	Impetigo	القوباء
+L02.9	Cutaneous abscess, furuncle and carbuncle, unspecified	خراج جلدي أو دمل
+L03.9	Cellulitis, unspecified	التهاب النسيج الخلوي
+L08.9	Local infection of skin and subcutaneous tissue, unspecified	عدوى جلدية موضعية
+L20.9	Atopic dermatitis, unspecified	التهاب الجلد التأتبي (الإكزيما)
+L21.9	Seborrhoeic dermatitis, unspecified	التهاب الجلد الدهني
+L22	Diaper [napkin] dermatitis	التهاب جلد الحفاض
+L23.9	Allergic contact dermatitis, unspecified cause	التهاب الجلد التماسي التحسسي
+L30.9	Dermatitis, unspecified	التهاب الجلد
+L40.9	Psoriasis, unspecified	الصدفية
+L50.9	Urticaria, unspecified	الشرى (الأرتكاريا)
+L60.0	Ingrowing nail	الظفر الناشب
+L63.9	Alopecia areata, unspecified	الثعلبة
+L70.0	Acne vulgaris	حب الشباب
+L80	Vitiligo	البهاق
+L81.1	Chloasma	الكلف
+L89.9	Decubitus ulcer and pressure area, unspecified	قرحة الفراش
+L98.4	Chronic ulcer of skin, not elsewhere classified	قرحة جلدية مزمنة
+M05.9	Seropositive rheumatoid arthritis, unspecified	التهاب المفاصل الروماتويدي
+M10.9	Gout, unspecified	النقرس
+M13.9	Arthritis, unspecified	التهاب المفاصل
+M17.9	Gonarthrosis, unspecified	خشونة الركبة
+M16.9	Coxarthrosis, unspecified	خشونة مفصل الورك
+M19.9	Arthrosis, unspecified	الفصال العظمي (خشونة المفاصل)
+M25.5	Pain in joint	ألم المفصل
+M32.9	Systemic lupus erythematosus, unspecified	الذئبة الحمراء الجهازية
+M41.9	Scoliosis, unspecified	الجنف (انحناء العمود الفقري)
+M47.8	Other spondylosis	داء الفقار (خشونة الفقرات)
+M51.1	Lumbar and other intervertebral disc disorders with radiculopathy	انزلاق غضروفي قطني مع ألم عرق النسا
+M54.2	Cervicalgia	ألم الرقبة
+M54.4	Lumbago with sciatica	ألم أسفل الظهر مع عرق النسا
+M54.5	Low back pain	ألم أسفل الظهر
+M62.6	Muscle strain	إجهاد عضلي
+M75.0	Adhesive capsulitis of shoulder	الكتف المتجمد
+M77.1	Lateral epicondylitis	مرفق التنس
+M79.1	Myalgia	ألم العضلات
+M79.7	Fibromyalgia	الألم العضلي الليفي
+M81.9	Osteoporosis, unspecified	هشاشة العظام
+M86.9	Osteomyelitis, unspecified	التهاب العظم والنقي
+N03.9	Chronic nephritic syndrome	المتلازمة الالتهابية الكلوية المزمنة
+N04.9	Nephrotic syndrome	المتلازمة الكلوية (النفروزية)
+N10	Acute tubulo-interstitial nephritis	التهاب الحويضة والكلية الحاد
+N17.9	Acute renal failure, unspecified	القصور الكلوي الحاد
+N18.9	Chronic kidney disease, unspecified	مرض الكلى المزمن
+N20.0	Calculus of kidney	حصى الكلية
+N20.1	Calculus of ureter	حصى الحالب
+N30.0	Acute cystitis	التهاب المثانة الحاد
+N39.0	Urinary tract infection, site not specified	التهاب المسالك البولية
+N39.4	Other specified urinary incontinence	سلس البول
+N40	Hyperplasia of prostate	تضخم البروستاتا الحميد
+N41.0	Acute prostatitis	التهاب البروستاتا الحاد
+N43.3	Hydrocele, unspecified	القيلة المائية
+N45.9	Orchitis and epididymitis without abscess	التهاب الخصية والبربخ
+N46	Male infertility	العقم عند الرجال
+N47	Redundant prepuce, phimosis and paraphimosis	تضيق القلفة
+N60.1	Diffuse cystic mastopathy	اعتلال الثدي الكيسي
+N61	Inflammatory disorders of breast	التهاب الثدي
+N70.9	Salpingitis and oophoritis, unspecified	التهاب البوق والمبيض
+N73.9	Female pelvic inflammatory disease, unspecified	مرض التهاب الحوض
+N76.0	Acute vaginitis	التهاب المهبل الحاد
+N80.9	Endometriosis, unspecified	بطانة الرحم المهاجرة
+N83.2	Other and unspecified ovarian cysts	كيس المبيض
+N91.2	Amenorrhoea, unspecified	انقطاع الطمث
+N92.0	Excessive and frequent menstruation with regular cycle	غزارة الطمث
+N92.6	Irregular menstruation, unspecified	عدم انتظام الدورة الشهرية
+N94.6	Dysmenorrhoea, unspecified	عسر الطمث (آلام الدورة)
+N95.1	Menopausal and female climacteric states	أعراض سن اليأس
+N97.9	Female infertility, unspecified	العقم عند النساء
+O00.9	Ectopic pregnancy, unspecified	الحمل خارج الرحم
+O03.9	Spontaneous abortion, complete or unspecified, without complication	الإجهاض التلقائي
+O06.9	Unspecified abortion, complete or unspecified, without complication	إجهاض غير محدد
+O13	Gestational [pregnancy-induced] hypertension without significant proteinuria	ارتفاع الضغط الحملي
+O14.9	Pre-eclampsia, unspecified	مقدمات الارتعاج (تسمم الحمل)
+O15.9	Eclampsia, unspecified as to time period	الارتعاج
+O20.0	Threatened abortion	خطر الإجهاض
+O21.0	Mild hyperemesis gravidarum	القيء الحملي
+O23.4	Unspecified infection of urinary tract in pregnancy	التهاب المسالك البولية في الحمل
+O24.4	Diabetes mellitus arising in pregnancy	سكري الحمل
+O26.9	Pregnancy-related condition, unspecified	حالة مرتبطة بالحمل
+O36.4	Maternal care for intrauterine death	موت الجنين داخل الرحم
+O42.9	Premature rupture of membranes, unspecified	تمزق الأغشية الباكر
+O44.1	Placenta praevia with haemorrhage	المشيمة المنزاحة مع نزف
+O45.9	Premature separation of placenta, unspecified	انفصال المشيمة الباكر
+O47.9	False labour, unspecified	المخاض الكاذب
+O48	Prolonged pregnancy	الحمل المتأخر
+O60.1	Preterm spontaneous labour with preterm delivery	الولادة المبكرة
+O72.1	Other immediate postpartum haemorrhage	نزف ما بعد الولادة
+O80	Single spontaneous delivery	ولادة طبيعية مفردة
+O82	Single delivery by caesarean section	ولادة قيصرية
+O85	Puerperal sepsis	حمى النفاس
+O91.2	Nonpurulent mastitis associated with childbirth	التهاب الثدي بعد الولادة
+O99.0	Anaemia complicating pregnancy, childbirth and the puerperium	فقر الدم في الحمل
+P05.9	Slow fetal growth, unspecified	تأخر نمو الجنين
+P07.3	Other preterm infants	الخداج (طفل مبتسر)
+P22.0	Respiratory distress syndrome of newborn	متلازمة الضائقة التنفسية عند الوليد
+P21.9	Birth asphyxia, unspecified	اختناق الولادة
+P36.9	Bacterial sepsis of newborn, unspecified	إنتان الوليد
+P38	Omphalitis of newborn with or without mild haemorrhage	التهاب السرة عند الوليد
+P59.9	Neonatal jaundice, unspecified	يرقان الوليد
+P92.9	Feeding problem of newborn, unspecified	مشكلة تغذية الوليد
+Q21.0	Ventricular septal defect	ثقب بين البطينين
+Q21.1	Atrial septal defect	ثقب بين الأذينين
+Q35.9	Cleft palate, unspecified	الحنك المشقوق
+Q36.9	Cleft lip, unilateral	الشفة الأرنبية
+Q53.9	Undescended testicle, unspecified	الخصية المعلقة
+Q65.8	Other congenital deformities of hip	خلل التنسج الولادي في الورك
+Q66.0	Talipes equinovarus	القدم الحنفاء
+Q90.9	Down syndrome, unspecified	متلازمة داون
+R05	Cough	السعال
+R06.0	Dyspnoea	ضيق التنفس
+R07.4	Chest pain, unspecified	ألم الصدر
+R10.4	Other and unspecified abdominal pain	ألم البطن
+R11	Nausea and vomiting	الغثيان والقيء
+R17	Unspecified jaundice	اليرقان
+R19.7	Diarrhoea, unspecified	الإسهال
+R21	Rash and other nonspecific skin eruption	طفح جلدي
+R31	Unspecified haematuria	دم في البول
+R42	Dizziness and giddiness	الدوخة
+R50.9	Fever, unspecified	الحمى
+R51	Headache	الصداع
+R53	Malaise and fatigue	التعب والإرهاق
+R55	Syncope and collapse	الإغماء
+R56.0	Febrile convulsions	التشنجات الحرارية
+R60.0	Localized oedema	وذمة موضعية (تورم)
+R62.8	Other lack of expected normal physiological development	تأخر النمو
+R63.4	Abnormal weight loss	نقص الوزن غير الطبيعي
+R73.0	Abnormal glucose tolerance test	اضطراب تحمل الجلوكوز (ما قبل السكري)
+S00.9	Superficial injury of head, part unspecified	إصابة سطحية في الرأس
+S01.9	Open wound of head, part unspecified	جرح مفتوح في الرأس
+S06.0	Concussion	ارتجاج الدماغ
+S06.9	Intracranial injury, unspecified	إصابة داخل القحف
+S09.9	Unspecified injury of head	إصابة الرأس
+S13.4	Sprain and strain of cervical spine	التواء الرقبة
+S22.3	Fracture of rib	كسر الضلع
+S32.0	Fracture of lumbar vertebra	كسر فقرة قطنية
+S42.0	Fracture of clavicle	كسر الترقوة
+S42.2	Fracture of upper end of humerus	كسر أعلى عظم العضد
+S52.5	Fracture of lower end of radius	كسر نهاية عظم الكعبرة السفلية
+S52.9	Fracture of forearm, part unspecified	كسر الساعد
+S61.9	Open wound of wrist and hand, part unspecified	جرح مفتوح في اليد
+S62.6	Fracture of other finger	كسر إصبع اليد
+S72.0	Fracture of neck of femur	كسر عنق عظم الفخذ
+S72.3	Fracture of shaft of femur	كسر جسم عظم الفخذ
+S82.2	Fracture of shaft of tibia	كسر جسم عظم الظنبوب
+S82.6	Fracture of lateral malleolus	كسر الكعب الوحشي
+S83.6	Sprain and strain of other and unspecified parts of knee	التواء الركبة
+S93.4	Sprain and strain of ankle	التواء الكاحل
+T07	Unspecified multiple injuries	إصابات متعددة
+T14.0	Superficial injury of unspecified body region	إصابة سطحية (رضّ أو خدش)
+T14.1	Open wound of unspecified body region	جرح مفتوح
+T14.2	Fracture of unspecified body region	كسر غير محدد الموضع
+T14.9	Injury, unspecified	إصابة غير محددة
+T15.9	Foreign body on external eye, part unspecified	جسم غريب في العين
+T17.9	Foreign body in respiratory tract, part unspecified	جسم غريب في المجاري التنفسية
+T18.9	Foreign body in alimentary tract, part unspecified	جسم غريب في الجهاز الهضمي
+T30.0	Burn of unspecified body region, unspecified degree	حرق
+T30.2	Burn of unspecified body region, second degree	حرق من الدرجة الثانية
+T42.4	Poisoning by benzodiazepines	تسمم بالبنزوديازيبينات
+T39.1	Poisoning by 4-Aminophenol derivatives	تسمم بالباراسيتامول
+T50.9	Poisoning by other and unspecified drugs, medicaments and biological substances	تسمم دوائي
+T60.0	Toxic effect of organophosphate and carbamate insecticides	تسمم بالمبيدات الفوسفورية العضوية
+T62.9	Toxic effect of noxious substance eaten as food, unspecified	تسمم غذائي بمادة ضارة
+T63.0	Toxic effect of snake venom	لدغة أفعى (تسمم بسم الثعابين)
+T63.2	Toxic effect of venom of scorpion	لدغة عقرب
+T63.4	Toxic effect of venom of other arthropods	لدغة حشرة سامة
+T67.0	Heatstroke and sunstroke	ضربة الشمس
+T75.4	Effects of electric current	صدمة كهربائية
+T78.3	Angioneurotic oedema	الوذمة الوعائية
+T78.4	Allergy, unspecified	الحساسية
+T78.2	Anaphylactic shock, unspecified	صدمة تأقية (حساسية شديدة)
+T88.7	Unspecified adverse effect of drug or medicament	أثر جانبي لدواء
+W54	Bitten or struck by dog	عضة كلب
+X20	Contact with venomous snakes and lizards	التماس مع ثعابين سامة
+Y09	Assault by unspecified means	اعتداء
+Z00.0	General medical examination	فحص طبي عام
+Z00.1	Routine child health examination	فحص صحة الطفل الدوري
+Z01.4	Gynaecological examination (general)(routine)	فحص نسائي روتيني
+Z23.8	Need for immunization against single bacterial diseases	حاجة إلى تطعيم
+Z27.8	Need for immunization against other combinations of infectious diseases	حاجة إلى تطعيم مركب
+Z30.0	General counselling and advice on contraception	استشارة حول تنظيم الأسرة
+Z30.4	Surveillance of contraceptive drugs	متابعة وسائل منع الحمل
+Z32.1	Pregnancy confirmed	تأكيد الحمل
+Z34.9	Supervision of normal pregnancy, unspecified	متابعة حمل طبيعي
+Z39.2	Routine postpartum follow-up	متابعة ما بعد الولادة
+Z48.0	Attention to surgical dressings and sutures	العناية بالجروح والغرز
+Z71.3	Dietary counselling and surveillance	استشارة غذائية
+Z76.0	Issue of repeat prescription	تجديد وصفة طبية
+Z09.9	Follow-up examination after unspecified treatment for other conditions	زيارة متابعة

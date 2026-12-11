@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "apps.directory",
     "apps.booking",
     "apps.notifications",
+    "apps.records",
 ]
 
 AUTH_USER_MODEL = "accounts.User"

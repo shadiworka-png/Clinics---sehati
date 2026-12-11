@@ -9,6 +9,7 @@ from apps.directory import views as directory
 from apps.facilities import views as fac
 from apps.notifications import views as notifications
 from apps.patients import views as pat
+from apps.records import views as records
 from apps.staff import views as staff
 
 facility_routes = [
@@ -57,6 +58,8 @@ facility_routes = [
 ]
 
 admin_routes = [
+    path("icd10/", records.AdminIcd10List.as_view(), name="admin-icd10"),
+    path("icd10/<int:pk>/", records.AdminIcd10Detail.as_view(), name="admin-icd10-code"),
     path("facilities/", fac.AdminFacilityList.as_view(), name="admin-facilities"),
     path("facilities/<int:pk>/", fac.AdminFacilityDetail.as_view(), name="admin-facility"),
     path(
@@ -120,6 +123,7 @@ urlpatterns = [
     path("me/devices/", notifications.MyDevices.as_view(), name="my-devices"),
     path("me/appointments/", booking.MyAppointments.as_view(), name="my-appointments"),
     path("specialties/", fac.SpecialtyList.as_view(), name="specialties"),
+    path("icd10/", records.Icd10Search.as_view(), name="icd10"),
     path("me/patient/", pat.MyPatientProfile.as_view(), name="my-patient"),
     path("me/dependents/", pat.DependentListCreate.as_view(), name="my-dependents"),
     path("me/dependents/<int:pk>/", pat.DependentDetail.as_view(), name="my-dependent"),

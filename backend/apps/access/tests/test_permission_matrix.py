@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 from rest_framework.test import APIClient
 
+from apps.records.models import Icd10Code
 from apps.staff.models import StaffMembership
 from conftest import add_member, client_for, make_facility, make_user
 
@@ -38,6 +39,7 @@ class World:
     doctor_membership: int
     receptionist_membership: int
     clients: dict[str, APIClient]
+    extra: dict[str, int]  # more ids for paths, e.g. {icd}
 
 
 @pytest.fixture
@@ -63,6 +65,7 @@ def world() -> World:
         doctor_membership=StaffMembership.objects.get(user=users["doctor"]).pk,
         receptionist_membership=StaffMembership.objects.get(user=users["receptionist"]).pk,
         clients=clients,
+        extra={"icd": Icd10Code.objects.order_by("pk").values_list("pk", flat=True).first() or 0},
     )
 
 
@@ -138,6 +141,17 @@ ENDPOINTS = [
     E("GET", "/api/v1/admin/users/", {"admin"}),
     E("GET", "/api/v1/admin/stats/", {"admin"}),
     E("GET", "/api/v1/admin/duplicates/", {"admin"}),
+    # Phase 4: medical record and consent
+    E("GET", "/api/v1/icd10/", EVERYONE_SIGNED_IN),
+    E("GET", "/api/v1/admin/icd10/", {"admin"}),
+    E(
+        "POST",
+        "/api/v1/admin/icd10/",
+        {"admin"},
+        lambda: {"code": "Z99.8", "label_ar": "حالة أخرى", "label_en": "Other"},
+    ),
+    E("GET", "/api/v1/admin/icd10/{icd}/", {"admin"}),
+    E("PATCH", "/api/v1/admin/icd10/{icd}/", {"admin"}, lambda: {"label_ar": "تسمية"}),
 ]
 
 CASES = [(endpoint, actor) for endpoint in ENDPOINTS for actor in ACTORS]
@@ -146,7 +160,10 @@ CASES = [(endpoint, actor) for endpoint in ENDPOINTS for actor in ACTORS]
 @pytest.mark.parametrize(("endpoint", "actor"), CASES, ids=[f"{e} as {a}" for e, a in CASES])
 def test_permission_matrix(world: World, endpoint: Endpoint, actor: str) -> None:
     path = endpoint.path.format(
-        f=world.facility_id, doc=world.doctor_membership, rec=world.receptionist_membership
+        f=world.facility_id,
+        doc=world.doctor_membership,
+        rec=world.receptionist_membership,
+        **world.extra,
     )
     body = endpoint.body() if endpoint.body else {}
     client = world.clients[actor]
@@ -180,6 +197,7 @@ def test_every_v1_route_is_in_the_matrix() -> None:
         .replace("{f}", "<int:facility_pk>")
         .replace("{doc}", "<int:pk>")
         .replace("{rec}", "<int:pk>")
+        .replace("{icd}", "<int:pk>")
         for e in ENDPOINTS
     }
     # Routes tested elsewhere with dedicated tests (auth flow, object-level ids).
