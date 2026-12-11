@@ -130,6 +130,12 @@ Future<void> tapWhenShown(WidgetTester tester, Finder finder) async {
   await tester.pump(const Duration(milliseconds: 300));
 }
 
+Future<void> enter(WidgetTester tester, Finder field, String text) async {
+  await pumpUntil(tester, field);
+  await tester.enterText(field, text);
+  await tester.pump(const Duration(milliseconds: 300));
+}
+
 int appointmentIdOnScreen(WidgetTester tester) {
   final router = GoRouterLocation.of(tester);
   return int.parse(RegExp(r'/appointments/(\d+)').firstMatch(router)![1]!);
@@ -184,11 +190,12 @@ void main() {
     // Sign in with an SMS code.
     // The account tab asks a signed-out visitor to sign in.
     await tapWhenShown(tester, find.byKey(const Key('tab-account')));
-    await tester.enterText(find.byKey(const Key('phone')), patientPhone);
+    await enter(tester, find.byKey(const Key('phone')), patientPhone);
     await tapWhenShown(tester, find.byKey(const Key('send-code')));
     await pumpUntil(tester, find.byKey(const Key('code')));
     await screenshot(tester, 'login-code');
-    await tester.enterText(
+    await enter(
+      tester,
       find.byKey(const Key('code')),
       await lastCode(patientPhone),
     );
@@ -199,10 +206,7 @@ void main() {
 
     // Find the doctor (spelling without hamza still matches).
     await tapWhenShown(tester, find.byKey(const Key('home-search')));
-    await tester.enterText(
-      find.byKey(const Key('search-field')),
-      'انور الاغبري',
-    );
+    await enter(tester, find.byKey(const Key('search-field')), 'انور الاغبري');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await pumpUntil(tester, find.text(erDoctor));
     await screenshot(tester, 'search');
