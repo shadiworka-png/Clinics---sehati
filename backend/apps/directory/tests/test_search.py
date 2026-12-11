@@ -80,9 +80,10 @@ def test_available_today(world: dict[str, object]) -> None:
 
 def test_doctor_with_two_specialties_listed_once(world: dict[str, object]) -> None:
     mona = world["mona"]
-    mona.user.doctor_profile.specialties.add(Specialty.objects.get(name="طب الأسرة"))  # type: ignore[attr-defined]
+    assert isinstance(mona, StaffMembership)
+    mona.user.doctor_profile.specialties.add(Specialty.objects.get(name="طب الأسرة"))
     results = APIClient().get("/api/v1/search/doctors/", {"q": "منى"}).json()["results"]
-    assert [r["id"] for r in results].count(mona.pk) == 1  # type: ignore[attr-defined]
+    assert [r["id"] for r in results].count(mona.pk) == 1
 
 
 def test_bad_filter_rejected() -> None:
@@ -111,3 +112,29 @@ def test_doctor_profile_hides_private_data(world: dict[str, object]) -> None:
     assert body["full_name"] == "د. منى أحمد"
     assert "phone" not in body and "license_number" not in body
     assert APIClient().get(f"/api/v1/public/doctors/{world['hidden'].pk}/").status_code == 404  # type: ignore[attr-defined]
+
+
+def test_doctor_profile_today_block(world: dict[str, object]) -> None:
+    from apps.booking.models import DoctorQueue
+
+    mona = world["mona"]
+    assert isinstance(mona, StaffMembership)
+    url = f"/api/v1/public/doctors/{mona.pk}/"
+    today = APIClient().get(url).json()["today"]
+    assert today["works_today"] is False
+    assert today["remote_queue"] is True
+    assert today["queue_id"] is None and today["waiting"] == 0
+    assert not DoctorQueue.objects.exists()  # reading never creates a queue
+
+    WorkingHours.objects.create(
+        membership=mona,
+        weekday=our_weekday(timezone.localdate()),
+        start_time=time(8),
+        end_time=time(12),
+    )
+    queue = DoctorQueue.objects.create(
+        doctor=mona, date=timezone.localdate(), facility_id=mona.facility_id, status="paused"
+    )
+    today = APIClient().get(url).json()["today"]
+    assert today["works_today"] is True
+    assert today["queue_id"] == queue.pk and today["queue_status"] == "paused"

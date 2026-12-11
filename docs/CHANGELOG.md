@@ -2,7 +2,26 @@
 
 All notable changes to Sehati are recorded here, by phase.
 
-## [Unreleased] – Phase 1: Accounts, roles and facilities
+## [Unreleased] – Phase 2: Booking and live queues
+
+### Added
+- Public Arabic search for doctors and clinics (spelling-tolerant, by specialty, district, "available today"), doctor and clinic profiles.
+- Booking rules per facility (booking window, cancellation cut-off, grace period, no-show blocking, remote queue on/off), editable by the owner.
+- Scheduled appointments from working hours and service length, and "join today's queue" from home; booking for family members; cancellation with cut-off.
+- Live queue per doctor per day: numbers, check-in, call next (double-tap safe), start, done, no-show, pause/close; ordering by appointment time with a grace period.
+- Patient live position with estimated wait range, over WebSocket (Django Channels, one-time tickets) with polling fallback.
+- Notifications: booking confirmation for desk/phone/WhatsApp bookings, reminder 3 hours before, "3 patients ahead", "your turn", facility cancellation; push first, SMS fallback; Celery beat for reminders and closing past days.
+- Front-desk screen (installable PWA) that keeps working offline and syncs when the connection returns; walk-ins by desk, phone or WhatsApp.
+- Owner "today" dashboard and booking-rules tab.
+- `seed_demo`: an on-duty emergency doctor, a demo patient with a child, and walk-ins in today's queue.
+- Tests: 615 backend tests (permission matrix extended, concurrency and offline-sync tests); Playwright flow for a full day including offline work.
+- Phase 2 security review in `docs/security/phase-2-review.md`.
+
+### Changed
+- The backend now runs as ASGI: uvicorn in development, gunicorn with uvicorn workers in production. A `beat` service was added to Docker Compose.
+- New settings: `PUSH_PROVIDER`, `REMINDER_HOURS_BEFORE`, `CHANNELS_REDIS_URL` (optional).
+
+## Phase 1: Accounts, roles and facilities (approved 2026-12-11)
 
 ### Added
 - Phone-number users (+967), SMS OTP login and sign-up, JWT sessions with rotation and logout.

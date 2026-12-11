@@ -6,7 +6,7 @@ Digital health platform for Yemen (pilot: Taiz). Connects patients, clinics, lab
 - Phase plans: [`docs/plans/`](docs/plans/)
 - Changes: [`docs/CHANGELOG.md`](docs/CHANGELOG.md)
 
-**Status:** Phase 1 (accounts, roles, facilities) complete, awaiting owner approval.
+**Status:** Phase 2 (booking and live queues) complete, awaiting owner approval. Phases 0 and 1 are approved.
 
 ## Repository layout
 
@@ -41,7 +41,7 @@ The home page shows a "حالة النظام" (system status) card that turns gr
 docker compose exec backend python manage.py seed_demo
 ```
 
-This loads fake data: an approved clinic with three doctors and a receptionist, a lab waiting for review, and patients including one possible duplicate. All phone numbers are fake (`+96770000xxxx`).
+This loads fake data: an approved clinic with three doctors, an emergency doctor on duty around the clock and a receptionist, today's queue with two walk-ins, a lab waiting for review, and patients including one possible duplicate. All phone numbers are fake (`+96770000xxxx`).
 
 | Who | Phone to type on the login page |
 |---|---|
@@ -50,9 +50,20 @@ This loads fake data: an approved clinic with three doctors and a receptionist, 
 | Lab owner (pending review) | `700000011` |
 | Receptionist | `700000030` |
 | Doctor | `700000020` |
+| Emergency doctor (on duty all day) | `700000023` |
+| Patient (with a child) | `700000050` |
 
 In development, SMS codes are printed in the worker log: `docker compose logs -f worker | grep "DEV SMS"`.
 Admins and owners are asked to set up an authenticator app (Google Authenticator, Microsoft Authenticator, etc.) on first login.
+
+### Try Phase 2 (booking and the live queue)
+
+1. Open http://localhost:3000/search, pick "د. أنور ناجي الأغبري" (emergency, on duty all day) and press "انضم لطابور اليوم". Sign in as the patient `700000050`; you can book for yourself or for the child.
+2. In another browser (or a private window) sign in as the receptionist `700000030`, open the clinic and press "شاشة الاستقبال". Press "التالي" and watch the patient's page update live.
+3. Turn the network off in the browser's developer tools: the desk keeps working and shows "لا يوجد اتصال…". Turn it back on and everything syncs.
+4. Sign in as the owner `700000010` and open the clinic: the "لوحة اليوم" tab shows today's numbers and "قواعد الحجز" holds the booking rules.
+
+Reminders are sent by the `beat` service every 15 minutes (3 hours before an appointment).
 
 To create the first real admin on a server: `python manage.py create_platform_admin --phone 7XXXXXXXX --name "..."`.
 
@@ -65,8 +76,9 @@ cd backend
 uv sync
 export DJANGO_SECRET_KEY=dev-only DATABASE_URL=postgres://sehati:sehati@localhost/sehati REDIS_URL=redis://localhost:6379/0
 uv run python manage.py migrate
-uv run python manage.py runserver
+uv run uvicorn config.asgi:application --reload --port 8000   # HTTP + WebSockets
 uv run celery -A config worker -l INFO   # in another terminal
+uv run celery -A config beat -l INFO     # reminders, in another terminal
 ```
 
 Web:
@@ -100,7 +112,7 @@ uv export --frozen --only-dev --no-emit-project -o requirements-dev.txt
 
 ## End-to-end test
 
-The full Phase 1 flow (owner registers → admin approves → owner adds staff → receptionist signs in) runs against a real backend:
+The full Phase 1 flow (owner registers → admin approves → owner adds staff → receptionist signs in) and the Phase 2 day (patient joins the queue → receptionist calls patients live → offline work syncs) run against a real backend with `seed_demo` data:
 
 ```bash
 # backend with SMS_PROVIDER=apps.accounts.sms.FileSMSProvider and CELERY_TASK_ALWAYS_EAGER=true, then:

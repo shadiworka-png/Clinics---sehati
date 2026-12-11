@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/client";
-import { idbGet, idbSet } from "@/lib/idb";
+import { idbDelete, idbGet, idbSet } from "@/lib/idb";
 import { wsOrigin } from "@/lib/live";
 import { apply, newId, remapTemp, type DoctorQueue, type Op, type Snapshot } from "./model";
 
@@ -103,9 +103,14 @@ export function useDesk(facilityId: number) {
       await idbSet(snapKey, fresh);
     } catch (e) {
       if (!(e instanceof ApiError)) goOffline();
-      else if (e.status === 403 || e.status === 404) setDenied(true);
+      else if (e.status === 403 || e.status === 404) {
+        // Access to this facility is gone: forget its patients on this device.
+        setDenied(true);
+        setSnapshot(null);
+        await idbDelete(snapKey, opsKey).catch(() => undefined);
+      }
     }
-  }, [facilityId, goOffline, snapKey]);
+  }, [facilityId, goOffline, snapKey, opsKey]);
 
   const flush = useCallback(async () => {
     if (flushing.current || opsRef.current.length === 0) return;
