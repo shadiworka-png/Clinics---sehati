@@ -48,7 +48,10 @@ class PushRegistration {
 
   /// After sign-in (and on each app start while signed in).
   Future<void> register() async {
-    if (!_client.available || !_ref.read(pushEnabledProvider)) return;
+    if (!_client.available) return;
+    // Read the stored choice directly: at app start the provider may not have loaded it yet.
+    final saved = await _ref.read(settingsStoreProvider).read('push_enabled');
+    if (saved == 'false') return;
     await _client.requestPermission();
     _ids ??= _client.onRegistered.listen(_send);
     await _client.register();

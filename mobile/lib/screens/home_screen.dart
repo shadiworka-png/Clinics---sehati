@@ -5,9 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import '../app/providers.dart';
 import '../app/theme.dart';
 import '../auth/auth_controller.dart';
+import '../booking/booking_service.dart';
 import '../cache/cached.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../models/booking.dart';
 import '../models/directory.dart';
+import 'appointments_screen.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -54,6 +57,7 @@ class HomeScreen extends ConsumerWidget {
             t.homeBody,
             style: const TextStyle(color: SehatiColors.inkMuted),
           ),
+          if (auth is SignedIn) const _NextAppointment(),
           const SizedBox(height: 16),
           TextField(
             key: const Key('home-search'),
@@ -83,22 +87,49 @@ class HomeScreen extends ConsumerWidget {
               ],
             ),
           ],
-          const SizedBox(height: 24),
-          switch (auth) {
-            AuthLoading() => const Center(child: CircularProgressIndicator()),
-            SignedOut() => FilledButton.icon(
+          if (auth is SignedOut) ...[
+            const SizedBox(height: 24),
+            FilledButton.icon(
               key: const Key('login'),
               onPressed: () => context.push('/login'),
               icon: const Icon(Icons.login),
               label: Text(t.loginButton),
             ),
-            SignedIn() => OutlinedButton.icon(
-              key: const Key('logout'),
-              onPressed: () => ref.read(authProvider.notifier).logout(),
-              icon: const Icon(Icons.logout),
-              label: Text(t.logoutButton),
-            ),
-          },
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The soonest active booking, so today's patient reaches the live page in one tap.
+class _NextAppointment extends ConsumerWidget {
+  const _NextAppointment();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final data = ref.watch(cachedJsonProvider(upcomingPath)).value?.data;
+    final rows = data is Map ? data['results'] : null;
+    if (rows is! List) return const SizedBox.shrink();
+    final next = rows
+        .cast<Map<String, dynamic>>()
+        .map(Appointment.fromJson)
+        .where((a) => a.isActive)
+        .firstOrNull;
+    if (next == null) return const SizedBox.shrink();
+    return Padding(
+      key: const Key('next-appointment'),
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            t.nextAppointment,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 8),
+          AppointmentCard(next),
         ],
       ),
     );

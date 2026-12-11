@@ -135,6 +135,8 @@ void main() {
       });
       await h.pump(tester);
       expect(find.text('أهلًا سارة محمد الشميري'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('tab-account')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('logout')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('login')), findsOneWidget);

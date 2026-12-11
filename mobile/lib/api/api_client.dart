@@ -143,6 +143,12 @@ class ApiClient {
     return data is Map<String, dynamic> ? data : const {};
   });
 
+  Future<Map<String, dynamic>> putJson(String path, Object body) =>
+      guard(() async {
+        final response = await dio.put<Map<String, dynamic>>(path, data: body);
+        return response.data ?? const {};
+      });
+
   Future<Map<String, dynamic>> patchJson(String path, Object body) => guard(
     () async {
       final response = await dio.patch<Map<String, dynamic>>(path, data: body);

@@ -166,6 +166,16 @@ class _BookingPanelState extends ConsumerState<BookingPanel> {
                       ? t.profileRequired
                       : errorText(context, _error!),
                 ),
+                if (_error!.code == 'patient_profile_required')
+                  TextButton.icon(
+                    key: const Key('complete-profile'),
+                    onPressed: () async {
+                      await context.push('/account/profile');
+                      if (mounted) setState(() => _error = null);
+                    },
+                    icon: const Icon(Icons.badge_outlined),
+                    label: Text(t.completeProfile),
+                  ),
                 const SizedBox(height: 12),
               ],
               FilledButton(

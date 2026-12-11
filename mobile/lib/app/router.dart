@@ -5,11 +5,14 @@ import 'package:material_ui/material_ui.dart';
 import '../auth/auth_controller.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../screens/appointment_screen.dart';
+import '../screens/account_screen.dart';
 import '../screens/appointments_screen.dart';
 import '../screens/doctor_screen.dart';
 import '../screens/facility_screen.dart';
+import '../screens/family_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/login_screen.dart';
+import '../screens/profile_screen.dart';
 import '../screens/search_screen.dart';
 import 'providers.dart';
 
@@ -44,7 +47,27 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '/appointments',
             builder: (context, state) => const AppointmentsScreen(),
           ),
+          GoRoute(
+            path: '/account',
+            builder: (context, state) => const AccountScreen(),
+          ),
         ],
+      ),
+      GoRoute(
+        path: '/account/profile',
+        builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: '/account/family',
+        builder: (context, state) => const FamilyScreen(),
+      ),
+      GoRoute(
+        path: '/account/family/new',
+        builder: (context, state) => const FamilyMemberScreen(),
+      ),
+      GoRoute(
+        path: '/account/family/:id',
+        builder: (context, state) => FamilyMemberScreen(id: _id(state)),
       ),
       GoRoute(
         path: '/appointments/:id',
@@ -85,7 +108,7 @@ class _Shell extends StatelessWidget {
   final String location;
   final Widget child;
 
-  static const _tabs = ['/', '/appointments'];
+  static const _tabs = ['/', '/appointments', '/account'];
 
   @override
   Widget build(BuildContext context) {
@@ -108,6 +131,12 @@ class _Shell extends StatelessWidget {
             icon: const Icon(Icons.event_note_outlined),
             selectedIcon: const Icon(Icons.event_note),
             label: t.navAppointments,
+          ),
+          NavigationDestination(
+            key: const Key('tab-account'),
+            icon: const Icon(Icons.person_outline),
+            selectedIcon: const Icon(Icons.person),
+            label: t.navAccount,
           ),
         ],
       ),

@@ -482,4 +482,118 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get liveEstimateNote => 'الوقت تقديري ويعتمد على مدة الكشف الفعلية.';
+
+  @override
+  String get accountTitle => 'حسابي';
+
+  @override
+  String get myProfile => 'ملفي الشخصي';
+
+  @override
+  String get myProfileHint => 'الاسم وتاريخ الميلاد والجنس';
+
+  @override
+  String get profileMissing => 'لم تكمل ملفك بعد. تحتاجه العيادة عند الحجز.';
+
+  @override
+  String get familyTitle => 'أفراد العائلة';
+
+  @override
+  String get familyHint => 'احجز لأطفالك أو والديك من حسابك';
+
+  @override
+  String get familyEmpty =>
+      'لم تضف أحدًا بعد. أضف أطفالك أو والديك لتحجز لهم من حسابك.';
+
+  @override
+  String get addFamilyMember => 'إضافة فرد';
+
+  @override
+  String get editFamilyMember => 'تعديل البيانات';
+
+  @override
+  String get newFamilyMember => 'فرد جديد من العائلة';
+
+  @override
+  String get birthDateLabel => 'تاريخ الميلاد';
+
+  @override
+  String get birthDateHint => 'سنة-شهر-يوم، مثال: 2015-03-21';
+
+  @override
+  String get birthDateInvalid => 'اكتب التاريخ بالشكل 2015-03-21';
+
+  @override
+  String get birthDateFuture => 'تاريخ الميلاد في المستقبل';
+
+  @override
+  String get pickDate => 'اختر من التقويم';
+
+  @override
+  String get sexLabel => 'الجنس';
+
+  @override
+  String get sexMale => 'ذكر';
+
+  @override
+  String get sexFemale => 'أنثى';
+
+  @override
+  String get sexRequired => 'اختر الجنس';
+
+  @override
+  String get relationshipLabel => 'صلة القرابة';
+
+  @override
+  String get relationshipHint => 'مثال: ابن، ابنة، أم، أب';
+
+  @override
+  String get saveButton => 'حفظ';
+
+  @override
+  String get saved => 'تم الحفظ';
+
+  @override
+  String ageYears(int years) {
+    return '$years سنة';
+  }
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get notificationsSwitch => 'إشعارات الدور والمواعيد';
+
+  @override
+  String get notificationsHint =>
+      'عند إيقافها تصلك الرسائل المهمة برسالة نصية فقط.';
+
+  @override
+  String appVersion(String version) {
+    return 'إصدار التطبيق $version';
+  }
+
+  @override
+  String supportPhone(String phone) {
+    return 'الدعم: $phone';
+  }
+
+  @override
+  String get updateTitle => 'يلزم تحديث التطبيق';
+
+  @override
+  String get updateBody =>
+      'هذا الإصدار من صحتي لم يعد مدعومًا. حدّث التطبيق لتتابع الحجز ومتابعة دورك.';
+
+  @override
+  String get updateButton => 'تحديث التطبيق';
+
+  @override
+  String get updateAvailable => 'يتوفر إصدار أحدث من صحتي';
+
+  @override
+  String get nextAppointment => 'موعدك القادم';
+
+  @override
+  String get viewAppointment => 'عرض الموعد';
 }

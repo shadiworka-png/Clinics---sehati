@@ -906,6 +906,216 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الوقت تقديري ويعتمد على مدة الكشف الفعلية.'**
   String get liveEstimateNote;
+
+  /// No description provided for @accountTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابي'**
+  String get accountTitle;
+
+  /// No description provided for @myProfile.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملفي الشخصي'**
+  String get myProfile;
+
+  /// No description provided for @myProfileHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم وتاريخ الميلاد والجنس'**
+  String get myProfileHint;
+
+  /// No description provided for @profileMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تكمل ملفك بعد. تحتاجه العيادة عند الحجز.'**
+  String get profileMissing;
+
+  /// No description provided for @familyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أفراد العائلة'**
+  String get familyTitle;
+
+  /// No description provided for @familyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'احجز لأطفالك أو والديك من حسابك'**
+  String get familyHint;
+
+  /// No description provided for @familyEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تضف أحدًا بعد. أضف أطفالك أو والديك لتحجز لهم من حسابك.'**
+  String get familyEmpty;
+
+  /// No description provided for @addFamilyMember.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة فرد'**
+  String get addFamilyMember;
+
+  /// No description provided for @editFamilyMember.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل البيانات'**
+  String get editFamilyMember;
+
+  /// No description provided for @newFamilyMember.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرد جديد من العائلة'**
+  String get newFamilyMember;
+
+  /// No description provided for @birthDateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الميلاد'**
+  String get birthDateLabel;
+
+  /// No description provided for @birthDateHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنة-شهر-يوم، مثال: 2015-03-21'**
+  String get birthDateHint;
+
+  /// No description provided for @birthDateInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب التاريخ بالشكل 2015-03-21'**
+  String get birthDateInvalid;
+
+  /// No description provided for @birthDateFuture.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الميلاد في المستقبل'**
+  String get birthDateFuture;
+
+  /// No description provided for @pickDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر من التقويم'**
+  String get pickDate;
+
+  /// No description provided for @sexLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجنس'**
+  String get sexLabel;
+
+  /// No description provided for @sexMale.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكر'**
+  String get sexMale;
+
+  /// No description provided for @sexFemale.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنثى'**
+  String get sexFemale;
+
+  /// No description provided for @sexRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الجنس'**
+  String get sexRequired;
+
+  /// No description provided for @relationshipLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صلة القرابة'**
+  String get relationshipLabel;
+
+  /// No description provided for @relationshipHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: ابن، ابنة، أم، أب'**
+  String get relationshipHint;
+
+  /// No description provided for @saveButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get saveButton;
+
+  /// No description provided for @saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحفظ'**
+  String get saved;
+
+  /// No description provided for @ageYears.
+  ///
+  /// In ar, this message translates to:
+  /// **'{years} سنة'**
+  String ageYears(int years);
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get settingsTitle;
+
+  /// No description provided for @notificationsSwitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعارات الدور والمواعيد'**
+  String get notificationsSwitch;
+
+  /// No description provided for @notificationsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند إيقافها تصلك الرسائل المهمة برسالة نصية فقط.'**
+  String get notificationsHint;
+
+  /// No description provided for @appVersion.
+  ///
+  /// In ar, this message translates to:
+  /// **'إصدار التطبيق {version}'**
+  String appVersion(String version);
+
+  /// No description provided for @supportPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعم: {phone}'**
+  String supportPhone(String phone);
+
+  /// No description provided for @updateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'يلزم تحديث التطبيق'**
+  String get updateTitle;
+
+  /// No description provided for @updateBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الإصدار من صحتي لم يعد مدعومًا. حدّث التطبيق لتتابع الحجز ومتابعة دورك.'**
+  String get updateBody;
+
+  /// No description provided for @updateButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث التطبيق'**
+  String get updateButton;
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتوفر إصدار أحدث من صحتي'**
+  String get updateAvailable;
+
+  /// No description provided for @nextAppointment.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعدك القادم'**
+  String get nextAppointment;
+
+  /// No description provided for @viewAppointment.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الموعد'**
+  String get viewAppointment;
 }
 
 class _AppLocalizationsDelegate

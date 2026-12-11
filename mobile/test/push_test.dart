@@ -47,6 +47,8 @@ void main() {
     ]);
     expect(h.push.permissionAsks, 1);
 
+    await tester.tap(find.byKey(const Key('tab-account')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('logout')));
     await tester.pumpAndSettle();
     expect(removed, [

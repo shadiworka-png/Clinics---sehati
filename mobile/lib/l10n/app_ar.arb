@@ -243,5 +243,61 @@
   "liveClosed": "الطابور مغلق.",
   "liveModeLive": "تحديث مباشر",
   "liveModePolling": "يتحدّث كل بضع ثوانٍ",
-  "liveEstimateNote": "الوقت تقديري ويعتمد على مدة الكشف الفعلية."
+  "liveEstimateNote": "الوقت تقديري ويعتمد على مدة الكشف الفعلية.",
+  "accountTitle": "حسابي",
+  "myProfile": "ملفي الشخصي",
+  "myProfileHint": "الاسم وتاريخ الميلاد والجنس",
+  "profileMissing": "لم تكمل ملفك بعد. تحتاجه العيادة عند الحجز.",
+  "familyTitle": "أفراد العائلة",
+  "familyHint": "احجز لأطفالك أو والديك من حسابك",
+  "familyEmpty": "لم تضف أحدًا بعد. أضف أطفالك أو والديك لتحجز لهم من حسابك.",
+  "addFamilyMember": "إضافة فرد",
+  "editFamilyMember": "تعديل البيانات",
+  "newFamilyMember": "فرد جديد من العائلة",
+  "birthDateLabel": "تاريخ الميلاد",
+  "birthDateHint": "سنة-شهر-يوم، مثال: 2015-03-21",
+  "birthDateInvalid": "اكتب التاريخ بالشكل 2015-03-21",
+  "birthDateFuture": "تاريخ الميلاد في المستقبل",
+  "pickDate": "اختر من التقويم",
+  "sexLabel": "الجنس",
+  "sexMale": "ذكر",
+  "sexFemale": "أنثى",
+  "sexRequired": "اختر الجنس",
+  "relationshipLabel": "صلة القرابة",
+  "relationshipHint": "مثال: ابن، ابنة، أم، أب",
+  "saveButton": "حفظ",
+  "saved": "تم الحفظ",
+  "ageYears": "{years} سنة",
+  "@ageYears": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsTitle": "الإعدادات",
+  "notificationsSwitch": "إشعارات الدور والمواعيد",
+  "notificationsHint": "عند إيقافها تصلك الرسائل المهمة برسالة نصية فقط.",
+  "appVersion": "إصدار التطبيق {version}",
+  "@appVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "supportPhone": "الدعم: {phone}",
+  "@supportPhone": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "updateTitle": "يلزم تحديث التطبيق",
+  "updateBody": "هذا الإصدار من صحتي لم يعد مدعومًا. حدّث التطبيق لتتابع الحجز ومتابعة دورك.",
+  "updateButton": "تحديث التطبيق",
+  "updateAvailable": "يتوفر إصدار أحدث من صحتي",
+  "nextAppointment": "موعدك القادم",
+  "viewAppointment": "عرض الموعد"
 }

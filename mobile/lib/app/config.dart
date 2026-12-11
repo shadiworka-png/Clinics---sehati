@@ -1,3 +1,6 @@
+/// This app's version; kept equal to `version:` in pubspec.yaml (a test checks it).
+const appVersion = '0.1.0';
+
 /// Build-time settings, passed with `--dart-define`.
 class AppConfig {
   const AppConfig._();

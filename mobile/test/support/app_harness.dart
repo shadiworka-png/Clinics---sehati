@@ -60,6 +60,10 @@ class Harness {
       ),
     );
     await tester.pumpAndSettle();
+    // Sign-in restore finishes in the last frame and can start more requests (e.g. the
+    // next appointment); let those finish too.
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pumpAndSettle();
     if (location != null) {
       GoRouter.of(tester.element(find.byType(Scaffold).first)).go(location);
       await tester.pumpAndSettle();

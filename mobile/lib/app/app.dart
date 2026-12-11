@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../account/update_gate.dart';
 import '../booking/booking_service.dart';
 import '../cache/cached.dart';
 import '../l10n/gen/app_localizations.dart';
@@ -93,6 +94,8 @@ class _SehatiAppState extends ConsumerState<SehatiApp> {
         ...GlobalMaterialLocalizations.delegates,
       ],
       routerConfig: ref.watch(routerProvider),
+      builder: (context, child) =>
+          UpdateGate(child: child ?? const SizedBox.shrink()),
     );
   }
 }
