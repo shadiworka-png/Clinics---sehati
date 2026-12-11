@@ -83,7 +83,8 @@ def issue(phone: str, ip: str | None) -> None:
         raise OTPError("locked", retry_after=remaining)
     if _hit(f"otp:req:{phone}", LIMITS.requests_window) > LIMITS.requests_per_phone:
         raise OTPError("too_many_requests", retry_after=LIMITS.requests_window)
-    if ip and _hit(f"otp:req-ip:{ip}", LIMITS.requests_window) > LIMITS.requests_per_ip:
+    per_ip = getattr(settings, "OTP_REQUESTS_PER_IP", LIMITS.requests_per_ip)
+    if ip and _hit(f"otp:req-ip:{ip}", LIMITS.requests_window) > per_ip:
         raise OTPError("too_many_requests", retry_after=LIMITS.requests_window)
 
     code = f"{secrets.randbelow(1_000_000):06d}"

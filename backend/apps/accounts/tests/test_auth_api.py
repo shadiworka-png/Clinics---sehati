@@ -243,3 +243,18 @@ def test_setup_is_idempotent_until_confirmed(api_client: APIClient) -> None:
         "/api/v1/auth/2fa/verify/", {"mfa_token": token, "code": pyotp.TOTP(first).now()}
     )
     assert ok.status_code == 200
+
+
+@pytest.mark.django_db
+def test_login_codes_per_ip_are_limited_and_configurable() -> None:
+    from django.test import override_settings
+
+    from apps.accounts import otp
+
+    ip = "203.0.113.7"
+    with override_settings(OTP_REQUESTS_PER_IP=2):
+        otp.issue("+967771000001", ip)
+        otp.issue("+967771000002", ip)
+        with pytest.raises(otp.OTPError):
+            otp.issue("+967771000003", ip)
+    assert otp.LIMITS.requests_per_ip == 10  # the production default
