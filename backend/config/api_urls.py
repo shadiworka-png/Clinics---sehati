@@ -37,6 +37,21 @@ facility_routes = [
         for verb, value in (("open", "open"), ("pause", "paused"), ("close", "closed"))
     ],
     path("sync/", booking.FacilitySync.as_view(), name="facility-sync"),
+    path(
+        "patients/<int:pid>/access/",
+        records.DoctorRecordAccess.as_view(),
+        name="doctor-record-access",
+    ),
+    path(
+        "patients/<int:pid>/consent-request/",
+        records.DoctorConsentRequest.as_view(),
+        name="doctor-consent-request",
+    ),
+    path(
+        "patients/<int:pid>/consent-request/verify/",
+        records.DoctorConsentVerify.as_view(),
+        name="doctor-consent-verify",
+    ),
     path("dashboard/", booking.FacilityDashboard.as_view(), name="facility-dashboard"),
     path("doctors/<int:pk>/queue/", booking.DoctorOwnQueue.as_view(), name="doctor-queue"),
     path("appointments/", booking.FacilityAppointments.as_view(), name="facility-appointments"),
@@ -128,6 +143,21 @@ urlpatterns = [
     path("me/dependents/", pat.DependentListCreate.as_view(), name="my-dependents"),
     path("me/dependents/<int:pk>/", pat.DependentDetail.as_view(), name="my-dependent"),
     path("me/facilities/", fac.MyFacilities.as_view(), name="my-facilities"),
+    path("me/consents/", records.MyConsents.as_view(), name="my-consents"),
+    path(
+        "me/consents/<int:pk>/revoke/", records.MyConsentRevoke.as_view(), name="my-consent-revoke"
+    ),
+    path("me/consent-requests/", records.MyConsentRequests.as_view(), name="my-consent-requests"),
+    path(
+        "me/consent-requests/<int:pk>/accept/",
+        records.MyConsentRequestAnswer.as_view(accept=True),
+        name="my-consent-request-accept",
+    ),
+    path(
+        "me/consent-requests/<int:pk>/decline/",
+        records.MyConsentRequestAnswer.as_view(accept=False),
+        name="my-consent-request-decline",
+    ),
     path("facilities/", fac.FacilityRegister.as_view(), name="facility-register"),
     path("facilities/<int:facility_pk>/", include(facility_routes)),
     path("admin/", include(admin_routes)),

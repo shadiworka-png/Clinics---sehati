@@ -11,6 +11,7 @@ import logging
 
 from django.db import IntegrityError, transaction
 
+from apps.accounts.models import User
 from apps.accounts.tasks import send_sms
 from apps.booking.models import Appointment
 
@@ -82,3 +83,19 @@ def notify(appointment: Appointment, kind: str, *, sms_allowed: bool = True) -> 
                 _finish(note, Notification.Status.SKIPPED, "no phone number")
             sent.append(note)
     return sent
+
+
+def push_to_account(account: User, title: str, body: str, data: dict[str, str]) -> bool:
+    """Push a message that is not about an appointment to every device of an account.
+
+    Returns True when at least one device accepted it. The caller decides on SMS.
+    """
+    tokens = list(DeviceToken.objects.filter(user=account))
+    provider = push.get_provider()
+    delivered = False
+    for device in tokens:
+        try:
+            delivered = provider.send(device.token, title, body, data) or delivered
+        except push.InvalidToken:
+            device.delete()
+    return delivered

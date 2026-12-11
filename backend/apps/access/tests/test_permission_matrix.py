@@ -11,6 +11,8 @@ from typing import Any
 import pytest
 from rest_framework.test import APIClient
 
+from apps.patients.models import Patient
+from apps.records import consents
 from apps.records.models import Icd10Code
 from apps.staff.models import StaffMembership
 from conftest import add_member, client_for, make_facility, make_user
@@ -60,12 +62,28 @@ def world() -> World:
     }
     clients = {name: client_for(user) for name, user in users.items()}
     clients["anonymous"] = client_for(None)
+    doctor = StaffMembership.objects.get(user=users["doctor"])
+    # The "patient" actor has a profile; the facility has registered them, so its doctor may ask.
+    me = Patient.objects.create(
+        user=users["patient"],
+        full_name="مريض",
+        date_of_birth="1990-01-01",
+        sex="male",
+        registered_by_facility=facility,
+    )
+    consent = consents.grant(me, facility, by=users["patient"], method="app")
+    creq = consents.request_access(doctor, me, scope="facility", duration="until_revoked")
     return World(
         facility_id=facility.pk,
-        doctor_membership=StaffMembership.objects.get(user=users["doctor"]).pk,
+        doctor_membership=doctor.pk,
         receptionist_membership=StaffMembership.objects.get(user=users["receptionist"]).pk,
         clients=clients,
-        extra={"icd": Icd10Code.objects.order_by("pk").values_list("pk", flat=True).first() or 0},
+        extra={
+            "icd": Icd10Code.objects.order_by("pk").values_list("pk", flat=True).first() or 0,
+            "pid": me.pk,
+            "consent": consent.pk,
+            "creq": creq.pk,
+        },
     )
 
 
@@ -152,6 +170,22 @@ ENDPOINTS = [
     ),
     E("GET", "/api/v1/admin/icd10/{icd}/", {"admin"}),
     E("PATCH", "/api/v1/admin/icd10/{icd}/", {"admin"}, lambda: {"label_ar": "تسمية"}),
+    # Consent: the patient side. Accounts without a patient profile have nothing to manage.
+    E("GET", "/api/v1/me/consents/", {"patient"}),
+    E("POST", "/api/v1/me/consents/", {"patient"}),
+    E("POST", "/api/v1/me/consents/{consent}/revoke/", {"patient"}),
+    E("GET", "/api/v1/me/consent-requests/", EVERYONE_SIGNED_IN),
+    E("POST", "/api/v1/me/consent-requests/{creq}/accept/", {"patient"}),
+    E("POST", "/api/v1/me/consent-requests/{creq}/decline/", {"patient"}),
+    # Consent: the doctor side, only for a patient the facility cares for.
+    E("GET", f"{FAC}/patients/{{pid}}/access/", {"doctor"}),
+    E("POST", f"{FAC}/patients/{{pid}}/consent-request/", {"doctor"}),
+    E(
+        "POST",
+        f"{FAC}/patients/{{pid}}/consent-request/verify/",
+        {"doctor"},
+        lambda: {"code": "000000"},
+    ),
 ]
 
 CASES = [(endpoint, actor) for endpoint in ENDPOINTS for actor in ACTORS]
@@ -198,6 +232,9 @@ def test_every_v1_route_is_in_the_matrix() -> None:
         .replace("{doc}", "<int:pk>")
         .replace("{rec}", "<int:pk>")
         .replace("{icd}", "<int:pk>")
+        .replace("{consent}", "<int:pk>")
+        .replace("{creq}", "<int:pk>")
+        .replace("{pid}", "<int:pid>")
         for e in ENDPOINTS
     }
     # Routes tested elsewhere with dedicated tests (auth flow, object-level ids).

@@ -1,15 +1,36 @@
 from django.db.models import QuerySet
+from django.http import Http404
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework import generics
+from rest_framework import generics, status
 from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
-from apps.access.permissions import IsPlatformAdmin
+from apps.access.permissions import (
+    FacilityRolePermission,
+    IsPlatformAdmin,
+    current_user,
+    get_facility,
+)
 from apps.audit.models import AuditLog
 from apps.audit.service import record
+from apps.facilities.models import Facility
+from apps.patients.models import Patient
+from apps.staff.models import Role, StaffMembership
 
-from . import icd10
-from .models import Icd10Code
-from .serializers import Icd10Serializer
+from . import access, consents, icd10
+from .models import Consent, ConsentRequest, Icd10Code
+from .serializers import (
+    AnswerSerializer,
+    ConsentRequestSerializer,
+    ConsentSerializer,
+    GrantSerializer,
+    Icd10Serializer,
+    RequestAccessSerializer,
+    VerifyCodeSerializer,
+)
 
 
 class Icd10Search(generics.ListAPIView[Icd10Code]):
@@ -46,3 +67,194 @@ class AdminIcd10Detail(generics.RetrieveUpdateAPIView[Icd10Code]):
     def perform_update(self, serializer: Icd10Serializer) -> None:  # type: ignore[override]
         code = serializer.save()
         record(AuditLog.Action.UPDATE, request=self.request, target=code, code=code.code)
+
+
+# --- Consent: patient side --------------------------------------------------------------------
+
+
+def _consent_error(e: consents.ConsentError) -> Response:
+    return Response({"detail": e.message, "code": e.code}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class MyConsents(APIView):
+    """Who may read my record (or a dependent's with ?patient=). POST grants access."""
+
+    @extend_schema(
+        parameters=[OpenApiParameter("patient", int)], responses={200: ConsentSerializer(many=True)}
+    )
+    def get(self, request: Request) -> Response:
+        patient = access.patient_for(current_user(request), request.query_params.get("patient"))
+        rows = Consent.objects.filter(patient=patient).select_related(
+            "patient", "facility", "doctor__user"
+        )
+        return Response(ConsentSerializer(rows, many=True).data)
+
+    @extend_schema(request=GrantSerializer, responses={201: ConsentSerializer})
+    def post(self, request: Request) -> Response:
+        user = current_user(request)
+        # Whose record first: an account with no such patient gets 404, not a form error.
+        raw = request.data if isinstance(request.data, dict) else {}
+        patient = access.patient_for(user, raw.get("patient"))
+        body = GrantSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        data = body.validated_data
+        facility = get_object_or_404(Facility, pk=data["facility"], status=Facility.Status.APPROVED)
+        doctor = None
+        if data.get("doctor"):
+            doctor = get_object_or_404(
+                StaffMembership,
+                pk=data["doctor"],
+                facility=facility,
+                role=Role.DOCTOR,
+                is_active=True,
+            )
+        try:
+            consent = consents.grant(
+                patient,
+                facility,
+                by=user,
+                method=str(data["method"]),
+                doctor=doctor,
+                duration=str(data["duration"]),
+            )
+        except consents.ConsentError as e:
+            return _consent_error(e)
+        return Response(ConsentSerializer(consent).data, status=status.HTTP_201_CREATED)
+
+
+class MyConsentRevoke(APIView):
+    @extend_schema(request=None, responses={200: ConsentSerializer})
+    def post(self, request: Request, pk: int) -> Response:
+        user = current_user(request)
+        consent = get_object_or_404(Consent, pk=pk, patient__in=access.patients_of(user))
+        return Response(ConsentSerializer(consents.revoke(consent, by=user)).data)
+
+
+class MyConsentRequests(APIView):
+    """Doctors waiting for an answer (pending, not expired)."""
+
+    @extend_schema(
+        parameters=[OpenApiParameter("patient", int)],
+        responses={200: ConsentRequestSerializer(many=True)},
+    )
+    def get(self, request: Request) -> Response:
+        user = current_user(request)
+        patients = access.patients_of(user)
+        if request.query_params.get("patient"):
+            patients = patients.filter(
+                pk=access.patient_for(user, request.query_params["patient"]).pk
+            )
+        rows = ConsentRequest.objects.filter(
+            patient__in=patients,
+            status=ConsentRequest.Status.PENDING,
+            expires_at__gt=timezone.now(),
+        ).select_related("patient", "facility", "doctor__user")
+        return Response(ConsentRequestSerializer(rows, many=True).data)
+
+
+class MyConsentRequestAnswer(APIView):
+    accept = True
+
+    @extend_schema(request=AnswerSerializer, responses={200: ConsentRequestSerializer})
+    def post(self, request: Request, pk: int) -> Response:
+        user = current_user(request)
+        req = get_object_or_404(ConsentRequest, pk=pk, patient__in=access.patients_of(user))
+        body = AnswerSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            req = consents.answer(
+                req, by=user, accept=self.accept, method=str(body.validated_data["method"])
+            )
+        except consents.ConsentError as e:
+            return _consent_error(e)
+        return Response(ConsentRequestSerializer(req).data)
+
+
+# --- Consent: doctor side ---------------------------------------------------------------------
+
+
+class DoctorPatientView(APIView):
+    """Base for /facilities/{f}/patients/{pid}/... used by the patient's doctor."""
+
+    permission_classes = (FacilityRolePermission,)
+    facility_roles = {"GET": (Role.DOCTOR,), "POST": (Role.DOCTOR,)}
+
+    def doctor_and_patient(self, request: Request, pid: int) -> tuple[StaffMembership, Patient]:
+        facility = get_facility(self)
+        doctor = access.doctor_membership(current_user(request), facility.pk)
+        patient = get_object_or_404(Patient, pk=pid)
+        if doctor is None or not access.cared_for_by(patient, facility.pk):
+            raise Http404
+        return doctor, patient
+
+
+class DoctorRecordAccess(DoctorPatientView):
+    """What this doctor may see of the patient now, and any request waiting for an answer."""
+
+    @extend_schema(responses={200: dict})
+    def get(self, request: Request, facility_pk: int, pid: int) -> Response:
+        doctor, patient = self.doctor_and_patient(request, pid)
+        info = access.doctor_access(doctor, patient)
+        pending = (
+            ConsentRequest.objects.filter(
+                patient=patient,
+                doctor=doctor,
+                status=ConsentRequest.Status.PENDING,
+                expires_at__gt=timezone.now(),
+            )
+            .order_by("-id")
+            .first()
+        )
+        return Response(
+            {
+                "level": info.level,
+                "can_write": access.todays_appointment(doctor, patient) is not None,
+                "consent": ConsentSerializer(info.consent).data if info.consent else None,
+                "emergency_until": info.emergency.ends_at if info.emergency else None,
+                "pending_request": (
+                    {
+                        "id": pending.pk,
+                        "expires_at": pending.expires_at,
+                        "sms": bool(pending.sent_to),
+                    }
+                    if pending
+                    else None
+                ),
+            }
+        )
+
+
+class DoctorConsentRequest(DoctorPatientView):
+    @extend_schema(request=RequestAccessSerializer, responses={201: dict})
+    def post(self, request: Request, facility_pk: int, pid: int) -> Response:
+        doctor, patient = self.doctor_and_patient(request, pid)
+        body = RequestAccessSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            req = consents.request_access(
+                doctor,
+                patient,
+                scope=str(body.validated_data["scope"]),
+                duration=str(body.validated_data["duration"]),
+            )
+        except consents.ConsentError as e:
+            return Response(
+                {"detail": e.message, "code": e.code}, status=status.HTTP_429_TOO_MANY_REQUESTS
+            )
+        return Response(
+            {"id": req.pk, "expires_at": req.expires_at, "sms": bool(req.sent_to)},
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class DoctorConsentVerify(DoctorPatientView):
+    @extend_schema(request=VerifyCodeSerializer, responses={201: ConsentSerializer})
+    def post(self, request: Request, facility_pk: int, pid: int) -> Response:
+        doctor, patient = self.doctor_and_patient(request, pid)
+        body = VerifyCodeSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            consent = consents.verify_code(doctor, patient, str(body.validated_data["code"]))
+        except consents.ConsentError as e:
+            return _consent_error(e)
+        return Response(ConsentSerializer(consent).data, status=status.HTTP_201_CREATED)
