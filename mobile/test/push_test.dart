@@ -49,6 +49,8 @@ void main() {
 
     await tester.tap(find.byKey(const Key('tab-account')));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('logout')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('logout')));
     await tester.pumpAndSettle();
     expect(removed, [

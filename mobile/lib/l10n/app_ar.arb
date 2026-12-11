@@ -299,5 +299,141 @@
   "updateButton": "تحديث التطبيق",
   "updateAvailable": "يتوفر إصدار أحدث من صحتي",
   "nextAppointment": "موعدك القادم",
-  "viewAppointment": "عرض الموعد"
+  "viewAppointment": "عرض الموعد",
+  "recordTitle": "سجلي الطبي",
+  "recordHint": "الزيارات والتشخيص ومن اطّلع على سجلك",
+  "recordWhose": "سجل",
+  "recordSelf": "أنا",
+  "recordTabRecord": "السجل",
+  "recordTabConsents": "الموافقات",
+  "recordTabRequests": "الطلبات",
+  "recordTabLog": "من اطّلع",
+  "recordProfile": "الملف الطبي",
+  "recordAllergies": "الحساسية",
+  "recordNoAllergies": "لا حساسية مسجّلة",
+  "recordChronic": "الأمراض المزمنة",
+  "recordMedications": "الأدوية الدائمة",
+  "recordBloodType": "فصيلة الدم",
+  "recordUnknown": "غير مسجّل",
+  "recordVisits": "الزيارات",
+  "recordNoVisits": "لا توجد زيارات مسجّلة.",
+  "recordVisitAt": "{date} · {facility}",
+  "@recordVisitAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "facility": {
+        "type": "String"
+      }
+    }
+  },
+  "recordComplaint": "الشكوى",
+  "recordExamination": "الفحص",
+  "recordPlan": "الخطة والعلاج",
+  "recordFollowUp": "موعد المراجعة: {date}",
+  "@recordFollowUp": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recordDiagnoses": "التشخيص",
+  "recordPrimary": "رئيسي",
+  "recordEdited": "عُدّل {date}",
+  "@recordEdited": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recordAddenda": "ملحقات",
+  "recordFiles": "الملفات",
+  "recordFilesHint": "تُفتح الملفات من موقع صحتي، ولا تُحفظ على الهاتف.",
+  "recordByPatient": "رفعه المريض",
+  "consentsIntro": "هؤلاء يستطيعون قراءة السجل كاملًا. السحب يسري فورًا.",
+  "consentsEmpty": "لم تمنح أحدًا الاطلاع على السجل.",
+  "consentFacility": "كل أطباء {facility}",
+  "@consentFacility": {
+    "placeholders": {
+      "facility": {
+        "type": "String"
+      }
+    }
+  },
+  "consentDoctor": "{doctor} في {facility}",
+  "@consentDoctor": {
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      },
+      "facility": {
+        "type": "String"
+      }
+    }
+  },
+  "consentUntil": "حتى {date}",
+  "@consentUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "consentUntilRevoked": "حتى تسحبها",
+  "consentRevoked": "مسحوبة",
+  "consentRevoke": "سحب الموافقة",
+  "consentRevokeConfirm": "سحب موافقة {name}؟ لن يستطيع قراءة السجل بعد الآن.",
+  "@consentRevokeConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "consentRevokedDone": "سُحبت الموافقة",
+  "consentGrantOnWeb": "لمنح منشأة جديدة: وافق على طلب الطبيب هنا، أو أعطه الرمز الذي يصلك برسالة.",
+  "requestsEmpty": "لا توجد طلبات بانتظار ردك.",
+  "requestFrom": "{doctor} من {facility} يطلب الاطلاع على سجل {patient}",
+  "@requestFrom": {
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      },
+      "facility": {
+        "type": "String"
+      },
+      "patient": {
+        "type": "String"
+      }
+    }
+  },
+  "requestAccept": "موافقة",
+  "requestDecline": "رفض",
+  "requestAccepted": "تمت الموافقة",
+  "requestDeclined": "تم الرفض",
+  "logEmpty": "لم يطّلع أحد على السجل بعد.",
+  "logEmergency": "دخول طارئ",
+  "logSms": "برمز SMS",
+  "openRecord": "عرض",
+  "lockTitle": "أدخل رمز القفل",
+  "lockHint": "سجلك الطبي محمي برمز من 4 أرقام.",
+  "lockCreateTitle": "اختر رمز قفل من 4 أرقام",
+  "lockCreateHint": "ستحتاجه لفتح سجلك الطبي على هذا الهاتف.",
+  "lockConfirmTitle": "أعد إدخال الرمز",
+  "lockMismatch": "الرمزان غير متطابقين، حاول مرة أخرى",
+  "lockWrong": "رمز غير صحيح. بقيت {left} محاولات",
+  "@lockWrong": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "lockTooMany": "محاولات كثيرة. سجّل الدخول من جديد.",
+  "lockFingerprint": "استخدم البصمة",
+  "lockReason": "افتح سجلك الطبي",
+  "cancel": "إلغاء"
 }

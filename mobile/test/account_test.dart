@@ -82,8 +82,13 @@ void main() {
   ) async {
     await openAccount(tester);
     expect(find.text('سارة محمد الشميري'), findsOneWidget);
-    expect(find.text('إصدار التطبيق 0.1.0'), findsOneWidget);
     expect(find.byKey(const Key('notifications-switch')), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('إصدار التطبيق 0.1.0'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('إصدار التطبيق 0.1.0'), findsOneWidget);
     expect(
       find.text('لم تكمل ملفك بعد. تحتاجه العيادة عند الحجز.'),
       findsNothing,

@@ -30,9 +30,12 @@ final settingsStoreProvider = Provider<SettingsStore>(
 final cacheStoreProvider = Provider<CacheStore>((ref) => FileCacheStore());
 
 /// Things to wipe on logout: nothing about the patient stays on a shared phone.
+/// The app-lock PIN goes too, so the next person on the phone sets their own.
 final onLogoutProvider = Provider<Future<void> Function()>(
-  (ref) =>
-      () => ref.read(cacheStoreProvider).clear(),
+  (ref) => () async {
+    await ref.read(cacheStoreProvider).clear();
+    await ref.read(settingsStoreProvider).write('lock.pin', '');
+  },
 );
 
 /// Riverpod would retry failed providers on its own with growing delays, leaving screens on

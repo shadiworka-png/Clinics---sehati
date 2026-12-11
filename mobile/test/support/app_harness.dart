@@ -11,6 +11,7 @@ import 'package:sehati_patient/cache/cache_store.dart';
 import 'package:sehati_patient/app/settings_store.dart';
 import 'package:sehati_patient/live/live_position.dart';
 import 'package:sehati_patient/push/push_controller.dart';
+import 'package:sehati_patient/record/app_lock.dart';
 
 import 'fake_backend.dart';
 import 'fake_push.dart';
@@ -30,6 +31,8 @@ class Harness {
   final cache = MemoryCacheStore();
   final settings = MemorySettingsStore();
   final push = FakePushClient();
+  final biometrics = FakeBiometrics();
+  final secure = FakeSecureScreen();
 
   /// WebSockets the app opened; by default they fail, so the app polls.
   final sockets = <Uri>[];
@@ -40,6 +43,8 @@ class Harness {
     cacheStoreProvider.overrideWithValue(cache),
     settingsStoreProvider.overrideWithValue(settings),
     pushClientProvider.overrideWithValue(push),
+    biometricAuthProvider.overrideWithValue(biometrics),
+    secureScreenProvider.overrideWithValue(secure),
     socketConnectorProvider.overrideWithValue((uri) {
       sockets.add(uri);
       return socket(uri);
@@ -74,3 +79,27 @@ class Harness {
 /// Scrolls the page's main list (not the day picker) until [finder] is on screen.
 Future<void> scrollTo(WidgetTester tester, Finder finder) => tester
     .scrollUntilVisible(finder, 200, scrollable: find.byType(Scrollable).first);
+
+class FakeBiometrics implements BiometricAuth {
+  bool isAvailable = false;
+  bool succeed = true;
+  int prompts = 0;
+
+  @override
+  Future<bool> available() async => isAvailable;
+
+  @override
+  Future<bool> authenticate(String reason) async {
+    prompts++;
+    return succeed;
+  }
+}
+
+/// Records FLAG_SECURE changes: true while a medical screen is open.
+class FakeSecureScreen implements SecureScreen {
+  final calls = <bool>[];
+  bool get on => calls.isNotEmpty && calls.last;
+
+  @override
+  Future<void> set(bool on) async => calls.add(on);
+}

@@ -596,4 +596,208 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get viewAppointment => 'عرض الموعد';
+
+  @override
+  String get recordTitle => 'سجلي الطبي';
+
+  @override
+  String get recordHint => 'الزيارات والتشخيص ومن اطّلع على سجلك';
+
+  @override
+  String get recordWhose => 'سجل';
+
+  @override
+  String get recordSelf => 'أنا';
+
+  @override
+  String get recordTabRecord => 'السجل';
+
+  @override
+  String get recordTabConsents => 'الموافقات';
+
+  @override
+  String get recordTabRequests => 'الطلبات';
+
+  @override
+  String get recordTabLog => 'من اطّلع';
+
+  @override
+  String get recordProfile => 'الملف الطبي';
+
+  @override
+  String get recordAllergies => 'الحساسية';
+
+  @override
+  String get recordNoAllergies => 'لا حساسية مسجّلة';
+
+  @override
+  String get recordChronic => 'الأمراض المزمنة';
+
+  @override
+  String get recordMedications => 'الأدوية الدائمة';
+
+  @override
+  String get recordBloodType => 'فصيلة الدم';
+
+  @override
+  String get recordUnknown => 'غير مسجّل';
+
+  @override
+  String get recordVisits => 'الزيارات';
+
+  @override
+  String get recordNoVisits => 'لا توجد زيارات مسجّلة.';
+
+  @override
+  String recordVisitAt(String date, String facility) {
+    return '$date · $facility';
+  }
+
+  @override
+  String get recordComplaint => 'الشكوى';
+
+  @override
+  String get recordExamination => 'الفحص';
+
+  @override
+  String get recordPlan => 'الخطة والعلاج';
+
+  @override
+  String recordFollowUp(String date) {
+    return 'موعد المراجعة: $date';
+  }
+
+  @override
+  String get recordDiagnoses => 'التشخيص';
+
+  @override
+  String get recordPrimary => 'رئيسي';
+
+  @override
+  String recordEdited(String date) {
+    return 'عُدّل $date';
+  }
+
+  @override
+  String get recordAddenda => 'ملحقات';
+
+  @override
+  String get recordFiles => 'الملفات';
+
+  @override
+  String get recordFilesHint =>
+      'تُفتح الملفات من موقع صحتي، ولا تُحفظ على الهاتف.';
+
+  @override
+  String get recordByPatient => 'رفعه المريض';
+
+  @override
+  String get consentsIntro =>
+      'هؤلاء يستطيعون قراءة السجل كاملًا. السحب يسري فورًا.';
+
+  @override
+  String get consentsEmpty => 'لم تمنح أحدًا الاطلاع على السجل.';
+
+  @override
+  String consentFacility(String facility) {
+    return 'كل أطباء $facility';
+  }
+
+  @override
+  String consentDoctor(String doctor, String facility) {
+    return '$doctor في $facility';
+  }
+
+  @override
+  String consentUntil(String date) {
+    return 'حتى $date';
+  }
+
+  @override
+  String get consentUntilRevoked => 'حتى تسحبها';
+
+  @override
+  String get consentRevoked => 'مسحوبة';
+
+  @override
+  String get consentRevoke => 'سحب الموافقة';
+
+  @override
+  String consentRevokeConfirm(String name) {
+    return 'سحب موافقة $name؟ لن يستطيع قراءة السجل بعد الآن.';
+  }
+
+  @override
+  String get consentRevokedDone => 'سُحبت الموافقة';
+
+  @override
+  String get consentGrantOnWeb =>
+      'لمنح منشأة جديدة: وافق على طلب الطبيب هنا، أو أعطه الرمز الذي يصلك برسالة.';
+
+  @override
+  String get requestsEmpty => 'لا توجد طلبات بانتظار ردك.';
+
+  @override
+  String requestFrom(String doctor, String facility, String patient) {
+    return '$doctor من $facility يطلب الاطلاع على سجل $patient';
+  }
+
+  @override
+  String get requestAccept => 'موافقة';
+
+  @override
+  String get requestDecline => 'رفض';
+
+  @override
+  String get requestAccepted => 'تمت الموافقة';
+
+  @override
+  String get requestDeclined => 'تم الرفض';
+
+  @override
+  String get logEmpty => 'لم يطّلع أحد على السجل بعد.';
+
+  @override
+  String get logEmergency => 'دخول طارئ';
+
+  @override
+  String get logSms => 'برمز SMS';
+
+  @override
+  String get openRecord => 'عرض';
+
+  @override
+  String get lockTitle => 'أدخل رمز القفل';
+
+  @override
+  String get lockHint => 'سجلك الطبي محمي برمز من 4 أرقام.';
+
+  @override
+  String get lockCreateTitle => 'اختر رمز قفل من 4 أرقام';
+
+  @override
+  String get lockCreateHint => 'ستحتاجه لفتح سجلك الطبي على هذا الهاتف.';
+
+  @override
+  String get lockConfirmTitle => 'أعد إدخال الرمز';
+
+  @override
+  String get lockMismatch => 'الرمزان غير متطابقين، حاول مرة أخرى';
+
+  @override
+  String lockWrong(String left) {
+    return 'رمز غير صحيح. بقيت $left محاولات';
+  }
+
+  @override
+  String get lockTooMany => 'محاولات كثيرة. سجّل الدخول من جديد.';
+
+  @override
+  String get lockFingerprint => 'استخدم البصمة';
+
+  @override
+  String get lockReason => 'افتح سجلك الطبي';
+
+  @override
+  String get cancel => 'إلغاء';
 }

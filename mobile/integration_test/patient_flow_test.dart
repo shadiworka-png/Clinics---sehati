@@ -32,6 +32,9 @@ const patientPhone = '700000050'; // seed_demo: سارة, with her son يوسف
 const deskPhone = '700000030'; // seed_demo: receptionist
 const erDoctor = 'د. أنور ناجي الأغبري'; // seed_demo: on duty around the clock
 const child = 'يوسف عبدالله';
+const erDoctorPhone = '700000023';
+const seededComplaint =
+    'سعال وضيق تنفس منذ يومين'; // seed_demo: سارة's past visit
 
 final api = Dio(
   BaseOptions(
@@ -108,6 +111,28 @@ class Desk {
     }
     throw StateError('appointment $appointmentId was never called');
   }
+}
+
+/// The ER doctor at the same clinic asks for consent, as the web visit screen does.
+Future<int> doctorAsksForConsent(int patientId) async {
+  await api.post<void>('auth/otp/request/', data: {'phone': erDoctorPhone});
+  final code = await lastCode(erDoctorPhone);
+  final tokens = await api.post<Map<String, dynamic>>(
+    'auth/otp/verify/',
+    data: {'phone': erDoctorPhone, 'code': code},
+  );
+  final headers = {'Authorization': 'Bearer ${tokens.data!['access']}'};
+  final mine = await api.get<List<dynamic>>(
+    'me/facilities/',
+    options: Options(headers: headers),
+  );
+  final facility = (mine.data!.first as Map)['id'] as int;
+  final request = await api.post<Map<String, dynamic>>(
+    'facilities/$facility/patients/$patientId/consent-request/',
+    data: {'scope': 'facility'},
+    options: Options(headers: headers),
+  );
+  return request.data!['id'] as int;
 }
 
 Future<void> pumpUntil(
@@ -269,5 +294,41 @@ void main() {
         .go('/account/family');
     await pumpUntil(tester, find.text(child));
     await screenshot(tester, 'family');
+
+    // Phase 4: the medical record behind the app lock.
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SehatiApp)),
+    );
+    final me = await container.read(apiClientProvider).getJson('me/patient/');
+    final requestId = await doctorAsksForConsent(me['id'] as int);
+    container.read(routerProvider).go('/record?tab=2');
+    await pumpUntil(tester, find.byKey(const Key('pin-field')));
+    await screenshot(tester, 'lock-create');
+    await enter(tester, find.byKey(const Key('pin-field')), '2468');
+    await enter(tester, find.byKey(const Key('pin-field')), '2468');
+    await pumpUntil(tester, find.byKey(Key('request-$requestId')));
+    await screenshot(tester, 'consent-request');
+    await tapWhenShown(tester, find.byKey(Key('accept-$requestId')));
+    await pumpUntil(tester, find.text(t.requestAccepted));
+
+    await tapWhenShown(tester, find.byKey(const Key('tab-record')));
+    await reveal(tester, find.text(seededComplaint));
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, 2000));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byKey(const Key('record-allergies')), findsOneWidget);
+    await screenshot(tester, 'record');
+
+    await tapWhenShown(tester, find.byKey(const Key('tab-consents')));
+    await pumpUntil(tester, find.text(t.consentRevoke));
+    await screenshot(tester, 'consents');
+    await tapWhenShown(tester, find.text(t.consentRevoke));
+    await tapWhenShown(tester, find.byKey(const Key('confirm-revoke')));
+    await pumpUntil(tester, find.text(t.consentRevokedDone));
+    await pumpUntil(tester, find.text(t.consentRevoked));
+
+    await tapWhenShown(tester, find.byKey(const Key('tab-log')));
+    // The doctor's request is listed; the patient's own answers are not.
+    await pumpUntil(tester, find.textContaining('طلب الاطلاع على السجل'));
+    await screenshot(tester, 'access-log');
   });
 }
