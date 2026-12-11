@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics, status
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -20,16 +21,22 @@ from apps.facilities.models import Facility
 from apps.patients.models import Patient
 from apps.staff.models import Role, StaffMembership
 
-from . import access, consents, icd10
-from .models import Consent, ConsentRequest, Icd10Code
+from . import access, consents, icd10, visits
+from .models import Consent, ConsentRequest, Icd10Code, MedicalProfile, Visit, VisitTemplate
 from .serializers import (
+    AddendumSerializer,
+    AddendumWriteSerializer,
     AnswerSerializer,
     ConsentRequestSerializer,
     ConsentSerializer,
     GrantSerializer,
     Icd10Serializer,
+    MedicalProfileSerializer,
     RequestAccessSerializer,
     VerifyCodeSerializer,
+    VisitSerializer,
+    VisitTemplateSerializer,
+    VisitWriteSerializer,
 )
 
 
@@ -183,7 +190,10 @@ class DoctorPatientView(APIView):
         facility = get_facility(self)
         doctor = access.doctor_membership(current_user(request), facility.pk)
         patient = get_object_or_404(Patient, pk=pid)
-        if doctor is None or not access.cared_for_by(patient, facility.pk):
+        if doctor is None:
+            raise Http404
+        info = access.doctor_access(doctor, patient)
+        if not (info.own_facility or info.full):
             raise Http404
         return doctor, patient
 
@@ -258,3 +268,210 @@ class DoctorConsentVerify(DoctorPatientView):
         except consents.ConsentError as e:
             return _consent_error(e)
         return Response(ConsentSerializer(consent).data, status=status.HTTP_201_CREATED)
+
+
+# --- Record: doctor side ----------------------------------------------------------------------
+
+
+def _visit_error(e: visits.VisitError) -> Response:
+    return Response({"detail": e.message, "code": e.code}, status=e.status)
+
+
+def visits_queryset(qs: QuerySet[Visit]) -> QuerySet[Visit]:
+    return qs.select_related("facility", "doctor__user").prefetch_related(
+        "diagnoses__code", "addenda__doctor__user"
+    )
+
+
+class DoctorRecord(DoctorPatientView):
+    """The record as this doctor may see it. Every read is audited."""
+
+    @extend_schema(responses={200: dict})
+    def get(self, request: Request, facility_pk: int, pid: int) -> Response:
+        doctor, patient = self.doctor_and_patient(request, pid)
+        user = current_user(request)
+        info = access.doctor_access(doctor, patient)
+        rows = list(visits_queryset(access.visible_visits(doctor, patient)))
+        profile = None
+        if info.full:
+            found = MedicalProfile.objects.filter(patient=patient).first()
+            profile = MedicalProfileSerializer(found or MedicalProfile(patient=patient)).data
+        visits.log_read(
+            user,
+            patient,
+            facility_id=doctor.facility_id,
+            what="record",
+            level=info.level,
+            visits=[v.pk for v in rows],
+            request=request,
+        )
+        return Response(
+            {
+                "patient": {
+                    "id": patient.pk,
+                    "full_name": patient.full_name,
+                    "date_of_birth": patient.date_of_birth,
+                    "sex": patient.sex,
+                },
+                "level": info.level,
+                "can_write": access.todays_appointment(doctor, patient) is not None,
+                "profile": profile,
+                "visits": VisitSerializer(rows, many=True, context={"user": user}).data,
+            }
+        )
+
+
+class DoctorProfile(DoctorPatientView):
+    """Allergies, chronic conditions, medicines. Needs the patient's consent (not emergency)."""
+
+    facility_roles = {"PUT": (Role.DOCTOR,)}
+
+    @extend_schema(request=MedicalProfileSerializer, responses={200: MedicalProfileSerializer})
+    def put(self, request: Request, facility_pk: int, pid: int) -> Response:
+        doctor, patient = self.doctor_and_patient(request, pid)
+        if access.doctor_access(doctor, patient).consent is None:
+            return Response(
+                {"detail": "اطلب موافقة المريض أولًا", "code": "consent_required"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        body = MedicalProfileSerializer(data=request.data, partial=True)
+        body.is_valid(raise_exception=True)
+        profile = visits.update_profile(
+            patient,
+            {k: str(v) for k, v in body.validated_data.items()},
+            by=current_user(request),
+            facility_id=doctor.facility_id,
+        )
+        return Response(MedicalProfileSerializer(profile).data)
+
+
+class DoctorVisits(DoctorPatientView):
+    """Record today's visit. Needs an appointment with this doctor today."""
+
+    facility_roles = {"POST": (Role.DOCTOR,)}
+
+    @extend_schema(request=VisitWriteSerializer, responses={201: VisitSerializer})
+    def post(self, request: Request, facility_pk: int, pid: int) -> Response:
+        doctor, patient = self.doctor_and_patient(request, pid)
+        appointment = access.todays_appointment(doctor, patient)
+        if appointment is None:
+            return Response(
+                {"detail": "لا يوجد موعد اليوم لهذا المريض معك", "code": "no_appointment"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        body = VisitWriteSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            visit = visits.create_visit(
+                doctor,
+                patient,
+                appointment,
+                texts=body.texts(),
+                follow_up_date=body.validated_data.get("follow_up_date"),
+                diagnoses=body.diagnosis_inputs() or [],
+                finish_appointment=bool(body.validated_data["finish_appointment"]),
+            )
+        except visits.VisitError as e:
+            return _visit_error(e)
+        visit = visits_queryset(Visit.objects.filter(pk=visit.pk)).get()
+        data = VisitSerializer(visit, context={"user": current_user(request)}).data
+        return Response(data, status=status.HTTP_201_CREATED)
+
+
+class _OwnVisitView(DoctorPatientView):
+    def visit(self, request: Request, pid: int, vid: int) -> tuple[StaffMembership, Visit]:
+        doctor, patient = self.doctor_and_patient(request, pid)
+        # Only visits this doctor wrote are reachable here; others are not their business.
+        visit = get_object_or_404(
+            Visit, pk=vid, patient=patient, doctor__user=current_user(request)
+        )
+        return doctor, visit
+
+
+class DoctorVisitDetail(_OwnVisitView):
+    """Edit within 24 hours (author only)."""
+
+    facility_roles = {"PATCH": (Role.DOCTOR,)}
+
+    @extend_schema(request=VisitWriteSerializer, responses={200: VisitSerializer})
+    def patch(self, request: Request, facility_pk: int, pid: int, vid: int) -> Response:
+        doctor, visit = self.visit(request, pid, vid)
+        body = VisitWriteSerializer(data=request.data, partial=True)
+        body.is_valid(raise_exception=True)
+        try:
+            visit = visits.edit_visit(
+                visit,
+                doctor,
+                texts=body.texts(),
+                follow_up_date=body.validated_data.get("follow_up_date", visits.UNSET),
+                diagnoses=body.diagnosis_inputs(),
+            )
+        except visits.VisitError as e:
+            return _visit_error(e)
+        visit = visits_queryset(Visit.objects.filter(pk=visit.pk)).get()
+        return Response(VisitSerializer(visit, context={"user": current_user(request)}).data)
+
+
+class DoctorAddenda(_OwnVisitView):
+    facility_roles = {"POST": (Role.DOCTOR,)}
+
+    @extend_schema(request=AddendumWriteSerializer, responses={201: AddendumSerializer})
+    def post(self, request: Request, facility_pk: int, pid: int, vid: int) -> Response:
+        doctor, visit = self.visit(request, pid, vid)
+        body = AddendumWriteSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            addendum = visits.add_addendum(visit, doctor, str(body.validated_data["text"]))
+        except visits.VisitError as e:
+            return _visit_error(e)
+        return Response(AddendumSerializer(addendum).data, status=status.HTTP_201_CREATED)
+
+
+# --- Visit templates (a doctor's own) -----------------------------------------------------------
+
+
+def _require_doctor(request: Request) -> None:
+    if not StaffMembership.objects.filter(
+        user=current_user(request),
+        role=Role.DOCTOR,
+        is_active=True,
+        facility__status=Facility.Status.APPROVED,
+    ).exists():
+        raise PermissionDenied("القوالب للأطباء فقط")
+
+
+class MyVisitTemplates(generics.ListCreateAPIView[VisitTemplate]):
+    serializer_class = VisitTemplateSerializer
+    pagination_class = None
+
+    def initial(self, request: Request, *args: object, **kwargs: object) -> None:
+        super().initial(request, *args, **kwargs)
+        _require_doctor(request)
+
+    def get_queryset(self) -> QuerySet[VisitTemplate]:
+        if getattr(self, "swagger_fake_view", False):
+            return VisitTemplate.objects.none()
+        return VisitTemplate.objects.filter(owner=current_user(self.request))
+
+    def get_serializer_context(self) -> dict[str, object]:
+        return {**super().get_serializer_context(), "user": current_user(self.request)}
+
+    def perform_create(self, serializer: VisitTemplateSerializer) -> None:  # type: ignore[override]
+        serializer.save(owner=current_user(self.request))
+
+
+class MyVisitTemplateDetail(generics.RetrieveUpdateDestroyAPIView[VisitTemplate]):
+    serializer_class = VisitTemplateSerializer
+    http_method_names = ("get", "patch", "delete", "options")
+
+    def initial(self, request: Request, *args: object, **kwargs: object) -> None:
+        super().initial(request, *args, **kwargs)
+        _require_doctor(request)
+
+    def get_queryset(self) -> QuerySet[VisitTemplate]:
+        if getattr(self, "swagger_fake_view", False):
+            return VisitTemplate.objects.none()
+        return VisitTemplate.objects.filter(owner=current_user(self.request))
+
+    def get_serializer_context(self) -> dict[str, object]:
+        return {**super().get_serializer_context(), "user": current_user(self.request)}

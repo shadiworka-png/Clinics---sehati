@@ -9,11 +9,13 @@ from dataclasses import dataclass
 from typing import Any
 
 import pytest
+from django.utils import timezone
 from rest_framework.test import APIClient
 
+from apps.booking.models import Appointment
 from apps.patients.models import Patient
 from apps.records import consents
-from apps.records.models import Icd10Code
+from apps.records.models import Icd10Code, Visit, VisitTemplate
 from apps.staff.models import StaffMembership
 from conftest import add_member, client_for, make_facility, make_user
 
@@ -73,6 +75,20 @@ def world() -> World:
     )
     consent = consents.grant(me, facility, by=users["patient"], method="app")
     creq = consents.request_access(doctor, me, scope="facility", duration="until_revoked")
+    Appointment.objects.create(
+        patient=me,
+        facility=facility,
+        doctor=doctor,
+        date=timezone.localdate(),
+        kind="queue",
+        source="desk",
+        status="checked_in",
+        booked_by=users["receptionist"],
+    )
+    visit = Visit.objects.create(
+        patient=me, facility=facility, doctor=doctor, visit_date=timezone.localdate()
+    )
+    template = VisitTemplate.objects.create(owner=users["doctor"], name="قالب")
     return World(
         facility_id=facility.pk,
         doctor_membership=doctor.pk,
@@ -83,6 +99,8 @@ def world() -> World:
             "pid": me.pk,
             "consent": consent.pk,
             "creq": creq.pk,
+            "vid": visit.pk,
+            "tpl": template.pk,
         },
     )
 
@@ -186,6 +204,17 @@ ENDPOINTS = [
         {"doctor"},
         lambda: {"code": "000000"},
     ),
+    # Record: the doctor side.
+    E("GET", f"{FAC}/patients/{{pid}}/record/", {"doctor"}),
+    E("PUT", f"{FAC}/patients/{{pid}}/profile/", {"doctor"}, lambda: {"allergies": "بنسلين"}),
+    E("POST", f"{FAC}/patients/{{pid}}/visits/", {"doctor"}, lambda: {"complaint": "صداع"}),
+    E("PATCH", f"{FAC}/patients/{{pid}}/visits/{{vid}}/", {"doctor"}, lambda: {"plan": "راحة"}),
+    E("POST", f"{FAC}/patients/{{pid}}/visits/{{vid}}/addenda/", {"doctor"}, lambda: {"text": "x"}),
+    E("GET", "/api/v1/me/visit-templates/", {"doctor"}),
+    E("POST", "/api/v1/me/visit-templates/", {"doctor"}, lambda: {"name": "زكام"}),
+    E("GET", "/api/v1/me/visit-templates/{tpl}/", {"doctor"}),
+    E("PATCH", "/api/v1/me/visit-templates/{tpl}/", {"doctor"}, lambda: {"plan": "سوائل"}),
+    E("DELETE", "/api/v1/me/visit-templates/{tpl}/", {"doctor"}),
 ]
 
 CASES = [(endpoint, actor) for endpoint in ENDPOINTS for actor in ACTORS]
@@ -235,6 +264,8 @@ def test_every_v1_route_is_in_the_matrix() -> None:
         .replace("{consent}", "<int:pk>")
         .replace("{creq}", "<int:pk>")
         .replace("{pid}", "<int:pid>")
+        .replace("{vid}", "<int:vid>")
+        .replace("{tpl}", "<int:pk>")
         for e in ENDPOINTS
     }
     # Routes tested elsewhere with dedicated tests (auth flow, object-level ids).

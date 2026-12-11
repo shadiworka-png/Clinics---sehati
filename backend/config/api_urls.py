@@ -52,6 +52,19 @@ facility_routes = [
         records.DoctorConsentVerify.as_view(),
         name="doctor-consent-verify",
     ),
+    path("patients/<int:pid>/record/", records.DoctorRecord.as_view(), name="doctor-record"),
+    path("patients/<int:pid>/profile/", records.DoctorProfile.as_view(), name="doctor-profile"),
+    path("patients/<int:pid>/visits/", records.DoctorVisits.as_view(), name="doctor-visits"),
+    path(
+        "patients/<int:pid>/visits/<int:vid>/",
+        records.DoctorVisitDetail.as_view(),
+        name="doctor-visit",
+    ),
+    path(
+        "patients/<int:pid>/visits/<int:vid>/addenda/",
+        records.DoctorAddenda.as_view(),
+        name="doctor-visit-addenda",
+    ),
     path("dashboard/", booking.FacilityDashboard.as_view(), name="facility-dashboard"),
     path("doctors/<int:pk>/queue/", booking.DoctorOwnQueue.as_view(), name="doctor-queue"),
     path("appointments/", booking.FacilityAppointments.as_view(), name="facility-appointments"),
@@ -143,6 +156,12 @@ urlpatterns = [
     path("me/dependents/", pat.DependentListCreate.as_view(), name="my-dependents"),
     path("me/dependents/<int:pk>/", pat.DependentDetail.as_view(), name="my-dependent"),
     path("me/facilities/", fac.MyFacilities.as_view(), name="my-facilities"),
+    path("me/visit-templates/", records.MyVisitTemplates.as_view(), name="my-visit-templates"),
+    path(
+        "me/visit-templates/<int:pk>/",
+        records.MyVisitTemplateDetail.as_view(),
+        name="my-visit-template",
+    ),
     path("me/consents/", records.MyConsents.as_view(), name="my-consents"),
     path(
         "me/consents/<int:pk>/revoke/", records.MyConsentRevoke.as_view(), name="my-consent-revoke"

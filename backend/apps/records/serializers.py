@@ -3,7 +3,17 @@ import re
 from django.utils import timezone
 from rest_framework import serializers
 
-from .models import Consent, ConsentRequest, Icd10Code
+from . import visits
+from .models import (
+    Addendum,
+    Consent,
+    ConsentRequest,
+    Diagnosis,
+    Icd10Code,
+    MedicalProfile,
+    Visit,
+    VisitTemplate,
+)
 
 
 class Icd10Serializer(serializers.ModelSerializer[Icd10Code]):
@@ -120,3 +130,135 @@ class RequestAccessSerializer(serializers.Serializer[dict[str, object]]):
 
 class VerifyCodeSerializer(serializers.Serializer[dict[str, object]]):
     code = serializers.RegexField(r"^\s*\d{6}\s*$", error_messages={"invalid": "الرمز 6 أرقام"})
+
+
+# --- Visits, profile, templates --------------------------------------------------------------
+
+
+class MedicalProfileSerializer(serializers.ModelSerializer[MedicalProfile]):
+    class Meta:
+        model = MedicalProfile
+        fields = ("blood_type", "chronic_conditions", "allergies", "medications", "updated_at")
+        read_only_fields = ("updated_at",)
+
+
+class DiagnosisSerializer(serializers.ModelSerializer[Diagnosis]):
+    code = serializers.CharField(source="code.code")
+    label_ar = serializers.CharField(source="code.label_ar")
+    label_en = serializers.CharField(source="code.label_en")
+
+    class Meta:
+        model = Diagnosis
+        fields = ("code", "label_ar", "label_en", "is_primary", "note")
+
+
+class AddendumSerializer(serializers.ModelSerializer[Addendum]):
+    doctor = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Addendum
+        fields = ("id", "text", "doctor", "created_at")
+
+    def get_doctor(self, obj: Addendum) -> dict[str, object] | None:
+        return _doctor(obj.doctor)
+
+
+class VisitSerializer(serializers.ModelSerializer[Visit]):
+    """A visit as the patient or an allowed doctor reads it. `editable` is for the reader."""
+
+    facility = serializers.SerializerMethodField()
+    doctor = serializers.SerializerMethodField()
+    diagnoses = DiagnosisSerializer(many=True, read_only=True)
+    addenda = AddendumSerializer(many=True, read_only=True)
+    edited = serializers.SerializerMethodField()
+    editable = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Visit
+        fields = (
+            "id",
+            "visit_date",
+            "facility",
+            "doctor",
+            "complaint",
+            "examination",
+            "plan",
+            "follow_up_date",
+            "diagnoses",
+            "addenda",
+            "created_at",
+            "updated_at",
+            "edited",
+            "editable",
+        )
+
+    def get_facility(self, obj: Visit) -> dict[str, object]:
+        return {"id": obj.facility_id, "name": obj.facility.name}
+
+    def get_doctor(self, obj: Visit) -> dict[str, object] | None:
+        return _doctor(obj.doctor)
+
+    def get_edited(self, obj: Visit) -> bool:
+        return obj.edit_count > 0
+
+    def get_editable(self, obj: Visit) -> bool:
+        user = self.context.get("user")
+        return user is not None and visits.can_edit(obj, user)
+
+
+class DiagnosisInputSerializer(serializers.Serializer[dict[str, object]]):
+    code = serializers.CharField(max_length=10)
+    is_primary = serializers.BooleanField(default=False)
+    note = serializers.CharField(required=False, allow_blank=True, default="", max_length=2000)
+
+
+class VisitWriteSerializer(serializers.Serializer[dict[str, object]]):
+    complaint = serializers.CharField(required=False, allow_blank=True, max_length=5000)
+    examination = serializers.CharField(required=False, allow_blank=True, max_length=5000)
+    plan = serializers.CharField(required=False, allow_blank=True, max_length=5000)
+    follow_up_date = serializers.DateField(required=False, allow_null=True)
+    diagnoses = DiagnosisInputSerializer(many=True, required=False)
+    finish_appointment = serializers.BooleanField(required=False, default=False)
+
+    def validate_follow_up_date(self, value: object) -> object:
+        if value is not None and value <= timezone.localdate():  # type: ignore[operator]
+            raise serializers.ValidationError("موعد المراجعة يجب أن يكون بعد اليوم")
+        return value
+
+    def diagnosis_inputs(self) -> list[visits.DiagnosisInput] | None:
+        items = self.validated_data.get("diagnoses")
+        if items is None:
+            return None
+        return [
+            visits.DiagnosisInput(
+                code=str(i["code"]),
+                is_primary=bool(i.get("is_primary", False)),
+                note=str(i.get("note", "")),
+            )
+            for i in items
+        ]
+
+    def texts(self) -> dict[str, str]:
+        return {
+            f: str(self.validated_data[f]) for f in visits.TEXT_FIELDS if f in self.validated_data
+        }
+
+
+class AddendumWriteSerializer(serializers.Serializer[dict[str, object]]):
+    text = serializers.CharField(max_length=5000)
+
+
+class VisitTemplateSerializer(serializers.ModelSerializer[VisitTemplate]):
+    class Meta:
+        model = VisitTemplate
+        fields = ("id", "name", "complaint", "examination", "plan", "updated_at")
+        read_only_fields = ("id", "updated_at")
+
+    def validate_name(self, value: str) -> str:
+        owner = self.context["user"]
+        qs = VisitTemplate.objects.filter(owner=owner, name=value.strip())
+        if self.instance is not None:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError("لديك قالب بهذا الاسم")
+        return value.strip()
