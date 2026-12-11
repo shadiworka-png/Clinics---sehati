@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
 import '../api/api_error.dart';
 import '../app/providers.dart';
+import '../push/push_controller.dart';
 import 'token_store.dart';
 
 class Me {
@@ -60,6 +63,7 @@ class AuthController extends Notifier<AuthState> {
     }
     try {
       state = SignedIn(Me.fromJson(await _api.getJson('me/')));
+      unawaited(ref.read(pushRegistrationProvider).register());
     } on ApiError catch (e) {
       if (e.offline) {
         state = const SignedIn(Me(id: 0, phone: '', fullName: ''));
@@ -95,6 +99,7 @@ class AuthController extends Notifier<AuthState> {
       ),
     );
     state = SignedIn(Me.fromJson(await _api.getJson('me/')));
+    unawaited(ref.read(pushRegistrationProvider).register());
     return body['created'] == true
         ? VerifyOutcome.newAccount
         : VerifyOutcome.signedIn;
@@ -108,6 +113,7 @@ class AuthController extends Notifier<AuthState> {
   /// Revokes the refresh token on the server when possible, and always forgets the
   /// session and cached data on this phone.
   Future<void> logout() async {
+    await ref.read(pushRegistrationProvider).unregister();
     final saved = await _tokens.read();
     if (saved != null) {
       try {

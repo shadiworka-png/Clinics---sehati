@@ -1,21 +1,90 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../booking/booking_service.dart';
+import '../cache/cached.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../live/live_position.dart';
+import '../push/push_client.dart';
+import '../push/push_controller.dart';
 import 'router.dart';
 import 'theme.dart';
 
 /// The app is Arabic only (SPEC: no non-Arabic patient UI), so the locale is fixed.
 const appLocale = Locale('ar');
 
-class SehatiApp extends ConsumerWidget {
+final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
+
+class SehatiApp extends ConsumerStatefulWidget {
   const SehatiApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SehatiApp> createState() => _SehatiAppState();
+}
+
+class _SehatiAppState extends ConsumerState<SehatiApp> {
+  final _subscriptions = <StreamSubscription<PushMessage>>[];
+
+  @override
+  void initState() {
+    super.initState();
+    final push = ref.read(pushClientProvider);
+    _subscriptions
+      ..add(push.onForeground.listen(_onForeground))
+      ..add(push.onOpened.listen(_open));
+    unawaited(push.initialMessage().then((m) => m == null ? null : _open(m)));
+  }
+
+  @override
+  void dispose() {
+    for (final s in _subscriptions) {
+      unawaited(s.cancel());
+    }
+    super.dispose();
+  }
+
+  /// Tapping a notification opens that appointment's live page.
+  void _open(PushMessage message) {
+    final id = message.appointmentId;
+    if (id != null && mounted) {
+      unawaited(ref.read(routerProvider).push('/appointments/$id'));
+    }
+  }
+
+  /// Android does not show notifications while the app is open, so show it in the app and
+  /// refresh what it is about.
+  void _onForeground(PushMessage message) {
+    final id = message.appointmentId;
+    if (id != null) {
+      ref.invalidate(livePositionProvider(id));
+      ref.invalidate(cachedJsonProvider('appointments/$id/'));
+      ref.invalidate(cachedJsonProvider(upcomingPath));
+    }
+    final text = message.body ?? message.title;
+    if (text == null) return;
+    scaffoldMessengerKey.currentState?.showSnackBar(
+      SnackBar(
+        key: const Key('push-banner'),
+        content: Text(text),
+        duration: const Duration(seconds: 8),
+        action: id == null
+            ? null
+            : SnackBarAction(
+                label: lookupAppLocalizations(appLocale).followTurn,
+                onPressed: () => _open(message),
+              ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: scaffoldMessengerKey,
       theme: buildTheme(),
       locale: appLocale,
       supportedLocales: const [appLocale],

@@ -2,49 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sehati_patient/auth/token_store.dart';
 import 'package:sehati_patient/live/live_position.dart';
-import 'package:sehati_patient/models/booking.dart';
 
 import 'support/app_harness.dart';
 import 'support/fake_backend.dart';
 import 'support/fake_socket.dart';
-
-Map<String, dynamic> position({
-  String status = 'checked_in',
-  int? ahead = 3,
-  int? serving = 10,
-  String queueStatus = 'open',
-}) => {
-  'queue_status': queueStatus,
-  'status': status,
-  'queue_number': 14,
-  'serving_number': serving,
-  'ahead': ahead,
-  'wait_min': ahead == null ? null : ahead * 5,
-  'wait_max': ahead == null ? null : ahead * 10,
-};
-
-Map<String, dynamic> todayQueueAppointment(String status) => {
-  'id': 41,
-  'kind': 'queue',
-  'status': status,
-  'date': isoDate(todayInAden()),
-  'slot_start': null,
-  'slot_end': null,
-  'queue_number': 14,
-  'source': 'app',
-  'patient': {'id': 3, 'full_name': 'سارة محمد الشميري'},
-  'doctor': {'id': 7, 'full_name': 'د. أنور ناجي الأغبري'},
-  'facility': {
-    'id': 1,
-    'name': 'مجمع الأمل الطبي',
-    'address': '',
-    'landmark': '',
-  },
-  'service': null,
-  'can_cancel': false,
-  'created_at': '2026-12-11T09:00:00Z',
-  'cancelled_at': null,
-};
+import 'support/live_data.dart';
 
 void main() {
   late Harness h;
@@ -62,13 +24,13 @@ void main() {
     h.backend.reply('POST ws-ticket/', 200, {'ticket': 'one-time'});
     h.backend.on('GET appointments/41/', (_, _) {
       appointmentReads++;
-      return FakeReply(200, todayQueueAppointment(status));
+      return FakeReply(200, queueAppointment(status));
     });
   });
 
   testWidgets('polls with ETag when the WebSocket is blocked', (tester) async {
     final etags = <String?>[];
-    var current = position();
+    var current = livePosition();
     h.backend.on('GET appointments/41/live/', (request, _) {
       final sent = request.headers['If-None-Match'] as String?;
       etags.add(sent);
@@ -89,7 +51,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(etags.last, '"3"', reason: 'an unchanged queue costs a 304');
 
-    current = position(ahead: 0);
+    current = livePosition(ahead: 0);
     await tester.pump(const Duration(seconds: 15));
     await tester.pumpAndSettle();
     expect(find.text('أنت التالي، استعد'), findsOneWidget);
@@ -100,12 +62,12 @@ void main() {
   ) async {
     final socket = FakeSocket();
     h.socket = (_) => socket;
-    h.backend.reply('GET appointments/41/live/', 200, position());
+    h.backend.reply('GET appointments/41/live/', 200, livePosition());
     await h.pump(tester, location: '/appointments/41');
     expect(find.text('تحديث مباشر'), findsOneWidget);
     final readsBefore = appointmentReads;
 
-    socket.push({'type': 'position', ...position(ahead: 1, serving: 12)});
+    socket.push({'type': 'position', ...livePosition(ahead: 1, serving: 12)});
     await tester.pumpAndSettle();
     expect(find.text('أمامك مريض واحد'), findsOneWidget);
     expect(find.byKey(const Key('serving-number')), findsOneWidget);
@@ -114,7 +76,7 @@ void main() {
     status = 'called';
     socket.push({
       'type': 'position',
-      ...position(status: 'called', ahead: 0, serving: 14),
+      ...livePosition(status: 'called', ahead: 0, serving: 14),
     });
     await tester.pumpAndSettle();
     expect(find.text('حان دورك، تفضل إلى غرفة الطبيب'), findsOneWidget);
@@ -129,7 +91,7 @@ void main() {
   testWidgets('falls back to polling when the WebSocket drops', (tester) async {
     final socket = FakeSocket();
     h.socket = (_) => socket;
-    h.backend.reply('GET appointments/41/live/', 200, position());
+    h.backend.reply('GET appointments/41/live/', 200, livePosition());
     await h.pump(tester, location: '/appointments/41');
     expect(find.text('تحديث مباشر'), findsOneWidget);
     await socket.drop();
@@ -139,7 +101,11 @@ void main() {
 
   testWidgets('no live card for past or finished visits', (tester) async {
     status = 'done';
-    h.backend.reply('GET appointments/41/live/', 200, position(status: 'done'));
+    h.backend.reply(
+      'GET appointments/41/live/',
+      200,
+      livePosition(status: 'done'),
+    );
     await h.pump(tester, location: '/appointments/41');
     expect(find.byKey(const Key('live-card')), findsNothing);
   });

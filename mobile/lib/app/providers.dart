@@ -5,6 +5,7 @@ import '../auth/auth_controller.dart';
 import '../auth/token_store.dart';
 import '../cache/cache_store.dart';
 import 'config.dart';
+import 'settings_store.dart';
 
 /// Overridden in tests with [MemoryTokenStore].
 final tokenStoreProvider = Provider<TokenStore>((ref) => SecureTokenStore());
@@ -18,6 +19,11 @@ final apiClientProvider = Provider<ApiClient>(
 
 final authProvider = NotifierProvider<AuthController, AuthState>(
   AuthController.new,
+);
+
+/// Overridden in tests with [MemorySettingsStore].
+final settingsStoreProvider = Provider<SettingsStore>(
+  (ref) => const SecureSettingsStore(),
 );
 
 /// Overridden in tests with [MemoryCacheStore].

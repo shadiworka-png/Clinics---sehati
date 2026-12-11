@@ -208,6 +208,17 @@ CELERY_BEAT_SCHEDULE = {
 
 # Notifications
 PUSH_PROVIDER = env("PUSH_PROVIDER", default="apps.notifications.push.LogPushProvider")
+# Firebase (PUSH_PROVIDER=apps.notifications.fcm.FCMPushProvider): the service-account key as a
+# file path or as JSON text, never committed. The project id defaults to the key's.
+FCM_PROJECT_ID = env("FCM_PROJECT_ID", default="")
+FCM_CREDENTIALS_FILE = env("FCM_CREDENTIALS_FILE", default="")
+FCM_CREDENTIALS_JSON = env("FCM_CREDENTIALS_JSON", default="")
+
+# Patient app: versions below the minimum must update (e.g. after a security fix).
+APP_MIN_VERSION = env("APP_MIN_VERSION", default="0.1.0")
+APP_LATEST_VERSION = env("APP_LATEST_VERSION", default="0.1.0")
+APP_DOWNLOAD_URL = env("APP_DOWNLOAD_URL", default="")
+SUPPORT_PHONE = env("SUPPORT_PHONE", default="")
 REMINDER_HOURS_BEFORE = env.int("REMINDER_HOURS_BEFORE", default=3)
 
 LOG_LEVEL = env("LOG_LEVEL", default="INFO")
