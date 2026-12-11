@@ -182,7 +182,8 @@ void main() {
     await screenshot(tester, 'home');
 
     // Sign in with an SMS code.
-    await tapWhenShown(tester, find.byKey(const Key('login')));
+    // The account tab asks a signed-out visitor to sign in.
+    await tapWhenShown(tester, find.byKey(const Key('tab-account')));
     await tester.enterText(find.byKey(const Key('phone')), patientPhone);
     await tapWhenShown(tester, find.byKey(const Key('send-code')));
     await pumpUntil(tester, find.byKey(const Key('code')));
@@ -192,6 +193,8 @@ void main() {
       await lastCode(patientPhone),
     );
     await tapWhenShown(tester, find.byKey(const Key('verify')));
+    await pumpUntil(tester, find.byKey(const Key('open-family')));
+    await tapWhenShown(tester, find.byKey(const Key('tab-home')));
     await pumpUntil(tester, find.textContaining('سارة'));
 
     // Find the doctor (spelling without hamza still matches).

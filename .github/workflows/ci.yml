@@ -255,6 +255,11 @@ jobs:
           disable-animations: true
           working-directory: mobile
           script: flutter drive -d emulator-5554 --driver=test_driver/integration_test.dart --target=integration_test/patient_flow_test.dart --dart-define=API_BASE_URL=http://10.0.2.2:8000 --dart-define=SMS_OUTBOX_URL=http://10.0.2.2:8090/outbox.jsonl
+      - name: Print screenshots into the log (base64), for reviewers without artifact access
+        if: always()
+        working-directory: mobile
+        run: |
+          for f in build/screenshots/*.png; do [ -f "$f" ] && echo "SCREENSHOT $(basename "$f") $(base64 -w0 "$f")"; done; true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
