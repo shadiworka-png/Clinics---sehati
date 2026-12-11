@@ -1,6 +1,6 @@
 # Phase 3 – Patient Mobile App
 
-Status: **Draft, waiting for owner approval.** No code until approved.
+Status: **Approved 2026-12-11.** Owner accepted all six proposed answers in section 6.
 
 Goal: an Android app for patients.
 Done when: the full Phase 2 patient flow (find a doctor, book or join today's queue, watch the queue move live, receive notifications, family members) works in the app on a low-end Android emulator.
@@ -60,7 +60,7 @@ Done when: the full Phase 2 patient flow (find a doctor, book or join today's qu
 7. Family members, profile, settings, forced-update screen.
 8. Emulator integration test in CI, security review, README and CHANGELOG, screenshots.
 
-## 6. Owner decisions needed (proposed defaults in brackets)
+## 6. Owner decisions (2026-12-11: all defaults in brackets accepted)
 
 1. **Firebase account:** real push needs a Firebase project owned by you (free). You create it with your Google account and send me two files privately; I give exact steps. [Until then the app works with SMS and the live page only; real push is switched on as soon as the files arrive.]
 2. **How patients get the app:** Google Play, or a direct APK download (common in Yemen when Play is slow or blocked)? [Build both formats now; decide the store listing in Phase 8.]
