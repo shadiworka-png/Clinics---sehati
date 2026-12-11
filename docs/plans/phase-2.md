@@ -1,6 +1,6 @@
 # Phase 2 – Search, Booking and Live Queue (MVP)
 
-Status: **Draft – waiting for owner approval. No code until approved.**
+Status: **Approved 2026-12-11.** Owner accepted all seven proposed answers in section 7.
 
 Goal: the core value for the Taiz pilot.
 Done when: a patient can find a doctor, book, watch the queue move live and receive notifications, and the receptionist can run a full day offline and sync. Includes an end-to-end Playwright test of this flow.
@@ -73,7 +73,7 @@ Owner: dashboard for a chosen day (bookings, queue length, no-shows, average wai
 8. Web: receptionist queue screen with offline mode (PWA), owner dashboard and rules.
 9. Permission matrix, E2E flow incl. offline day, seed data, security review, docs.
 
-## 7. Open questions for the owner (default in brackets)
+## 7. Owner decisions (2026-12-11: all defaults in brackets accepted)
 
 1. **Queue order:** when a scheduled patient checks in, where do they go relative to walk-ins? [By appointment time: a 10:00 booking goes ahead of walk-ins who joined after 10:00. Late arrivals beyond the grace period join at the end.]
 2. **How far ahead can patients book?** [14 days, changeable per facility.]
