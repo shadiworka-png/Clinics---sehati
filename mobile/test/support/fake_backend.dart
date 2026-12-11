@@ -27,7 +27,13 @@ class FakeBackend implements HttpClientAdapter {
   void reply(String route, int status, [Object? body]) =>
       routes[route] = (_, _) => FakeReply(status, body);
 
-  List<String> get paths => calls.map((c) => '${c.method} ${c.path}').toList();
+  List<String> get paths => calls.map(route).toList();
+
+  /// "METHOD path" without the /api/v1/ prefix and the query string.
+  static String route(RequestOptions options) {
+    final path = options.uri.path.replaceFirst(RegExp(r'^/api/v1/'), '');
+    return '${options.method} $path';
+  }
 
   @override
   Future<ResponseBody> fetch(
@@ -42,7 +48,7 @@ class FakeBackend implements HttpClientAdapter {
         reason: 'offline',
       );
     }
-    final key = '${options.method} ${options.path}';
+    final key = route(options);
     final handler = routes[key];
     if (handler == null) {
       return ResponseBody.fromString(

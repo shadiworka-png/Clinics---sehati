@@ -123,6 +123,12 @@ class ApiClient {
     return response.data ?? const {};
   });
 
+  /// GET returning whatever JSON the endpoint sends (object or list).
+  Future<Object?> getAny(String path) => guard(() async {
+    final response = await dio.get<Object?>(path);
+    return response.data;
+  });
+
   Future<Map<String, dynamic>> postJson(
     String path, [
     Object? body,

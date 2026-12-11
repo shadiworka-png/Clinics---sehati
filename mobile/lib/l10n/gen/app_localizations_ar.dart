@@ -114,4 +114,151 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backButton => 'رجوع';
+
+  @override
+  String get searchTitle => 'ابحث عن طبيب';
+
+  @override
+  String get searchHint => 'اسم الطبيب أو التخصص أو العيادة';
+
+  @override
+  String get searchTabDoctors => 'الأطباء';
+
+  @override
+  String get searchTabClinics => 'العيادات';
+
+  @override
+  String get specialty => 'التخصص';
+
+  @override
+  String get district => 'المديرية';
+
+  @override
+  String get all => 'الكل';
+
+  @override
+  String get availableToday => 'يعمل اليوم';
+
+  @override
+  String resultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نتيجة',
+      many: '$count نتيجة',
+      few: '$count نتائج',
+      two: 'نتيجتان',
+      one: 'نتيجة واحدة',
+      zero: 'لا توجد نتائج',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noResults =>
+      'لم نجد نتائج بهذه المواصفات. جرّب كلمة أقصر أو أزل بعض الفلاتر.';
+
+  @override
+  String get loadMore => 'عرض المزيد';
+
+  @override
+  String get specialtiesTitle => 'التخصصات';
+
+  @override
+  String get worksToday => 'يعمل اليوم';
+
+  @override
+  String get doctorFacility => 'مكان العمل';
+
+  @override
+  String get doctorHours => 'أوقات الدوام';
+
+  @override
+  String get doctorServices => 'الخدمات والأسعار';
+
+  @override
+  String get doctorAbout => 'نبذة';
+
+  @override
+  String get facilityPhone => 'هاتف المنشأة';
+
+  @override
+  String get facilityDoctors => 'الأطباء';
+
+  @override
+  String landmark(String landmark) {
+    return 'معلم قريب: $landmark';
+  }
+
+  @override
+  String priceYer(int price) {
+    return '$price ريال';
+  }
+
+  @override
+  String minutes(int count) {
+    return '$count دقيقة';
+  }
+
+  @override
+  String queueNow(int waiting) {
+    return 'في الطابور الآن: $waiting';
+  }
+
+  @override
+  String servingNow(int number) {
+    return 'الرقم الحالي عند الطبيب: $number';
+  }
+
+  @override
+  String get notWorkingToday => 'الطبيب لا يعمل اليوم.';
+
+  @override
+  String get cachedJustNow => 'معروض من آخر تحديث على هذا الهاتف';
+
+  @override
+  String cachedAgo(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'آخر تحديث قبل $minutes دقيقة',
+      few: 'آخر تحديث قبل $minutes دقائق',
+      two: 'آخر تحديث قبل دقيقتين',
+      one: 'آخر تحديث قبل دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cachedOffline => 'لا يوجد اتصال. نعرض آخر بيانات محفوظة.';
+
+  @override
+  String get kindClinic => 'عيادة';
+
+  @override
+  String get kindLab => 'مختبر';
+
+  @override
+  String get kindPharmacy => 'صيدلية';
+
+  @override
+  String get weekday0 => 'السبت';
+
+  @override
+  String get weekday1 => 'الأحد';
+
+  @override
+  String get weekday2 => 'الاثنين';
+
+  @override
+  String get weekday3 => 'الثلاثاء';
+
+  @override
+  String get weekday4 => 'الأربعاء';
+
+  @override
+  String get weekday5 => 'الخميس';
+
+  @override
+  String get weekday6 => 'الجمعة';
 }

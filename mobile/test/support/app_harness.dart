@@ -1,10 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sehati_patient/api/api_client.dart';
 import 'package:sehati_patient/app/app.dart';
 import 'package:sehati_patient/app/providers.dart';
 import 'package:sehati_patient/auth/token_store.dart';
+import 'package:sehati_patient/cache/cache_store.dart';
 
 import 'fake_backend.dart';
 
@@ -19,19 +22,30 @@ class Harness {
 
   final backend = FakeBackend();
   final MemoryTokenStore store;
+  final cache = MemoryCacheStore();
 
   List<Override> get overrides => [
     tokenStoreProvider.overrideWithValue(store),
+    cacheStoreProvider.overrideWithValue(cache),
     apiClientProvider.overrideWith(
       (ref) =>
           ApiClient(baseUrl: 'http://test', tokens: store, adapter: backend),
     ),
   ];
 
-  Future<void> pump(WidgetTester tester) async {
+  /// Starts the app, optionally on [location] (e.g. '/doctors/7').
+  Future<void> pump(WidgetTester tester, {String? location}) async {
     await tester.pumpWidget(
-      ProviderScope(overrides: overrides, child: const SehatiApp()),
+      ProviderScope(
+        retry: noAutoRetry,
+        overrides: overrides,
+        child: const SehatiApp(),
+      ),
     );
     await tester.pumpAndSettle();
+    if (location != null) {
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).go(location);
+      await tester.pumpAndSettle();
+    }
   }
 }

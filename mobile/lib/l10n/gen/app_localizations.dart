@@ -282,6 +282,234 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رجوع'**
   String get backButton;
+
+  /// No description provided for @searchTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن طبيب'**
+  String get searchTitle;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الطبيب أو التخصص أو العيادة'**
+  String get searchHint;
+
+  /// No description provided for @searchTabDoctors.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأطباء'**
+  String get searchTabDoctors;
+
+  /// No description provided for @searchTabClinics.
+  ///
+  /// In ar, this message translates to:
+  /// **'العيادات'**
+  String get searchTabClinics;
+
+  /// No description provided for @specialty.
+  ///
+  /// In ar, this message translates to:
+  /// **'التخصص'**
+  String get specialty;
+
+  /// No description provided for @district.
+  ///
+  /// In ar, this message translates to:
+  /// **'المديرية'**
+  String get district;
+
+  /// No description provided for @all.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get all;
+
+  /// No description provided for @availableToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'يعمل اليوم'**
+  String get availableToday;
+
+  /// No description provided for @resultsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا توجد نتائج} =1{نتيجة واحدة} =2{نتيجتان} few{{count} نتائج} many{{count} نتيجة} other{{count} نتيجة}}'**
+  String resultsCount(int count);
+
+  /// No description provided for @noResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نجد نتائج بهذه المواصفات. جرّب كلمة أقصر أو أزل بعض الفلاتر.'**
+  String get noResults;
+
+  /// No description provided for @loadMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المزيد'**
+  String get loadMore;
+
+  /// No description provided for @specialtiesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التخصصات'**
+  String get specialtiesTitle;
+
+  /// No description provided for @worksToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'يعمل اليوم'**
+  String get worksToday;
+
+  /// No description provided for @doctorFacility.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكان العمل'**
+  String get doctorFacility;
+
+  /// No description provided for @doctorHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوقات الدوام'**
+  String get doctorHours;
+
+  /// No description provided for @doctorServices.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخدمات والأسعار'**
+  String get doctorServices;
+
+  /// No description provided for @doctorAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'نبذة'**
+  String get doctorAbout;
+
+  /// No description provided for @facilityPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'هاتف المنشأة'**
+  String get facilityPhone;
+
+  /// No description provided for @facilityDoctors.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأطباء'**
+  String get facilityDoctors;
+
+  /// No description provided for @landmark.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلم قريب: {landmark}'**
+  String landmark(String landmark);
+
+  /// No description provided for @priceYer.
+  ///
+  /// In ar, this message translates to:
+  /// **'{price} ريال'**
+  String priceYer(int price);
+
+  /// No description provided for @minutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} دقيقة'**
+  String minutes(int count);
+
+  /// No description provided for @queueNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الطابور الآن: {waiting}'**
+  String queueNow(int waiting);
+
+  /// No description provided for @servingNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم الحالي عند الطبيب: {number}'**
+  String servingNow(int number);
+
+  /// No description provided for @notWorkingToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطبيب لا يعمل اليوم.'**
+  String get notWorkingToday;
+
+  /// No description provided for @cachedJustNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'معروض من آخر تحديث على هذا الهاتف'**
+  String get cachedJustNow;
+
+  /// No description provided for @cachedAgo.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes, plural, =1{آخر تحديث قبل دقيقة} =2{آخر تحديث قبل دقيقتين} few{آخر تحديث قبل {minutes} دقائق} other{آخر تحديث قبل {minutes} دقيقة}}'**
+  String cachedAgo(int minutes);
+
+  /// No description provided for @cachedOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال. نعرض آخر بيانات محفوظة.'**
+  String get cachedOffline;
+
+  /// No description provided for @kindClinic.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيادة'**
+  String get kindClinic;
+
+  /// No description provided for @kindLab.
+  ///
+  /// In ar, this message translates to:
+  /// **'مختبر'**
+  String get kindLab;
+
+  /// No description provided for @kindPharmacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيدلية'**
+  String get kindPharmacy;
+
+  /// No description provided for @weekday0.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبت'**
+  String get weekday0;
+
+  /// No description provided for @weekday1.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحد'**
+  String get weekday1;
+
+  /// No description provided for @weekday2.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاثنين'**
+  String get weekday2;
+
+  /// No description provided for @weekday3.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثلاثاء'**
+  String get weekday3;
+
+  /// No description provided for @weekday4.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأربعاء'**
+  String get weekday4;
+
+  /// No description provided for @weekday5.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخميس'**
+  String get weekday5;
+
+  /// No description provided for @weekday6.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمعة'**
+  String get weekday6;
 }
 
 class _AppLocalizationsDelegate

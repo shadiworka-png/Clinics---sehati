@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../app/providers.dart';
 import '../app/theme.dart';
 import '../auth/auth_controller.dart';
+import '../cache/cached.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../models/directory.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -14,6 +16,16 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final auth = ref.watch(authProvider);
+    final specialtiesData = ref
+        .watch(cachedJsonProvider('specialties/'))
+        .value
+        ?.data;
+    final specialties = specialtiesData is List
+        ? specialtiesData
+              .cast<Map<String, dynamic>>()
+              .map(Named.fromJson)
+              .toList()
+        : const <Named>[];
     return Scaffold(
       appBar: AppBar(
         title: Row(
@@ -42,6 +54,35 @@ class HomeScreen extends ConsumerWidget {
             t.homeBody,
             style: const TextStyle(color: SehatiColors.inkMuted),
           ),
+          const SizedBox(height: 16),
+          TextField(
+            key: const Key('home-search'),
+            readOnly: true,
+            onTap: () => context.push('/search'),
+            decoration: InputDecoration(
+              hintText: t.searchHint,
+              prefixIcon: const Icon(Icons.search),
+            ),
+          ),
+          if (specialties.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Text(
+              t.specialtiesTitle,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final s in specialties.take(12))
+                  ActionChip(
+                    label: Text(s.name),
+                    onPressed: () => context.push('/search?specialty=${s.id}'),
+                  ),
+              ],
+            ),
+          ],
           const SizedBox(height: 24),
           switch (auth) {
             AuthLoading() => const Center(child: CircularProgressIndicator()),

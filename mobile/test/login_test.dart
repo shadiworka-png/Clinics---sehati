@@ -97,7 +97,7 @@ void main() {
       find.text('أدخل رقم جوال يمني من 9 أرقام يبدأ بـ 7'),
       findsOneWidget,
     );
-    expect(h.backend.calls, isEmpty);
+    expect(h.backend.paths, isNot(contains('POST auth/otp/request/')));
   });
 
   testWidgets('the server message is shown for a wrong code', (tester) async {
@@ -140,6 +140,7 @@ void main() {
       expect(find.byKey(const Key('login')), findsOneWidget);
       expect(revoked, {'refresh': 'r'});
       expect(await h.store.read(), isNull);
+      expect(h.cache.entries, isEmpty, reason: 'logout wipes cached data');
     },
   );
 }
