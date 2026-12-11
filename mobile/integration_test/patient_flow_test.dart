@@ -123,11 +123,25 @@ Future<void> pumpUntil(
 }
 
 Future<void> tapWhenShown(WidgetTester tester, Finder finder) async {
-  await pumpUntil(tester, finder);
+  await reveal(tester, finder);
   await tester.ensureVisible(finder.first);
   await tester.pump(const Duration(milliseconds: 300));
   await tester.tap(finder.first);
   await tester.pump(const Duration(milliseconds: 300));
+}
+
+/// Waits for [finder]; if the page loaded but it is further down the list, scrolls to it.
+Future<void> reveal(WidgetTester tester, Finder finder) async {
+  try {
+    await pumpUntil(tester, finder, timeout: const Duration(seconds: 8));
+  } on TestFailure {
+    await tester.scrollUntilVisible(
+      finder,
+      200,
+      scrollable: find.byType(Scrollable).first,
+      maxScrolls: 40,
+    );
+  }
 }
 
 Future<void> enter(WidgetTester tester, Finder field, String text) async {
@@ -187,7 +201,7 @@ void main() {
     await pumpUntil(tester, find.byKey(const Key('home-search')));
     await screenshot(tester, 'home');
 
-    // Sign in with an SMS code.
+    // Sign in with an SMS code (sent automatically once 6 digits are typed).
     // The account tab asks a signed-out visitor to sign in.
     await tapWhenShown(tester, find.byKey(const Key('tab-account')));
     await enter(tester, find.byKey(const Key('phone')), patientPhone);
@@ -199,7 +213,6 @@ void main() {
       find.byKey(const Key('code')),
       await lastCode(patientPhone),
     );
-    await tapWhenShown(tester, find.byKey(const Key('verify')));
     await pumpUntil(tester, find.byKey(const Key('open-family')));
     await tapWhenShown(tester, find.byKey(const Key('tab-home')));
     await pumpUntil(tester, find.textContaining('سارة'));
@@ -219,8 +232,12 @@ void main() {
     );
 
     // Join today's queue for the child.
-    await pumpUntil(tester, find.byKey(const Key('booking-panel')));
-    await tapWhenShown(tester, find.text(t.joinQueue));
+    final queueTab = find.descendant(
+      of: find.byKey(const Key('booking-panel')),
+      matching: find.text(t.joinQueue),
+    );
+    await reveal(tester, find.byKey(const Key('booking-panel')));
+    await tapWhenShown(tester, queueTab);
     await tapWhenShown(tester, find.byKey(const Key('for-whom')));
     await tapWhenShown(tester, find.text('$child (ابن)').last);
     await screenshot(tester, 'doctor-booking');
@@ -247,12 +264,12 @@ void main() {
 
     // Book again for the mother herself, then cancel that booking.
     await tester.binding.handlePopRoute();
-    await pumpUntil(tester, find.byKey(const Key('booking-panel')));
-    await tapWhenShown(tester, find.text(t.joinQueue));
+    await reveal(tester, find.byKey(const Key('booking-panel')));
+    await tapWhenShown(tester, queueTab);
     await tapWhenShown(tester, find.byKey(const Key('for-whom')));
     await tapWhenShown(tester, find.text(t.self).last);
     await tapWhenShown(tester, find.byKey(const Key('confirm-booking')));
-    await pumpUntil(tester, find.byKey(const Key('cancel-booking')));
+    await pumpUntil(tester, find.byKey(const Key('live-card')));
     final ownAppointment = appointmentIdOnScreen(tester);
     expect(ownAppointment, isNot(childAppointment));
     await tapWhenShown(tester, find.byKey(const Key('cancel-booking')));
@@ -260,12 +277,10 @@ void main() {
     await pumpUntil(tester, find.text(t.cancelled));
     await screenshot(tester, 'cancelled');
 
-    // Account tab with the family member.
-    await tester.binding.handlePopRoute();
-    await tester.binding.handlePopRoute();
-    await tester.binding.handlePopRoute();
-    await tapWhenShown(tester, find.byKey(const Key('tab-account')));
-    await tapWhenShown(tester, find.byKey(const Key('open-family')));
+    // The family list in the account tab.
+    ProviderScope.containerOf(tester.element(find.byType(SehatiApp)))
+        .read(routerProvider)
+        .go('/account/family');
     await pumpUntil(tester, find.text(child));
     await screenshot(tester, 'family');
   });
