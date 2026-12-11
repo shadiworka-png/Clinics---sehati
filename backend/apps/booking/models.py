@@ -215,9 +215,13 @@ class QueueEvent(models.Model):
     recorded_at = models.DateTimeField(auto_now_add=True)
     device_id = models.CharField(max_length=64, blank=True)
     client_op_id = models.UUIDField(null=True, blank=True, unique=True)
+    client_ref = models.CharField(
+        max_length=64, blank=True, help_text="Temporary id the offline device gave a walk-in."
+    )
 
     class Meta:
         ordering: ClassVar[list[str]] = ["at", "id"]
+        indexes: ClassVar[list[models.Index]] = [models.Index(fields=["device_id", "client_ref"])]
 
     def __str__(self) -> str:
         return f"{self.action} {self.appointment_id}"

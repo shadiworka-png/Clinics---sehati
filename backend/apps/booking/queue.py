@@ -5,10 +5,11 @@ joined. A scheduled patient enters the line on check-in and is placed by their a
 unless they arrive later than the grace period, in which case they go to the end.
 """
 
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from statistics import mean
-from typing import Final, Literal
+from typing import Any, Final, Literal
 from uuid import UUID
 
 from django.db import transaction
@@ -54,6 +55,20 @@ def notify_after_commit(appointment: Appointment, kind: str, *, sms_allowed: boo
     transaction.on_commit(lambda: notify.delay(appointment.pk, kind, sms_allowed))
 
 
+@dataclass
+class SyncOp:
+    """The offline operation being applied; its id is stored on the matching event only."""
+
+    op_id: UUID
+    action: str
+    device_id: str
+    client_ref: str = ""
+    used: bool = False
+
+
+current_op: ContextVar[SyncOp | None] = ContextVar("current_op", default=None)
+
+
 def log(
     queue: DoctorQueue,
     action: str,
@@ -61,17 +76,19 @@ def log(
     appointment: Appointment | None = None,
     *,
     at: datetime | None = None,
-    device_id: str = "",
-    client_op_id: UUID | None = None,
 ) -> QueueEvent:
+    sync: dict[str, Any] = {}
+    op = current_op.get()
+    if op is not None and not op.used and op.action == action:
+        op.used = True
+        sync = {"device_id": op.device_id, "client_op_id": op.op_id, "client_ref": op.client_ref}
     return QueueEvent.objects.create(
         queue=queue,
         appointment=appointment,
         action=action,
         actor=actor,
         at=at or timezone.now(),
-        device_id=device_id,
-        client_op_id=client_op_id,
+        **sync,
     )
 
 
@@ -110,9 +127,15 @@ def join(
     source: str,
     by: User,
     online: bool,
+    at: datetime | None = None,
+    from_sync: bool = False,
 ) -> Appointment:
-    """Take a place in today's line (remote join by a patient, or a walk-in at the desk)."""
-    day = timezone.localdate()
+    """Take a place in today's line (remote join by a patient, or a walk-in at the desk).
+
+    `at` is when the patient arrived (offline desks send it later); `from_sync` applies a
+    walk-in the desk already registered offline even if the queue was paused meanwhile.
+    """
+    day = timezone.localdate(at) if at else timezone.localdate()
     policy = FacilityPolicy.for_facility(doctor.facility)
     service = service_for(doctor, service_id)
     if online:
@@ -129,13 +152,13 @@ def join(
             raise BookingError("الطبيب لا يستقبل مرضى الآن", "doctor_not_working")
     with transaction.atomic():
         queue = get_queue(doctor, day, lock=True)
-        if queue.status != DoctorQueue.Status.OPEN:
+        if queue.status != DoctorQueue.Status.OPEN and not from_sync:
             raise BookingError("الطابور غير مفتوح الآن", "queue_not_open")
         if Appointment.objects.filter(
             patient=patient, doctor=doctor, date=day, status__in=Appointment.ACTIVE
         ).exists():
             raise BookingError("لديك حجز قائم مع هذا الطبيب اليوم", "already_booked")
-        now = timezone.now()
+        now = at or timezone.now()
         appointment = Appointment(
             patient=patient,
             facility=doctor.facility,
@@ -152,7 +175,7 @@ def join(
             appointment.checked_in_at = now
         _assign_number(queue, appointment)
         appointment.save()
-        log(queue, QueueEvent.Action.JOIN, by, appointment)
+        log(queue, QueueEvent.Action.JOIN, by, appointment, at=now)
         if online and in_line(queue).filter(queue_key__lt=now).count() <= 3:
             # Already near the front and the screen says so: no "your turn is near" later.
             from apps.notifications.models import Notification

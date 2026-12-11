@@ -200,6 +200,7 @@ class QueueEntrySerializer(serializers.ModelSerializer[Appointment]):
             "checked_in_at",
             "called_at",
             "queue_key",
+            "created_at",
         )
         read_only_fields = fields
 
@@ -227,3 +228,45 @@ class DoctorQueueSerializer(serializers.ModelSerializer[DoctorQueue]):
             "version",
         )
         read_only_fields = fields
+
+
+class SyncPatientSerializer(serializers.Serializer[Any]):
+    patient = serializers.IntegerField(required=False, min_value=1)
+    phone = PhoneField(max_length=20, required=False, allow_blank=True)
+    full_name = serializers.CharField(required=False, max_length=150)
+    date_of_birth = serializers.DateField(required=False)
+    sex = serializers.ChoiceField(choices=Patient.Sex.choices, required=False)
+
+
+class SyncOpSerializer(serializers.Serializer[Any]):
+    op_id = serializers.UUIDField()
+    action = serializers.ChoiceField(
+        choices=["walk_in", "check_in", "call", "start", "done", "no_show", "cancel"]
+    )
+    at = serializers.DateTimeField(required=False)
+    appointment = serializers.CharField(
+        required=False, max_length=64, help_text="Appointment id, or a walk-in's temp_id."
+    )
+    temp_id = serializers.CharField(required=False, max_length=64)
+    doctor = serializers.IntegerField(required=False, min_value=1)
+    service = serializers.IntegerField(required=False, min_value=1)
+    source = serializers.ChoiceField(  # type: ignore[assignment]
+        choices=[Appointment.Source.DESK, Appointment.Source.PHONE, Appointment.Source.WHATSAPP],
+        required=False,
+    )
+    reason = serializers.CharField(required=False, allow_blank=True, max_length=200)
+    patient = SyncPatientSerializer(required=False)
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        if attrs["action"] == "walk_in":
+            missing = [n for n in ("temp_id", "doctor", "patient") if not attrs.get(n)]
+        else:
+            missing = [] if attrs.get("appointment") else ["appointment"]
+        if missing:
+            raise serializers.ValidationError({n: ["هذا الحقل مطلوب"] for n in missing})
+        return attrs
+
+
+class SyncSerializer(serializers.Serializer[Any]):
+    device_id = serializers.CharField(max_length=64)
+    ops = serializers.ListField(child=SyncOpSerializer(), min_length=1, max_length=500)

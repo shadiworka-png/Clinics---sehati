@@ -34,6 +34,7 @@ facility_routes = [
         )
         for verb, value in (("open", "open"), ("pause", "paused"), ("close", "closed"))
     ],
+    path("sync/", booking.FacilitySync.as_view(), name="facility-sync"),
     path("doctors/<int:pk>/queue/", booking.DoctorOwnQueue.as_view(), name="doctor-queue"),
     path("appointments/", booking.FacilityAppointments.as_view(), name="facility-appointments"),
     *[

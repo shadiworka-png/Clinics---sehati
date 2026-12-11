@@ -26,7 +26,7 @@ from apps.audit.service import record
 from apps.patients.models import Patient
 from apps.staff.models import Role, StaffMembership
 
-from . import live, queue, services, slots
+from . import live, queue, services, slots, sync
 from .models import Appointment, DoctorQueue, FacilityPolicy
 from .serializers import (
     AppointmentSerializer,
@@ -41,6 +41,7 @@ from .serializers import (
     QueueEntrySerializer,
     SlotQuerySerializer,
     SlotSerializer,
+    SyncSerializer,
 )
 
 
@@ -489,3 +490,28 @@ class QueueSetStatus(APIView):
             event=f"queue.{self.status_value}",
         )
         return Response(DoctorQueueSerializer(updated).data)
+
+
+class FacilitySync(APIView):
+    """The offline desk sends what it did while disconnected; see apps/booking/sync.py."""
+
+    permission_classes = (FacilityRolePermission,)
+    facility_roles = {"POST": FRONT_DESK}
+
+    @extend_schema(request=SyncSerializer, responses={200: dict})
+    def post(self, request: Request, facility_pk: int) -> Response:
+        facility = get_facility(self)
+        body = SyncSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        data = body.validated_data
+        results = sync.apply_batch(facility, current_user(request), data["device_id"], data["ops"])
+        record(
+            AuditLog.Action.UPDATE,
+            request=request,
+            facility_id=facility.pk,
+            event="queue.sync",
+            device_id=data["device_id"],
+            ops=len(results),
+            rejected=sum(1 for r in results if r["status"] == "rejected"),
+        )
+        return Response({"results": results, "server_time": timezone.now()})
