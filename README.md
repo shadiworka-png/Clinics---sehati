@@ -139,7 +139,7 @@ E2E_BACKEND_DIR=../backend E2E_BASE_URL=http://localhost:3000 npx playwright tes
 
 CI runs this in the "End-to-end" job.
 
-The patient app has its own full flow (sign in → book for a child → desk calls "next" → live page → cancel) in `mobile/integration_test/`. CI runs it on an Android 8.0 emulator with 1 GB RAM against a real backend; locally, with an emulator running and the backend above on port 8000:
+The patient app has its own full flow (sign in → book for a child → desk calls "next" → live page → cancel) in `mobile/integration_test/`. CI runs it on an Android 8.0 emulator against a real backend (1 GB requested; the emulator enforces 1.5 GB for 64-bit images); locally, with an emulator running and the backend above on port 8000:
 
 ```bash
 mkdir -p /tmp/sms && SMS_OUTBOX_FILE=/tmp/sms/outbox.jsonl ...   # backend as above

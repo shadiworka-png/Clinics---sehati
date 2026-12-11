@@ -178,7 +178,7 @@ jobs:
           retention-days: 14
 
   mobile-emulator:
-    name: Mobile on Android 8 emulator (1 GB RAM, full patient flow)
+    name: Mobile on Android 8 emulator (full patient flow)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     services:

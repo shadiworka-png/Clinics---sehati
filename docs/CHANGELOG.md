@@ -13,7 +13,7 @@ All notable changes to Sehati are recorded here, by phase.
 - Push notifications through Firebase Cloud Messaging (HTTP v1) with SMS fallback; tapping a notification opens the live page; notifications can be turned off in the app.
 - Account tab: own patient profile, family members (add/edit), notifications switch, logout, app version and support phone.
 - Forced-update screen driven by `GET /api/v1/app/config/` (`APP_MIN_VERSION`, `APP_LATEST_VERSION`, `APP_DOWNLOAD_URL`, `SUPPORT_PHONE`).
-- CI: analyze, format, 70 widget/unit tests, APK size gate (< 20 MB per APK, about 8 MB today), and the full patient flow on an Android 8 emulator with 1 GB RAM against a real backend with screenshots.
+- CI: analyze, format, 70 widget/unit tests, APK size gate (< 20 MB per APK, about 9 MB today), and the full patient flow on an Android 8.0 emulator against a real backend, with screenshots. The job asks for 1 GB RAM, but the Android emulator raises 64-bit images to at least 1.5 GB (Flutter no longer supports 32-bit x86 images).
 - Phase 3 security review in `docs/security/phase-3-review.md`.
 
 ### Changed
