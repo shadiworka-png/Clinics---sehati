@@ -54,6 +54,12 @@ android {
         }
     }
 
+    // Android lint crashes on the Firebase plugin's Kotlin sources (a lint bug, not ours);
+    // our own code is checked by `flutter analyze` in CI.
+    lint {
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
             // Without a release key (local builds, CI checks) fall back to the debug key.
