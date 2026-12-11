@@ -124,6 +124,7 @@ ENDPOINTS = [
     E("GET", f"{FAC}/doctors/{{doc}}/queue/", {"owner", "receptionist", "doctor"}),
     E("POST", "/api/v1/appointments/", EVERYONE_SIGNED_IN),
     E("GET", "/api/v1/me/appointments/", EVERYONE_SIGNED_IN),
+    E("POST", "/api/v1/ws-ticket/", EVERYONE_SIGNED_IN),
     E("GET", "/api/v1/admin/facilities/", {"admin"}),
     E("GET", "/api/v1/admin/facilities/{f}/", {"admin"}),
     E("POST", "/api/v1/admin/facilities/{f}/approve/", {"admin"}),
@@ -204,6 +205,7 @@ def test_every_v1_route_is_in_the_matrix() -> None:
         "api/v1/appointments/<int:pk>/",
         "api/v1/appointments/<int:pk>/cancel/",
         "api/v1/appointments/<int:pk>/live/",
+        "api/v1/public/queues/<int:pk>/status/",  # public numbers only: test_live.py
         # Queue and appointment actions need real queue/appointment ids:
         # apps/booking/tests/test_queue.py (incl. cross-facility 404s).
         "api/v1/facilities/<int:facility_pk>/queues/<int:pk>/next/",

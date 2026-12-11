@@ -133,7 +133,7 @@ def book_slot(
                 patient=patient, doctor=doctor, date=day, status__in=Appointment.ACTIVE
             ).exists():
                 raise BookingError("لديك حجز قائم مع هذا الطبيب في هذا اليوم", "already_booked")
-            return Appointment.objects.create(
+            appointment = Appointment.objects.create(
                 patient=patient,
                 facility=facility,
                 doctor=doctor,
@@ -145,6 +145,8 @@ def book_slot(
                 source=source,
                 booked_by=booked_by,
             )
+            _notify_queue(appointment, "book", booked_by)
+            return appointment
     except IntegrityError as exc:
         raise BookingError("هذا الموعد محجوز، اختر وقتًا آخر", "slot_taken") from exc
 
@@ -170,12 +172,23 @@ def patient_cancel(appointment: Appointment, user: User, reason: str = "") -> Ap
 
 
 def _cancel(appointment: Appointment, user: User, reason: str) -> Appointment:
-    appointment.status = Appointment.Status.CANCELLED
-    appointment.cancelled_by = user
-    appointment.cancelled_at = timezone.now()
-    appointment.cancel_reason = reason[:200]
-    appointment.save(update_fields=["status", "cancelled_by", "cancelled_at", "cancel_reason"])
+    with transaction.atomic():
+        appointment.status = Appointment.Status.CANCELLED
+        appointment.cancelled_by = user
+        appointment.cancelled_at = timezone.now()
+        appointment.cancel_reason = reason[:200]
+        appointment.save(update_fields=["status", "cancelled_by", "cancelled_at", "cancel_reason"])
+        _notify_queue(appointment, "cancel", user)
     return appointment
+
+
+def _notify_queue(appointment: Appointment, action: str, user: User) -> None:
+    """Record the event on the day's queue and tell live screens once committed."""
+    from . import queue
+
+    day_queue = queue.get_queue(appointment.doctor, appointment.date)
+    queue.log(day_queue, action, user, appointment)
+    transaction.on_commit(lambda: queue.touch(day_queue))
 
 
 def patients_managed_by(user: User) -> list[Patient]:

@@ -113,6 +113,16 @@ class PositionSerializer(serializers.Serializer[Any]):
     wait_max = serializers.IntegerField(allow_null=True)
 
 
+class QueueBoardSerializer(serializers.Serializer[Any]):
+    id = serializers.IntegerField()
+    date = serializers.DateField()
+    status = serializers.CharField()
+    serving_number = serializers.IntegerField(allow_null=True)
+    last_number = serializers.IntegerField()
+    waiting = serializers.IntegerField()
+    version = serializers.IntegerField()
+
+
 class CancelSerializer(serializers.Serializer[Any]):
     reason = serializers.CharField(required=False, allow_blank=True, max_length=200)
 

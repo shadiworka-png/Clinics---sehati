@@ -1,6 +1,9 @@
+import hashlib
+import json
 from datetime import date
 from typing import Any
 
+from django.conf import settings
 from django.db import transaction
 from django.db.models import Q, QuerySet
 from django.shortcuts import get_object_or_404
@@ -12,13 +15,18 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.access.permissions import FacilityRolePermission, current_user, get_facility
+from apps.access.permissions import (
+    FacilityRolePermission,
+    current_user,
+    get_facility,
+    token_has_mfa,
+)
 from apps.audit.models import AuditLog
 from apps.audit.service import record
 from apps.patients.models import Patient
 from apps.staff.models import Role, StaffMembership
 
-from . import queue, services, slots
+from . import live, queue, services, slots
 from .models import Appointment, DoctorQueue, FacilityPolicy
 from .serializers import (
     AppointmentSerializer,
@@ -29,6 +37,7 @@ from .serializers import (
     NextSerializer,
     PolicySerializer,
     PositionSerializer,
+    QueueBoardSerializer,
     QueueEntrySerializer,
     SlotQuerySerializer,
     SlotSerializer,
@@ -204,13 +213,64 @@ class FacilityPolicyView(APIView):
         return Response(PolicySerializer(saved).data)
 
 
+def _with_etag(request: Request, payload: dict[str, Any]) -> Response:
+    """Small polling answers: an unchanged payload costs a 304 with no body."""
+    digest = hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode()).hexdigest()
+    etag = f'"{digest[:16]}"'
+    if request.headers.get("If-None-Match") == etag:
+        response = Response(status=status.HTTP_304_NOT_MODIFIED)
+    else:
+        response = Response(payload)
+    response["ETag"] = etag
+    response["Cache-Control"] = "no-cache"
+    return response
+
+
 class AppointmentLive(APIView):
-    """Where the patient stands in the line and the expected wait."""
+    """Where the patient stands in the line and the expected wait (polling fallback)."""
 
     @extend_schema(responses={200: PositionSerializer})
     def get(self, request: Request, pk: int) -> Response:
         appointment = get_object_or_404(_my_appointments(request), pk=pk)
-        return Response(PositionSerializer(queue.position(appointment)).data)
+        return _with_etag(request, PositionSerializer(queue.position(appointment)).data)
+
+
+class PublicQueueStatus(APIView):
+    """Public, anonymous queue board: numbers only, no patient data. Supports ETag."""
+
+    permission_classes = (AllowAny,)
+    authentication_classes = ()
+
+    @extend_schema(responses={200: QueueBoardSerializer})
+    def get(self, request: Request, pk: int) -> Response:
+        q = get_object_or_404(
+            DoctorQueue.objects.select_related("current"),
+            pk=pk,
+            facility__status="approved",
+        )
+        payload = {
+            "id": q.pk,
+            "date": q.date.isoformat(),
+            "status": q.status,
+            "serving_number": q.current.queue_number if q.current else None,
+            "last_number": q.last_number,
+            "waiting": queue.in_line(q).count(),
+            "version": q.version,
+        }
+        return _with_etag(request, payload)
+
+
+class WebSocketTicket(APIView):
+    """A single-use ticket (valid for a minute) to open a live-updates WebSocket."""
+
+    @extend_schema(request=None, responses={201: dict})
+    def post(self, request: Request) -> Response:
+        user = current_user(request)
+        ticket = live.issue_ticket(user, mfa=token_has_mfa(request))
+        return Response(
+            {"ticket": ticket, "expires_in": settings.WS_TICKET_SECONDS},
+            status=status.HTTP_201_CREATED,
+        )
 
 
 # --- Front desk ------------------------------------------------------------------------------

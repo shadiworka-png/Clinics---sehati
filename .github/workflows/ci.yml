@@ -122,7 +122,7 @@ jobs:
         run: |
           uv sync --frozen
           uv run python manage.py migrate --noinput
-          nohup uv run python manage.py runserver 8000 > /tmp/django.log 2>&1 &
+          nohup uv run uvicorn config.asgi:application --port 8000 > /tmp/django.log 2>&1 &
       - name: Build and start web
         working-directory: web
         run: |

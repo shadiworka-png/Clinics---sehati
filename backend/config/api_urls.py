@@ -98,6 +98,12 @@ urlpatterns = [
     path(
         "public/doctors/<int:pk>/slots/", booking.PublicDoctorSlots.as_view(), name="doctor-slots"
     ),
+    path(
+        "public/queues/<int:pk>/status/",
+        booking.PublicQueueStatus.as_view(),
+        name="public-queue-status",
+    ),
+    path("ws-ticket/", booking.WebSocketTicket.as_view(), name="ws-ticket"),
     path("appointments/", booking.AppointmentCreate.as_view(), name="appointments"),
     path("appointments/<int:pk>/", booking.AppointmentDetail.as_view(), name="appointment"),
     path(

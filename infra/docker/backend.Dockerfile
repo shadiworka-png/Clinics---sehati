@@ -24,4 +24,5 @@ RUN useradd --system --uid 1000 --create-home sehati && chown -R sehati /app
 USER sehati
 
 EXPOSE 8000
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]
+# ASGI (HTTP + WebSockets): gunicorn manages uvicorn workers.
+CMD ["gunicorn", "config.asgi:application", "-k", "uvicorn_worker.UvicornWorker", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]
