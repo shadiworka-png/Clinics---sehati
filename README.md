@@ -6,7 +6,7 @@ Digital health platform for Yemen (pilot: Taiz). Connects patients, clinics, lab
 - Phase plans: [`docs/plans/`](docs/plans/)
 - Changes: [`docs/CHANGELOG.md`](docs/CHANGELOG.md)
 
-**Status:** Phases 0–2 approved. Phase 3 (patient mobile app) plan awaiting owner approval.
+**Status:** Phases 0–2 approved. Phase 3 (patient mobile app) built, awaiting owner review.
 
 ## Repository layout
 
@@ -67,6 +67,19 @@ Reminders are sent by the `beat` service every 15 minutes (3 hours before an app
 
 To create the first real admin on a server: `python manage.py create_platform_admin --phone 7XXXXXXXX --name "..."`.
 
+### Try Phase 3 (the patient app)
+
+Download `sehati-apks` from the latest CI run (Actions → CI → Artifacts) and install the APK for your phone (`arm64-v8a` for most phones). CI builds point to the emulator address; to use the app against your own backend build it yourself:
+
+```bash
+cd mobile
+flutter pub get
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000          # Android emulator
+flutter build apk --release --split-per-abi --dart-define=API_BASE_URL=https://api.example.org
+```
+
+Sign in as the patient `700000050`, find "د. أنور ناجي الأغبري", join today's queue for the child, then press "التالي" on the web front desk (receptionist `700000030`) and watch the app. Push notifications need the owner's Firebase project; add `--dart-define=FIREBASE_API_KEY=… FIREBASE_APP_ID=… FIREBASE_PROJECT_ID=… FIREBASE_SENDER_ID=…` to the build and set `FCM_PROJECT_ID` and `FCM_CREDENTIALS_JSON` on the backend. Without them the app works and notifications go by SMS.
+
 ## Run without Docker
 
 Backend (needs PostgreSQL and Redis running locally):
@@ -100,6 +113,10 @@ uv run pip-audit --strict -r requirements.txt
 # web
 cd web
 npm run lint && npm run format:check && npm run typecheck && npm run build && npm run test:e2e
+
+# mobile
+cd mobile
+dart format --output=none --set-exit-if-changed lib test && flutter analyze && flutter test
 ```
 
 After changing Python dependencies, regenerate the Docker requirement files:
@@ -122,6 +139,15 @@ E2E_BACKEND_DIR=../backend E2E_BASE_URL=http://localhost:3000 npx playwright tes
 
 CI runs this in the "End-to-end" job.
 
+The patient app has its own full flow (sign in → book for a child → desk calls "next" → live page → cancel) in `mobile/integration_test/`. CI runs it on an Android 8.0 emulator with 1 GB RAM against a real backend; locally, with an emulator running and the backend above on port 8000:
+
+```bash
+mkdir -p /tmp/sms && SMS_OUTBOX_FILE=/tmp/sms/outbox.jsonl ...   # backend as above
+python3 -m http.server 8090 --directory /tmp/sms &               # lets the test read SMS codes
+cd mobile
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/patient_flow_test.dart
+```
+
 ## Architecture notes
 
 - Browser → Next.js only. The Next.js server keeps JWTs in httpOnly cookies and proxies `/api/backend/*` to Django `/api/v1/*`.
@@ -130,7 +156,7 @@ CI runs this in the "End-to-end" job.
 
 ## Conventions
 
-- All UI text is Arabic and lives in `web/messages/ar.json`; never hard-code strings in components.
+- All UI text is Arabic and lives in `web/messages/ar.json` (web) and `mobile/lib/l10n/app_ar.arb` (app); never hard-code strings in components.
 - Use logical CSS (`ms-`, `pe-`, `start`, `end`), never `left`/`right`.
 - Code, comments, commits and docs are in English.
 - Never commit secrets or real patient data. Seed data uses fake Arabic names and phone numbers.
