@@ -9,9 +9,10 @@ typedef Handler = FakeReply Function(
 );
 
 class FakeReply {
-  const FakeReply(this.status, [this.body]);
+  const FakeReply(this.status, [this.body, this.headers = const {}]);
   final int status;
   final Object? body;
+  final Map<String, String> headers;
 }
 
 /// An in-memory Sehati API for tests: routes are "METHOD path" (path relative to /api/v1/).
@@ -65,7 +66,10 @@ class FakeBackend implements HttpClientAdapter {
     return ResponseBody.fromString(
       reply.body == null ? '' : jsonEncode(reply.body),
       reply.status,
-      headers: _json,
+      headers: {
+        ..._json,
+        for (final h in reply.headers.entries) h.key: [h.value],
+      },
     );
   }
 

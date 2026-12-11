@@ -6,6 +6,7 @@ import '../app/theme.dart';
 import '../booking/booking_service.dart';
 import '../cache/cached.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../live/live_card.dart';
 import '../models/booking.dart';
 import '../widgets/cached_view.dart';
 import '../widgets/common.dart';
@@ -114,6 +115,16 @@ class _AppointmentScreenState extends ConsumerState<AppointmentScreen> {
                 ),
               ),
               const SizedBox(height: 12),
+              if (a.isToday && a.isActive) ...[
+                LiveCard(
+                  appointmentId: a.id,
+                  onStatusChanged: () {
+                    ref.invalidate(cachedJsonProvider(_path));
+                    ref.invalidate(cachedJsonProvider(upcomingPath));
+                  },
+                ),
+                const SizedBox(height: 12),
+              ],
               Section(
                 title: a.kind == 'queue' ? t.kindQueue : t.kindScheduled,
                 children: [

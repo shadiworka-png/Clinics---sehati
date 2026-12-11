@@ -209,5 +209,39 @@
   "statusInConsultation": "عند الطبيب",
   "statusDone": "انتهى",
   "statusCancelled": "ملغى",
-  "statusNoShow": "لم يحضر"
+  "statusNoShow": "لم يحضر",
+  "liveTitle": "متابعة الدور",
+  "liveYourNumber": "رقمك",
+  "liveServing": "الرقم الحالي",
+  "liveAhead": "{count, plural, =0{لا أحد أمامك} =1{أمامك مريض واحد} =2{أمامك مريضان} few{أمامك {count} مرضى} many{أمامك {count} مريضًا} other{أمامك {count} مريض}}",
+  "@liveAhead": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveNext": "أنت التالي، استعد",
+  "liveWait": "الانتظار المتوقع {min}–{max} دقيقة",
+  "@liveWait": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "liveNotInLine": "ستدخل الطابور عند تسجيل حضورك في الاستقبال.",
+  "liveYourTurn": "حان دورك، تفضل إلى غرفة الطبيب",
+  "liveWithDoctor": "أنت الآن عند الطبيب",
+  "liveFinished": "انتهت الزيارة. نتمنى لك الصحة.",
+  "liveCancelled": "هذا الحجز ملغى.",
+  "liveNoShow": "سُجّل الحجز كغياب.",
+  "livePaused": "الطابور متوقف مؤقتًا، سيُستأنف قريبًا.",
+  "liveClosed": "الطابور مغلق.",
+  "liveModeLive": "تحديث مباشر",
+  "liveModePolling": "يتحدّث كل بضع ثوانٍ",
+  "liveEstimateNote": "الوقت تقديري ويعتمد على مدة الكشف الفعلية."
 }

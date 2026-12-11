@@ -417,4 +417,69 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get statusNoShow => 'لم يحضر';
+
+  @override
+  String get liveTitle => 'متابعة الدور';
+
+  @override
+  String get liveYourNumber => 'رقمك';
+
+  @override
+  String get liveServing => 'الرقم الحالي';
+
+  @override
+  String liveAhead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أمامك $count مريض',
+      many: 'أمامك $count مريضًا',
+      few: 'أمامك $count مرضى',
+      two: 'أمامك مريضان',
+      one: 'أمامك مريض واحد',
+      zero: 'لا أحد أمامك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveNext => 'أنت التالي، استعد';
+
+  @override
+  String liveWait(int min, int max) {
+    return 'الانتظار المتوقع $min–$max دقيقة';
+  }
+
+  @override
+  String get liveNotInLine => 'ستدخل الطابور عند تسجيل حضورك في الاستقبال.';
+
+  @override
+  String get liveYourTurn => 'حان دورك، تفضل إلى غرفة الطبيب';
+
+  @override
+  String get liveWithDoctor => 'أنت الآن عند الطبيب';
+
+  @override
+  String get liveFinished => 'انتهت الزيارة. نتمنى لك الصحة.';
+
+  @override
+  String get liveCancelled => 'هذا الحجز ملغى.';
+
+  @override
+  String get liveNoShow => 'سُجّل الحجز كغياب.';
+
+  @override
+  String get livePaused => 'الطابور متوقف مؤقتًا، سيُستأنف قريبًا.';
+
+  @override
+  String get liveClosed => 'الطابور مغلق.';
+
+  @override
+  String get liveModeLive => 'تحديث مباشر';
+
+  @override
+  String get liveModePolling => 'يتحدّث كل بضع ثوانٍ';
+
+  @override
+  String get liveEstimateNote => 'الوقت تقديري ويعتمد على مدة الكشف الفعلية.';
 }

@@ -804,6 +804,108 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لم يحضر'**
   String get statusNoShow;
+
+  /// No description provided for @liveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة الدور'**
+  String get liveTitle;
+
+  /// No description provided for @liveYourNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقمك'**
+  String get liveYourNumber;
+
+  /// No description provided for @liveServing.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم الحالي'**
+  String get liveServing;
+
+  /// No description provided for @liveAhead.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا أحد أمامك} =1{أمامك مريض واحد} =2{أمامك مريضان} few{أمامك {count} مرضى} many{أمامك {count} مريضًا} other{أمامك {count} مريض}}'**
+  String liveAhead(int count);
+
+  /// No description provided for @liveNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت التالي، استعد'**
+  String get liveNext;
+
+  /// No description provided for @liveWait.
+  ///
+  /// In ar, this message translates to:
+  /// **'الانتظار المتوقع {min}–{max} دقيقة'**
+  String liveWait(int min, int max);
+
+  /// No description provided for @liveNotInLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستدخل الطابور عند تسجيل حضورك في الاستقبال.'**
+  String get liveNotInLine;
+
+  /// No description provided for @liveYourTurn.
+  ///
+  /// In ar, this message translates to:
+  /// **'حان دورك، تفضل إلى غرفة الطبيب'**
+  String get liveYourTurn;
+
+  /// No description provided for @liveWithDoctor.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت الآن عند الطبيب'**
+  String get liveWithDoctor;
+
+  /// No description provided for @liveFinished.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت الزيارة. نتمنى لك الصحة.'**
+  String get liveFinished;
+
+  /// No description provided for @liveCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الحجز ملغى.'**
+  String get liveCancelled;
+
+  /// No description provided for @liveNoShow.
+  ///
+  /// In ar, this message translates to:
+  /// **'سُجّل الحجز كغياب.'**
+  String get liveNoShow;
+
+  /// No description provided for @livePaused.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطابور متوقف مؤقتًا، سيُستأنف قريبًا.'**
+  String get livePaused;
+
+  /// No description provided for @liveClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطابور مغلق.'**
+  String get liveClosed;
+
+  /// No description provided for @liveModeLive.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث مباشر'**
+  String get liveModeLive;
+
+  /// No description provided for @liveModePolling.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتحدّث كل بضع ثوانٍ'**
+  String get liveModePolling;
+
+  /// No description provided for @liveEstimateNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت تقديري ويعتمد على مدة الكشف الفعلية.'**
+  String get liveEstimateNote;
 }
 
 class _AppLocalizationsDelegate

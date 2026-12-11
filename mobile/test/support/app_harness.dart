@@ -8,8 +8,10 @@ import 'package:sehati_patient/app/app.dart';
 import 'package:sehati_patient/app/providers.dart';
 import 'package:sehati_patient/auth/token_store.dart';
 import 'package:sehati_patient/cache/cache_store.dart';
+import 'package:sehati_patient/live/live_position.dart';
 
 import 'fake_backend.dart';
+import 'fake_socket.dart';
 
 const me = {
   'id': 7,
@@ -24,9 +26,17 @@ class Harness {
   final MemoryTokenStore store;
   final cache = MemoryCacheStore();
 
+  /// WebSockets the app opened; by default they fail, so the app polls.
+  final sockets = <Uri>[];
+  LiveSocket Function(Uri uri) socket = (_) => FailingSocket();
+
   List<Override> get overrides => [
     tokenStoreProvider.overrideWithValue(store),
     cacheStoreProvider.overrideWithValue(cache),
+    socketConnectorProvider.overrideWithValue((uri) {
+      sockets.add(uri);
+      return socket(uri);
+    }),
     apiClientProvider.overrideWith(
       (ref) =>
           ApiClient(baseUrl: 'http://test', tokens: store, adapter: backend),

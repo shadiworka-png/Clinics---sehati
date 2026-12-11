@@ -49,6 +49,16 @@ void main() {
     );
     h.backend.reply('GET me/', 200, me);
     h.backend.reply('GET specialties/', 200, specialties);
+    h.backend.reply('POST ws-ticket/', 200, {'ticket': 't'});
+    h.backend.reply('GET appointments/41/live/', 200, {
+      'queue_status': 'open',
+      'status': 'booked',
+      'queue_number': 13,
+      'serving_number': 10,
+      'ahead': 2,
+      'wait_min': 10,
+      'wait_max': 20,
+    });
     h.backend.reply('GET public/doctors/7/', 200, doctorProfile);
     h.backend.reply('GET public/doctors/7/slots/', 200, {
       'date': isoDate(todayInAden()),
@@ -244,6 +254,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('appointment-41')));
     await tester.pumpAndSettle();
+    await scrollTo(tester, find.byKey(const Key('cancel-booking')));
     await tester.tap(find.byKey(const Key('cancel-booking')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('cancel-yes')));
