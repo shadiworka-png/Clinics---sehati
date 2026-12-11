@@ -78,7 +78,7 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000          # Android e
 flutter build apk --release --split-per-abi --dart-define=API_BASE_URL=https://api.example.org
 ```
 
-Sign in as the patient `700000050`, find "د. أنور ناجي الأغبري", join today's queue for the child, then press "التالي" on the web front desk (receptionist `700000030`) and watch the app. Push notifications need the owner's Firebase project; add `--dart-define=FIREBASE_API_KEY=… FIREBASE_APP_ID=… FIREBASE_PROJECT_ID=… FIREBASE_SENDER_ID=…` to the build and set `FCM_PROJECT_ID` and `FCM_CREDENTIALS_JSON` on the backend. Without them the app works and notifications go by SMS.
+Sign in as the patient `700000050`, find "د. أنور ناجي الأغبري", join today's queue for the child, then press "التالي" on the web front desk (receptionist `700000030`) and watch the app. Push notifications need the owner's Firebase project; add `--dart-define=FIREBASE_API_KEY=… FIREBASE_APP_ID=… FIREBASE_PROJECT_ID=… FIREBASE_SENDER_ID=…` to the build (CI takes them from the repository secrets of the same names) and set `FCM_PROJECT_ID` and `FCM_CREDENTIALS_JSON` on the backend. Without them the app works and notifications go by SMS.
 
 ## Run without Docker
 
