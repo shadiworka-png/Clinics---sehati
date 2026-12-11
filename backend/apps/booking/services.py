@@ -1,8 +1,9 @@
 """Booking rules. Views stay thin; every rule lives here so the desk and the app share it."""
 
 from datetime import date, datetime, time, timedelta
+from typing import Any
 
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, models, transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
@@ -180,3 +181,55 @@ def _cancel(appointment: Appointment, user: User, reason: str) -> Appointment:
 def patients_managed_by(user: User) -> list[Patient]:
     """The user's own patient profile plus their dependents."""
     return list(Patient.objects.filter(user=user)) + list(Patient.objects.filter(manager=user))
+
+
+def resolve_desk_patient(facility: Facility, data: dict[str, Any]) -> Patient:
+    """Find or register the patient the front desk is booking for.
+
+    1. A known patient id: only one this facility registered or has seen before.
+    2. A phone that belongs to a Sehati account: the account holder or one of their family
+       members whose name matches, so the booking shows in their account and they get the
+       notifications. Families often share one phone, so the name decides who it is.
+    3. A patient this facility registered earlier with the same phone and name.
+    4. Otherwise a new facility patient (duplicate detection from Phase 1 applies).
+    """
+    from apps.core.text import normalize_arabic
+    from apps.patients.duplicates import flag_duplicates
+
+    patient_id = data.get("patient")
+    if patient_id:
+        known = Patient.objects.filter(pk=patient_id).filter(
+            models.Q(registered_by_facility=facility) | models.Q(appointments__facility=facility)
+        )
+        found = known.distinct().first()
+        if found is None:
+            raise BookingError("المريض غير موجود في سجلات المنشأة", "patient_not_found")
+        return found
+
+    name = str(data["full_name"])
+    wanted = normalize_arabic(name)
+    phone = str(data.get("phone") or "")
+    if phone:
+        account = User.objects.filter(phone=phone, is_active=True).first()
+        if account is not None:
+            for candidate in patients_managed_by(account):
+                if candidate.name_normalized == wanted:
+                    return candidate
+        earlier = Patient.objects.filter(
+            registered_by_facility=facility, phone=phone, name_normalized=wanted
+        ).first()
+        if earlier is not None:
+            return earlier
+    if not data.get("date_of_birth") or not data.get("sex"):
+        raise BookingError(
+            "مريض جديد: أدخل تاريخ الميلاد والجنس لتسجيله", "patient_details_required"
+        )
+    patient = Patient.objects.create(
+        full_name=name,
+        phone=phone,
+        date_of_birth=data["date_of_birth"],
+        sex=data["sex"],
+        registered_by_facility=facility,
+    )
+    flag_duplicates(patient)
+    return patient

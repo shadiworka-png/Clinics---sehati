@@ -4,7 +4,10 @@ from typing import Any
 from django.utils import timezone
 from rest_framework import serializers
 
-from .models import Appointment, FacilityPolicy
+from apps.accounts.serializers import PhoneField
+from apps.patients.models import Patient
+
+from .models import Appointment, DoctorQueue, FacilityPolicy
 from .services import starts_at
 
 
@@ -36,16 +39,78 @@ class SlotQuerySerializer(serializers.Serializer[Any]):
 
 
 class BookSerializer(serializers.Serializer[Any]):
+    kind = serializers.ChoiceField(choices=Appointment.Kind.choices, default="scheduled")
     doctor = serializers.IntegerField(min_value=1)
     service = serializers.IntegerField(required=False, min_value=1, allow_null=True)
-    date = serializers.DateField()
-    slot_start = serializers.TimeField()
+    date = serializers.DateField(required=False, help_text="Required for a scheduled visit.")
+    slot_start = serializers.TimeField(required=False, help_text="Required for a scheduled visit.")
     patient = serializers.IntegerField(
         required=False, min_value=1, allow_null=True, help_text="Omit to book for yourself."
     )
     source = serializers.ChoiceField(  # type: ignore[assignment]
         choices=[Appointment.Source.APP, Appointment.Source.WEB], default=Appointment.Source.WEB
     )
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        require_slot(attrs)
+        return attrs
+
+
+def require_slot(data: dict[str, Any]) -> None:
+    if data["kind"] == Appointment.Kind.SCHEDULED:
+        missing = {
+            name: ["هذا الحقل مطلوب للموعد المحدد"]
+            for name in ("date", "slot_start")
+            if not data.get(name)
+        }
+        if missing:
+            raise serializers.ValidationError(missing)
+
+
+class DeskBookSerializer(serializers.Serializer[Any]):
+    """Front desk books for a walk-in, phone or WhatsApp patient."""
+
+    kind = serializers.ChoiceField(choices=Appointment.Kind.choices)
+    doctor = serializers.IntegerField(min_value=1)
+    service = serializers.IntegerField(required=False, min_value=1, allow_null=True)
+    date = serializers.DateField(required=False)
+    slot_start = serializers.TimeField(required=False)
+    source = serializers.ChoiceField(  # type: ignore[assignment]
+        choices=[Appointment.Source.DESK, Appointment.Source.PHONE, Appointment.Source.WHATSAPP]
+    )
+    patient = serializers.IntegerField(required=False, min_value=1, help_text="Known patient id.")
+    phone = PhoneField(max_length=20, required=False, allow_blank=True)
+    full_name = serializers.CharField(required=False, max_length=150)
+    date_of_birth = serializers.DateField(required=False)
+    sex = serializers.ChoiceField(choices=Patient.Sex.choices, required=False)
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        require_slot(attrs)
+        if not attrs.get("patient") and not attrs.get("full_name"):
+            raise serializers.ValidationError({"full_name": ["أدخل اسم المريض"]})
+        return attrs
+
+
+class QueueStatusSerializer(serializers.Serializer[Any]):
+    status = serializers.ChoiceField(choices=DoctorQueue.Status.choices)
+
+
+class NextSerializer(serializers.Serializer[Any]):
+    expected_current = serializers.IntegerField(
+        required=False,
+        allow_null=True,
+        help_text="Appointment the screen shows as current; protects against a double tap.",
+    )
+
+
+class PositionSerializer(serializers.Serializer[Any]):
+    queue_status = serializers.CharField()
+    status = serializers.CharField()
+    queue_number = serializers.IntegerField(allow_null=True)
+    serving_number = serializers.IntegerField(allow_null=True)
+    ahead = serializers.IntegerField(allow_null=True)
+    wait_min = serializers.IntegerField(allow_null=True)
+    wait_max = serializers.IntegerField(allow_null=True)
 
 
 class CancelSerializer(serializers.Serializer[Any]):
@@ -104,3 +169,51 @@ class AppointmentSerializer(serializers.ModelSerializer[Appointment]):
             return True
         policy = FacilityPolicy.for_facility(obj.facility)
         return timezone.now() <= begins - timedelta(minutes=policy.cancel_cutoff_minutes)
+
+
+class QueueEntrySerializer(serializers.ModelSerializer[Appointment]):
+    """A line in the front-desk queue screen."""
+
+    patient = serializers.SerializerMethodField()
+    slot_start = serializers.TimeField(format="%H:%M", read_only=True)
+
+    class Meta:
+        model = Appointment
+        fields = (
+            "id",
+            "kind",
+            "status",
+            "queue_number",
+            "slot_start",
+            "source",
+            "patient",
+            "checked_in_at",
+            "called_at",
+            "queue_key",
+        )
+        read_only_fields = fields
+
+    def get_patient(self, obj: Appointment) -> dict[str, Any]:
+        return {
+            "id": obj.patient_id,
+            "full_name": obj.patient.full_name,
+            "phone": obj.patient.phone,
+        }
+
+
+class DoctorQueueSerializer(serializers.ModelSerializer[DoctorQueue]):
+    doctor_name = serializers.CharField(source="doctor.user.full_name", read_only=True)
+
+    class Meta:
+        model = DoctorQueue
+        fields = (
+            "id",
+            "doctor",
+            "doctor_name",
+            "date",
+            "status",
+            "current",
+            "last_number",
+            "version",
+        )
+        read_only_fields = fields

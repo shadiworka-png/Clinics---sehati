@@ -29,6 +29,9 @@ def _clean_cache_and_outbox() -> Iterator[None]:
 def concurrent_db(transactional_db: None) -> Iterator[None]:
     """Real commits, for tests that race several connections.
 
+    Use with `@pytest.mark.django_db(transaction=True, serialized_rollback=True)` so the
+    reference data seeded by migrations (districts, specialties) is restored afterwards.
+
     Transactional tests end by truncating every table, which the append-only audit table
     refuses. The trigger is switched off for that flush only; `pytest_runtest_teardown` below
     switches it back on once the flush is done.

@@ -1,8 +1,12 @@
+from datetime import date
+from typing import Any
+
+from django.db import transaction
 from django.db.models import Q, QuerySet
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework import generics, status
+from rest_framework import generics, serializers, status
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -12,15 +16,20 @@ from apps.access.permissions import FacilityRolePermission, current_user, get_fa
 from apps.audit.models import AuditLog
 from apps.audit.service import record
 from apps.patients.models import Patient
-from apps.staff.models import Role
+from apps.staff.models import Role, StaffMembership
 
-from . import services, slots
-from .models import Appointment, FacilityPolicy
+from . import queue, services, slots
+from .models import Appointment, DoctorQueue, FacilityPolicy
 from .serializers import (
     AppointmentSerializer,
     BookSerializer,
     CancelSerializer,
+    DeskBookSerializer,
+    DoctorQueueSerializer,
+    NextSerializer,
     PolicySerializer,
+    PositionSerializer,
+    QueueEntrySerializer,
     SlotQuerySerializer,
     SlotSerializer,
 )
@@ -80,17 +89,26 @@ class AppointmentCreate(APIView):
         data = body.validated_data
         patient = _managed_patient(services.patients_managed_by(user), data.get("patient"))
         doctor = services.bookable_doctor(data["doctor"])
-        service = services.service_for(doctor, data.get("service"))
-        appointment = services.book_slot(
-            patient=patient,
-            doctor=doctor,
-            service=service,
-            day=data["date"],
-            start=data["slot_start"],
-            source=data["source"],
-            booked_by=user,
-            online=True,
-        )
+        if data["kind"] == Appointment.Kind.QUEUE:
+            appointment = queue.join(
+                patient=patient,
+                doctor=doctor,
+                service_id=data.get("service"),
+                source=data["source"],
+                by=user,
+                online=True,
+            )
+        else:
+            appointment = services.book_slot(
+                patient=patient,
+                doctor=doctor,
+                service=services.service_for(doctor, data.get("service")),
+                day=data["date"],
+                start=data["slot_start"],
+                source=data["source"],
+                booked_by=user,
+                online=True,
+            )
         record(
             AuditLog.Action.CREATE,
             request=request,
@@ -184,3 +202,225 @@ class FacilityPolicyView(APIView):
             changes=dict(body.validated_data),
         )
         return Response(PolicySerializer(saved).data)
+
+
+class AppointmentLive(APIView):
+    """Where the patient stands in the line and the expected wait."""
+
+    @extend_schema(responses={200: PositionSerializer})
+    def get(self, request: Request, pk: int) -> Response:
+        appointment = get_object_or_404(_my_appointments(request), pk=pk)
+        return Response(PositionSerializer(queue.position(appointment)).data)
+
+
+# --- Front desk ------------------------------------------------------------------------------
+
+FRONT_DESK = (Role.OWNER, Role.RECEPTIONIST)
+
+
+def _day(request: Request) -> date:
+    raw = request.query_params.get("date")
+    if not raw:
+        return timezone.localdate()
+    field = serializers.DateField()
+    return field.to_internal_value(raw)
+
+
+def _queue_payload(doctor: StaffMembership, day: date) -> dict[str, Any]:
+    q = queue.get_queue(doctor, day)
+    entries = (
+        Appointment.objects.filter(doctor=doctor, date=day)
+        .select_related("patient")
+        .order_by("queue_key", "slot_start", "id")
+    )
+    return {
+        "queue": DoctorQueueSerializer(q).data,
+        "entries": QueueEntrySerializer(entries, many=True).data,
+    }
+
+
+class FacilityQueues(APIView):
+    """Every doctor's line for a day (today by default)."""
+
+    permission_classes = (FacilityRolePermission,)
+    facility_roles = {"GET": FRONT_DESK}
+
+    @extend_schema(parameters=[OpenApiParameter("date", str)], responses={200: dict})
+    def get(self, request: Request, facility_pk: int) -> Response:
+        facility = get_facility(self)
+        day = _day(request)
+        doctors = StaffMembership.objects.filter(
+            facility=facility, role=Role.DOCTOR, is_active=True
+        ).select_related("user")
+        payload = [_queue_payload(d, day) for d in doctors]
+        record(
+            AuditLog.Action.READ,
+            request=request,
+            facility_id=facility.pk,
+            resource="queues",
+            date=day.isoformat(),
+            appointments=sum(len(p["entries"]) for p in payload),
+        )
+        return Response({"date": day, "queues": payload})
+
+
+class DoctorOwnQueue(APIView):
+    """A doctor sees their own line (read-only in Phase 2); the front desk sees any doctor's."""
+
+    permission_classes = (FacilityRolePermission,)
+    facility_roles = {"GET": (*FRONT_DESK, Role.DOCTOR)}
+
+    @extend_schema(parameters=[OpenApiParameter("date", str)], responses={200: dict})
+    def get(self, request: Request, facility_pk: int, pk: int) -> Response:
+        facility = get_facility(self)
+        doctor = get_object_or_404(
+            StaffMembership, pk=pk, facility=facility, role=Role.DOCTOR, is_active=True
+        )
+        roles = self.request_roles  # type: ignore[attr-defined]
+        if not roles & set(FRONT_DESK) and doctor.user_id != request.user.pk:
+            return Response(status=status.HTTP_403_FORBIDDEN)
+        day = _day(request)
+        payload = _queue_payload(doctor, day)
+        record(
+            AuditLog.Action.READ,
+            request=request,
+            target=doctor,
+            facility_id=facility.pk,
+            resource="queue",
+            date=day.isoformat(),
+        )
+        return Response(payload)
+
+
+class FacilityAppointments(APIView):
+    """Front desk books on behalf of walk-in, phone and WhatsApp patients."""
+
+    permission_classes = (FacilityRolePermission,)
+    facility_roles = {"POST": FRONT_DESK}
+
+    @extend_schema(request=DeskBookSerializer, responses={201: AppointmentSerializer})
+    def post(self, request: Request, facility_pk: int) -> Response:
+        facility = get_facility(self)
+        user = current_user(request)
+        body = DeskBookSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        data = body.validated_data
+        doctor = services.bookable_doctor(data["doctor"])
+        if doctor.facility_id != facility.pk:
+            raise services.BookingError("الطبيب لا يعمل في هذه المنشأة", "doctor_unavailable")
+        with transaction.atomic():
+            patient = services.resolve_desk_patient(facility, data)
+            if data["kind"] == Appointment.Kind.QUEUE:
+                appointment = queue.join(
+                    patient=patient,
+                    doctor=doctor,
+                    service_id=data.get("service"),
+                    source=data["source"],
+                    by=user,
+                    online=False,
+                )
+            else:
+                appointment = services.book_slot(
+                    patient=patient,
+                    doctor=doctor,
+                    service=services.service_for(doctor, data.get("service")),
+                    day=data["date"],
+                    start=data["slot_start"],
+                    source=data["source"],
+                    booked_by=user,
+                    online=False,
+                )
+            record(
+                AuditLog.Action.CREATE,
+                request=request,
+                target=appointment,
+                facility_id=facility.pk,
+                patient_id=patient.pk,
+                source=data["source"],
+            )
+        return Response(AppointmentSerializer(appointment).data, status=status.HTTP_201_CREATED)
+
+
+class FacilityAppointmentAction(APIView):
+    """check-in, call, start, done, no-show and cancel on one appointment."""
+
+    permission_classes = (FacilityRolePermission,)
+    facility_roles = {"POST": FRONT_DESK}
+    action: str = ""
+
+    ACTIONS = {
+        "check_in": queue.check_in,
+        "call": queue.call,
+        "start": queue.start,
+        "done": queue.done,
+        "no_show": queue.no_show,
+    }
+
+    @extend_schema(request=CancelSerializer, responses={200: AppointmentSerializer})
+    def post(self, request: Request, facility_pk: int, pk: int) -> Response:
+        facility = get_facility(self)
+        user = current_user(request)
+        appointment = get_object_or_404(Appointment, pk=pk, facility=facility)
+        if self.action == "cancel":
+            body = CancelSerializer(data=request.data)
+            body.is_valid(raise_exception=True)
+            updated = queue.desk_cancel(appointment, user, body.validated_data.get("reason", ""))
+        else:
+            updated = self.ACTIONS[self.action](appointment, user)
+        record(
+            AuditLog.Action.UPDATE,
+            request=request,
+            target=updated,
+            facility_id=facility.pk,
+            patient_id=updated.patient_id,
+            event=f"appointment.{self.action}",
+        )
+        return Response(AppointmentSerializer(updated).data)
+
+
+class QueueNext(APIView):
+    """The big "التالي" button."""
+
+    permission_classes = (FacilityRolePermission,)
+    facility_roles = {"POST": FRONT_DESK}
+
+    @extend_schema(request=NextSerializer, responses={200: dict})
+    def post(self, request: Request, facility_pk: int, pk: int) -> Response:
+        facility = get_facility(self)
+        q = get_object_or_404(DoctorQueue, pk=pk, facility=facility)
+        body = NextSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        called = queue.next_patient(
+            q,
+            current_user(request),
+            expected_current=body.validated_data.get("expected_current", queue.UNSET),
+        )
+        record(
+            AuditLog.Action.UPDATE,
+            request=request,
+            target=q,
+            facility_id=facility.pk,
+            event="queue.next",
+            called=called.pk if called else None,
+        )
+        return Response(_queue_payload(q.doctor, q.date))
+
+
+class QueueSetStatus(APIView):
+    permission_classes = (FacilityRolePermission,)
+    facility_roles = {"POST": FRONT_DESK}
+    status_value: str = ""
+
+    @extend_schema(request=None, responses={200: DoctorQueueSerializer})
+    def post(self, request: Request, facility_pk: int, pk: int) -> Response:
+        facility = get_facility(self)
+        q = get_object_or_404(DoctorQueue, pk=pk, facility=facility)
+        updated = queue.set_status(q, self.status_value, current_user(request))
+        record(
+            AuditLog.Action.UPDATE,
+            request=request,
+            target=updated,
+            facility_id=facility.pk,
+            event=f"queue.{self.status_value}",
+        )
+        return Response(DoctorQueueSerializer(updated).data)

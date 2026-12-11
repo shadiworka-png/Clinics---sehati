@@ -119,6 +119,9 @@ ENDPOINTS = [
     ),
     E("GET", f"{FAC}/policy/", {"owner", "receptionist"}),
     E("PUT", f"{FAC}/policy/", {"owner"}, lambda: {"booking_window_days": 10}),
+    E("GET", f"{FAC}/queues/", {"owner", "receptionist"}),
+    E("POST", f"{FAC}/appointments/", {"owner", "receptionist"}),
+    E("GET", f"{FAC}/doctors/{{doc}}/queue/", {"owner", "receptionist", "doctor"}),
     E("POST", "/api/v1/appointments/", EVERYONE_SIGNED_IN),
     E("GET", "/api/v1/me/appointments/", EVERYONE_SIGNED_IN),
     E("GET", "/api/v1/admin/facilities/", {"admin"}),
@@ -200,6 +203,17 @@ def test_every_v1_route_is_in_the_matrix() -> None:
         "api/v1/public/doctors/<int:pk>/slots/",
         "api/v1/appointments/<int:pk>/",
         "api/v1/appointments/<int:pk>/cancel/",
+        "api/v1/appointments/<int:pk>/live/",
+        # Queue and appointment actions need real queue/appointment ids:
+        # apps/booking/tests/test_queue.py (incl. cross-facility 404s).
+        "api/v1/facilities/<int:facility_pk>/queues/<int:pk>/next/",
+        "api/v1/facilities/<int:facility_pk>/queues/<int:pk>/open/",
+        "api/v1/facilities/<int:facility_pk>/queues/<int:pk>/pause/",
+        "api/v1/facilities/<int:facility_pk>/queues/<int:pk>/close/",
+        *(
+            f"api/v1/facilities/<int:facility_pk>/appointments/<int:pk>/{verb}/"
+            for verb in ("check-in", "call", "start", "done", "no-show", "cancel")
+        ),
     }
     missing = routes - covered_paths - covered_elsewhere
     assert not missing, f"Add these routes to the permission matrix: {sorted(missing)}"

@@ -108,6 +108,9 @@ class Appointment(models.Model):
     finished_at = models.DateTimeField(null=True, blank=True)
     cancelled_at = models.DateTimeField(null=True, blank=True)
     client_op_id = models.UUIDField(null=True, blank=True, unique=True)
+    # Place in the doctor's line for the day; set when the patient enters the line (on joining
+    # today's queue, or on check-in for a scheduled visit). Lower goes first.
+    queue_key = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering: ClassVar[list[str]] = ["date", "slot_start", "queue_number", "id"]
@@ -153,3 +156,68 @@ class Appointment(models.Model):
     @property
     def is_active(self) -> bool:
         return self.status in self.ACTIVE
+
+
+class DoctorQueue(models.Model):
+    """One line per doctor per facility per day."""
+
+    class Status(models.TextChoices):
+        OPEN = "open", "مفتوح"
+        PAUSED = "paused", "متوقف مؤقتًا"
+        CLOSED = "closed", "مغلق"
+
+    facility = models.ForeignKey(Facility, on_delete=models.CASCADE, related_name="queues")
+    doctor = models.ForeignKey(StaffMembership, on_delete=models.CASCADE, related_name="queues")
+    date = models.DateField()
+    status = models.CharField(max_length=8, choices=Status.choices, default=Status.OPEN)
+    last_number = models.PositiveIntegerField(default=0)
+    current = models.ForeignKey(
+        Appointment, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    version = models.PositiveIntegerField(default=0, help_text="Bumped on every change (ETag).")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering: ClassVar[list[str]] = ["date", "doctor_id"]
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(fields=["doctor", "date"], name="one_queue_per_doctor_day")
+        ]
+
+    def __str__(self) -> str:
+        return f"queue {self.doctor_id} {self.date}"
+
+
+class QueueEvent(models.Model):
+    """History of every queue action; also makes offline sync idempotent (client_op_id)."""
+
+    class Action(models.TextChoices):
+        BOOK = "book", "حجز"
+        JOIN = "join", "انضمام للطابور"
+        CHECK_IN = "check_in", "تسجيل حضور"
+        CALL = "call", "نداء"
+        START = "start", "بدء الكشف"
+        DONE = "done", "انتهاء"
+        NO_SHOW = "no_show", "غياب"
+        CANCEL = "cancel", "إلغاء"
+        OPEN = "open", "فتح الطابور"
+        PAUSE = "pause", "إيقاف مؤقت"
+        CLOSE = "close", "إغلاق الطابور"
+
+    queue = models.ForeignKey(DoctorQueue, on_delete=models.CASCADE, related_name="events")
+    appointment = models.ForeignKey(
+        Appointment, null=True, blank=True, on_delete=models.CASCADE, related_name="events"
+    )
+    action = models.CharField(max_length=10, choices=Action.choices)
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.PROTECT, related_name="+"
+    )
+    at = models.DateTimeField()
+    recorded_at = models.DateTimeField(auto_now_add=True)
+    device_id = models.CharField(max_length=64, blank=True)
+    client_op_id = models.UUIDField(null=True, blank=True, unique=True)
+
+    class Meta:
+        ordering: ClassVar[list[str]] = ["at", "id"]
+
+    def __str__(self) -> str:
+        return f"{self.action} {self.appointment_id}"

@@ -394,6 +394,7 @@ def test_policy_defaults_and_owner_update(clinic: Facility) -> None:
 # --- Concurrency -----------------------------------------------------------------------------
 
 
+@pytest.mark.django_db(transaction=True, serialized_rollback=True)
 @pytest.mark.usefixtures("concurrent_db")
 def test_concurrent_bookings_of_one_slot_only_one_wins() -> None:
     clinic = make_facility()

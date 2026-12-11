@@ -23,6 +23,33 @@ facility_routes = [
     path("doctors/<int:pk>/hours/", staff.DoctorHours.as_view(), name="facility-doctor-hours"),
     path("patients/", pat.FacilityPatients.as_view(), name="facility-patients"),
     path("policy/", booking.FacilityPolicyView.as_view(), name="facility-policy"),
+    path("queues/", booking.FacilityQueues.as_view(), name="facility-queues"),
+    path("queues/<int:pk>/next/", booking.QueueNext.as_view(), name="queue-next"),
+    *[
+        path(
+            f"queues/<int:pk>/{verb}/",
+            booking.QueueSetStatus.as_view(status_value=value),
+            name=f"queue-{verb}",
+        )
+        for verb, value in (("open", "open"), ("pause", "paused"), ("close", "closed"))
+    ],
+    path("doctors/<int:pk>/queue/", booking.DoctorOwnQueue.as_view(), name="doctor-queue"),
+    path("appointments/", booking.FacilityAppointments.as_view(), name="facility-appointments"),
+    *[
+        path(
+            f"appointments/<int:pk>/{verb}/",
+            booking.FacilityAppointmentAction.as_view(action=action),
+            name=f"facility-appointment-{verb}",
+        )
+        for verb, action in (
+            ("check-in", "check_in"),
+            ("call", "call"),
+            ("start", "start"),
+            ("done", "done"),
+            ("no-show", "no_show"),
+            ("cancel", "cancel"),
+        )
+    ],
 ]
 
 admin_routes = [
@@ -78,6 +105,7 @@ urlpatterns = [
         booking.AppointmentCancel.as_view(),
         name="appointment-cancel",
     ),
+    path("appointments/<int:pk>/live/", booking.AppointmentLive.as_view(), name="appointment-live"),
     path("me/appointments/", booking.MyAppointments.as_view(), name="my-appointments"),
     path("specialties/", fac.SpecialtyList.as_view(), name="specialties"),
     path("me/patient/", pat.MyPatientProfile.as_view(), name="my-patient"),
