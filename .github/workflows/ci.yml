@@ -139,6 +139,44 @@ jobs:
         if: failure()
         run: tail -n 100 /tmp/django.log /tmp/next.log
 
+  mobile:
+    name: Mobile (analyze, tests, APK size)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.3"
+          channel: stable
+          cache: true
+      - run: flutter config --no-analytics
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
+      - name: Build release APKs (one per phone type)
+        run: flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
+      - name: Each APK must stay under 20 MB (SPEC Phase 3)
+        run: |
+          limit=$((20 * 1024 * 1024))
+          for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
+            size=$(stat -c %s "$apk")
+            echo "$(basename "$apk"): $((size / 1024)) KB"
+            if [ "$size" -ge "$limit" ]; then echo "::error::$apk is over 20 MB"; exit 1; fi
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sehati-apks
+          path: mobile/build/app/outputs/flutter-apk/app-*-release.apk
+          retention-days: 14
+
   docker:
     name: Docker images build
     runs-on: ubuntu-latest
