@@ -46,6 +46,14 @@ android {
         }
     }
 
+    // Compress native libraries inside the APK: a much smaller download on slow networks,
+    // at the cost of unpacking them once on install.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             // Without a release key (local builds, CI checks) fall back to the debug key.

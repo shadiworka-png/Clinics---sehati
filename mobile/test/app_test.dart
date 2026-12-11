@@ -1,17 +1,12 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sehati_patient/app/app.dart';
 import 'package:sehati_patient/app/theme.dart';
 
-void main() {
-  Future<void> pumpApp(WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: SehatiApp()));
-    await tester.pumpAndSettle();
-  }
+import 'support/app_harness.dart';
 
+void main() {
   testWidgets('app is Arabic and right-to-left', (tester) async {
-    await pumpApp(tester);
+    await Harness().pump(tester);
     expect(find.text('صحتي'), findsWidgets);
     final context = tester.element(find.byType(Scaffold));
     expect(Directionality.of(context), TextDirection.rtl);
@@ -19,7 +14,7 @@ void main() {
   });
 
   testWidgets('uses the Arabic font from the web design', (tester) async {
-    await pumpApp(tester);
+    await Harness().pump(tester);
     final context = tester.element(find.byType(Scaffold));
     expect(Theme.of(context).textTheme.bodyMedium?.fontFamily, fontFamily);
   });
@@ -30,7 +25,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 1.5;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await pumpApp(tester);
+    await Harness().pump(tester);
     expect(tester.takeException(), isNull);
   });
 }

@@ -115,11 +115,173 @@ abstract class AppLocalizations {
   /// **'ابحث عن طبيب، احجز موعدك، وتابع دورك في الطابور من هاتفك.'**
   String get homeBody;
 
+  /// No description provided for @homeGreeting.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا {name}'**
+  String homeGreeting(String name);
+
   /// No description provided for @comingSoon.
   ///
   /// In ar, this message translates to:
   /// **'قريبًا'**
   String get comingSoon;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ. حاول مرة أخرى.'**
+  String get errorGeneric;
+
+  /// No description provided for @errorOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال بالإنترنت. تأكد من الشبكة وحاول مجددًا.'**
+  String get errorOffline;
+
+  /// No description provided for @retry.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get retry;
+
+  /// No description provided for @loginButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get loginButton;
+
+  /// No description provided for @logoutButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج'**
+  String get logoutButton;
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول إلى صحتي'**
+  String get loginTitle;
+
+  /// No description provided for @loginIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم جوالك وسنرسل لك رمز دخول برسالة نصية.'**
+  String get loginIntro;
+
+  /// No description provided for @phoneLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الجوال'**
+  String get phoneLabel;
+
+  /// No description provided for @phoneHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: 777123456'**
+  String get phoneHint;
+
+  /// No description provided for @phoneInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم جوال يمني من 9 أرقام يبدأ بـ 7'**
+  String get phoneInvalid;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل رمز الدخول'**
+  String get sendCode;
+
+  /// No description provided for @codeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز الدخول'**
+  String get codeLabel;
+
+  /// No description provided for @codeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسلنا رمزًا من 6 أرقام إلى {phone}'**
+  String codeHint(String phone);
+
+  /// No description provided for @verify.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخول'**
+  String get verify;
+
+  /// No description provided for @changePhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الرقم'**
+  String get changePhone;
+
+  /// No description provided for @resend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة إرسال الرمز'**
+  String get resend;
+
+  /// No description provided for @resendIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة الإرسال بعد {seconds} ثانية'**
+  String resendIn(int seconds);
+
+  /// No description provided for @codeResent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسلنا رمزًا جديدًا'**
+  String get codeResent;
+
+  /// No description provided for @nameTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما اسمك؟'**
+  String get nameTitle;
+
+  /// No description provided for @nameIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسمك الكامل كما في البطاقة، ليظهر للعيادة عند الحجز.'**
+  String get nameIntro;
+
+  /// No description provided for @nameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الكامل'**
+  String get nameLabel;
+
+  /// No description provided for @nameRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسمك الكامل'**
+  String get nameRequired;
+
+  /// No description provided for @continueButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get continueButton;
+
+  /// No description provided for @staffAccountTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الحساب لإدارة منشأة'**
+  String get staffAccountTitle;
+
+  /// No description provided for @staffAccountBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابات المدراء وأصحاب المنشآت تُستخدم من لوحة التحكم على الموقع. تطبيق صحتي مخصص للمرضى.'**
+  String get staffAccountBody;
+
+  /// No description provided for @backButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get backButton;
 }
 
 class _AppLocalizationsDelegate
