@@ -335,7 +335,10 @@ jobs:
         with:
           python-version: "3.12"
           enable-cache: true
-      - run: sudo apt-get install -y -q age postgresql-client
+      - name: age, and PostgreSQL 16 client tools to match the server
+        run: |
+          sudo apt-get install -y -q age postgresql-client-16
+          echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
       - name: Throwaway keys for this run
         run: |
           echo "FIELD_ENCRYPTION_KEYS=$(python3 -c 'import base64,os;print(base64.urlsafe_b64encode(os.urandom(32)).decode())')" >> "$GITHUB_ENV"

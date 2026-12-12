@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import ar from "../messages/ar.json";
-import { BACKEND_DIR, lastSmsCode, makeXlsx, manage, uniquePhone } from "./helpers";
+import { BACKEND_DIR, lastSmsCode, makeXlsx, manage, uniquePhone, openRecord } from "./helpers";
 
 /**
  * Phase 6 "done when": a doctor prescribes from a saved template, the patient sees pharmacies
@@ -131,7 +131,7 @@ test("pharmacist uploads stock from Excel", async ({ page }) => {
 
 test("patient sees the code and pharmacies with the medicines", async ({ browser }) => {
   const { context, page } = await as(browser, STATE.patient);
-  await page.goto("/record");
+  await openRecord(page);
   await page.getByRole("tab", { name: ar.record.tabs.rx }).click();
   await expect(page.getByTestId("rx-code").first()).toHaveText(rxCode);
   await page.getByTestId("find-pharmacy").first().click();
@@ -181,7 +181,7 @@ test("pharmacist dispenses part, then the rest; a third time is refused", async 
 
 test("patient sees it dispensed and the pharmacy in the access log", async ({ browser }) => {
   const { context, page } = await as(browser, STATE.patient);
-  await page.goto("/record");
+  await openRecord(page);
   await page.getByRole("tab", { name: ar.record.tabs.rx }).click();
   const rx = page.getByTestId("prescription").first();
   await expect(rx.getByTestId("rx-status")).toHaveText(ar.rx.status.dispensed);

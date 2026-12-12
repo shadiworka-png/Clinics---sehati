@@ -1,11 +1,13 @@
 import { expect, test } from "@playwright/test";
 import ar from "../messages/ar.json";
-import { lastSmsCode, manage, openRecord, uniquePhone } from "./helpers";
+import { BACKEND_DIR, lastSmsCode, manage, openRecord, uniquePhone } from "./helpers";
 
 /**
  * Phase 8: terms and privacy pages, accepting them at sign-in, asking again after a new
  * version, and the record-sharing explainer before the first look at the record.
  */
+
+test.skip(!BACKEND_DIR, "full-stack test: set E2E_BACKEND_DIR");
 
 const user = uniquePhone();
 
