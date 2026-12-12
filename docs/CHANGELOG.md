@@ -2,6 +2,26 @@
 
 All notable changes to Sehati are recorded here, by phase.
 
+## Phase 6: E-prescriptions and pharmacies (built under the owner's standing approval, 2026-12-12)
+
+### Added
+- Pharmacy (`apps/pharmacy`): drug catalog with a starter list of 137 common medicines (WHO essential medicines; generic and Arabic names, form, strength, common trade names in English and Arabic), admin-editable; spelling-tolerant search, also by trade name ("بنادول").
+- Stock: each pharmacy marks medicines as available, limited or unavailable, by hand or by downloading its Excel sheet, filling it and uploading it back (bad rows are listed by row number).
+- Prescriptions: a doctor prescribes for a patient seen today (dose, frequency, duration, quantity, instructions, note), from scratch or from a saved template; the patient gets an 8-character code by SMS and push; valid 30 days (daily expiry task); the doctor can cancel while something is still due.
+- Dispensing: the pharmacist finds the prescription by code and the last 4 digits of the phone, then hands over all or part of it; the rest can be given later at the same or another pharmacy. Never more than is due, never twice (row locks, tested with two pharmacists at once).
+- Patient: "الوصفات" tab with the code, what was dispensed where, and pharmacies that report having the medicines (most complete first, with when they last updated).
+- Record: prescriptions appear in the patient's record and the doctor's view; every prescription read and change is in "who viewed my record".
+- Web: pharmacy dashboard (`/pharmacy/{id}`: dispense, stock, history), prescription form with templates on the doctor's visit screen, patient tab.
+- App: "الوصفات" tab behind the app lock with the code and pharmacies with stock; prescription notifications open it.
+- Tests: 1,653 backend tests (permission matrix extended with every pharmacy route × 9 roles), a full Playwright pharmacy flow, 3 new app widget tests and an extended emulator flow.
+- `seed_demo`: two approved pharmacies ("صيدلية الشفاء", "صيدلية ابن سينا") with stock, pharmacist `700000041`, and an open prescription (code `RXDEMO35`) for the demo patient.
+- Phase 6 security review in `docs/security/phase-6-review.md`.
+
+### Changed
+- `GET me/record/` and the doctor's record include `prescriptions`.
+- The app's record screen has a sixth tab.
+- CI end-to-end job: `THROTTLE_ANON` raised for the test run, like `THROTTLE_AUTH`.
+
 ## Phase 5: Labs and test results (built under the owner's standing approval, 2026-12-12)
 
 ### Added

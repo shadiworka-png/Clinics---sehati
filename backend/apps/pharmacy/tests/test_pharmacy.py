@@ -3,6 +3,7 @@
 import contextlib
 import io
 import threading
+import zipfile
 from datetime import timedelta
 from typing import Any
 
@@ -208,6 +209,15 @@ def test_large_excel_files_are_refused(w: World) -> None:
     big = SimpleUploadedFile("stock.xlsx", b"x" * (stock.MAX_UPLOAD_BYTES + 1))
     with pytest.raises(stock.StockError) as e:
         stock.upload(w.pharmacy, big, by=w.pharmacist)
+    assert e.value.code == "file_too_large"
+
+
+def test_zip_bombs_are_refused(w: World) -> None:
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("xl/sharedStrings.xml", b"0" * (stock.MAX_UNPACKED_BYTES + 1))
+    with pytest.raises(stock.StockError) as e:
+        stock.upload(w.pharmacy, SimpleUploadedFile("s.xlsx", out.getvalue()), by=w.pharmacist)
     assert e.value.code == "file_too_large"
 
 

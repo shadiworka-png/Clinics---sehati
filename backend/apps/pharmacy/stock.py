@@ -19,6 +19,7 @@ from .models import Drug, PharmacyStock
 
 St = PharmacyStock.Status
 MAX_UPLOAD_BYTES = 2 * 1024 * 1024
+MAX_UNPACKED_BYTES = 20 * 1024 * 1024  # an .xlsx is a zip; refuse "zip bombs" before parsing
 MAX_ROWS = 3000
 HEADER = ("drug_code", "status")
 
@@ -84,8 +85,17 @@ def upload(pharmacy: Facility, file: UploadedFile[bytes], *, by: User) -> Upload
         raise StockError("الملف أكبر من 2 ميجابايت", "file_too_large")
     if not (file.name or "").lower().endswith(".xlsx"):
         raise StockError("الملف يجب أن يكون Excel بصيغة ‎.xlsx", "bad_file")
+    data = file.read()
     try:
-        book = load_workbook(io.BytesIO(file.read()), read_only=True, data_only=True)
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            unpacked = sum(info.file_size for info in archive.infolist())
+    except zipfile.BadZipFile:
+        raise StockError("تعذر قراءة ملف Excel", "bad_file") from None
+    if unpacked > MAX_UNPACKED_BYTES:
+        raise StockError("الملف كبير جدًا بعد فك الضغط", "file_too_large")
+    try:
+        # openpyxl parses the XML with defusedxml (installed), so entity tricks are refused.
+        book = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
     except (InvalidFileException, zipfile.BadZipFile, KeyError, OSError, ValueError, TypeError):
         raise StockError("تعذر قراءة ملف Excel", "bad_file") from None
     sheet = book.worksheets[0] if book.worksheets else None

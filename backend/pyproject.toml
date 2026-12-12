@@ -25,6 +25,7 @@ dependencies = [
     "uvicorn[standard]>=0.32",
     "uvicorn-worker>=0.3",
     "openpyxl>=3.1.5",
+    "defusedxml>=0.7.1",
 ]
 
 [dependency-groups]

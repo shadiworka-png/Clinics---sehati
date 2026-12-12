@@ -6,7 +6,7 @@ Digital health platform for Yemen (pilot: Taiz). Connects patients, clinics, lab
 - Phase plans: [`docs/plans/`](docs/plans/)
 - Changes: [`docs/CHANGELOG.md`](docs/CHANGELOG.md)
 
-**Status:** Phases 0–4 approved and merged. Phase 5 (labs and test results) built under the owner's standing approval for phases 5–8.
+**Status:** Phases 0–4 approved and merged. Phases 5 (labs) and 6 (e-prescriptions and pharmacies) built and merged under the owner's standing approval for phases 5–8.
 
 ## Repository layout
 
@@ -99,6 +99,15 @@ In the app, "سجلي الطبي" is in the account tab; the first visit asks yo
 5. The doctor sees the result under "نتائج تحاليل جاهزة"; the patient sees it (low values in red) on the web and in the app.
 
 The demo patient also has an older finished result (low hemoglobin) to look at straight away.
+
+### Try Phase 6 (e-prescriptions and pharmacies)
+
+1. Sign in as the patient `700000050` and join today's queue with "د. أنور ناجي الأغبري".
+2. Sign in as `700000023`, open the patient and use "وصفة طبية": search a medicine (Arabic, generic or trade name), fill dose and frequency, optionally "حفظ كقالب", then "إصدار الوصفة". The code is shown and texted to the patient.
+3. As the patient, open "سجلي الطبي" → "الوصفات" to see the code and "صيدليات يتوفر فيها الدواء".
+4. Sign in as the pharmacist `700000041`, open "صيدلية الشفاء" → "فتح الصيدلية". Under "المخزون" download the Excel sheet, change some statuses and upload it. Under "صرف الوصفات" enter the code and the last 4 digits of the patient's phone, set the quantities and press "تسجيل الصرف" (part now, the rest later).
+
+The demo patient also has an open prescription (code `RXDEMO35`) to look at straight away.
 
 ## Run without Docker
 
