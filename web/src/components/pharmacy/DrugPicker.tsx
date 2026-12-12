@@ -6,8 +6,10 @@ import { TextField } from "@/components/ui";
 import { api } from "@/lib/client";
 import type { Drug, Page } from "@/lib/types";
 
+/** Name, form and strength; the strength ("500 mg") is isolated left-to-right inside Arabic. */
 export function drugLabel(drug: Drug): string {
-  return [drug.name_ar, drug.form, drug.strength].filter(Boolean).join(" · ");
+  const strength = drug.strength ? `\u2066${drug.strength}\u2069` : "";
+  return [drug.name_ar, drug.form, strength].filter(Boolean).join(" · ");
 }
 
 /** Search the drug catalog by Arabic, generic or trade name or code (typo tolerant). */
