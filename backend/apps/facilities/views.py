@@ -272,7 +272,9 @@ class AdminFacilityList(generics.ListAPIView[Facility]):
     filterset_fields = ("status", "kind", "district")
 
     def get_queryset(self) -> QuerySet[Facility]:
-        return Facility.objects.select_related("district").order_by("created_at")
+        qs = Facility.objects.select_related("district").order_by("created_at")
+        q = self.request.query_params.get("q", "").strip()[:60]
+        return qs.filter(name__icontains=q) if q else qs
 
 
 class AdminFacilityDetail(generics.RetrieveAPIView[Facility]):

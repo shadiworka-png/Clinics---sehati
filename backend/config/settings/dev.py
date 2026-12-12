@@ -20,3 +20,5 @@ if not env("S3_ENDPOINT_URL", default=""):
 TRUSTED_PROXY_NETWORKS = env.list(
     "TRUSTED_PROXY_NETWORKS", default=["127.0.0.1/32", "::1/128", "172.16.0.0/12"]
 )
+
+PAYMENT_MOCK_CONFIRM = env.bool("PAYMENT_MOCK_CONFIRM", default=True)

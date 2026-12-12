@@ -11,6 +11,7 @@ import '../screens/doctor_screen.dart';
 import '../screens/facility_screen.dart';
 import '../screens/family_screen.dart';
 import '../screens/home_screen.dart';
+import '../screens/invoices_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/record_screen.dart';
@@ -59,6 +60,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/account/profile',
         builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: '/account/invoices',
+        builder: (context, state) => const InvoicesScreen(),
       ),
       GoRoute(
         path: '/account/family',

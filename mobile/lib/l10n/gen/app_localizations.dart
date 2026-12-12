@@ -1764,6 +1764,150 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بعضها بكمية محدودة'**
   String get rxLimitedNote;
+
+  /// No description provided for @invoicesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فواتيري'**
+  String get invoicesTitle;
+
+  /// No description provided for @invoicesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'فواتير العيادات والمختبرات والصيدليات، والدفع بالمحفظة'**
+  String get invoicesHint;
+
+  /// No description provided for @invoicesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فواتير.'**
+  String get invoicesEmpty;
+
+  /// No description provided for @invoiceNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة رقم {number}'**
+  String invoiceNumber(String number);
+
+  /// No description provided for @yerAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} ريال'**
+  String yerAmount(String amount);
+
+  /// No description provided for @invoiceStatusIssued.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مدفوعة'**
+  String get invoiceStatusIssued;
+
+  /// No description provided for @invoiceStatusPartly.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوعة جزئيًا'**
+  String get invoiceStatusPartly;
+
+  /// No description provided for @invoiceStatusPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوعة'**
+  String get invoiceStatusPaid;
+
+  /// No description provided for @invoiceStatusVoid.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغاة'**
+  String get invoiceStatusVoid;
+
+  /// No description provided for @invoiceTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get invoiceTotal;
+
+  /// No description provided for @invoicePaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوع'**
+  String get invoicePaid;
+
+  /// No description provided for @invoiceBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي'**
+  String get invoiceBalance;
+
+  /// No description provided for @invoicePay.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع بالمحفظة'**
+  String get invoicePay;
+
+  /// No description provided for @invoicePayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع بالمحفظة'**
+  String get invoicePayTitle;
+
+  /// No description provided for @invoicePayHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُطلب منك تأكيد دفع {amount} ريال من محفظتك.'**
+  String invoicePayHint(String amount);
+
+  /// No description provided for @invoiceWalletPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم المحفظة'**
+  String get invoiceWalletPhone;
+
+  /// No description provided for @invoicePayStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة الدفع'**
+  String get invoicePayStart;
+
+  /// No description provided for @invoicePayPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار تأكيد المحفظة'**
+  String get invoicePayPending;
+
+  /// No description provided for @invoiceMockTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفظة تجريبية'**
+  String get invoiceMockTitle;
+
+  /// No description provided for @invoiceMockHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه محفظة تجريبية للعرض فقط. لا تُخصم أي أموال حقيقية.'**
+  String get invoiceMockHint;
+
+  /// No description provided for @invoiceMockConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الدفع'**
+  String get invoiceMockConfirm;
+
+  /// No description provided for @invoiceMockDecline.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض'**
+  String get invoiceMockDecline;
+
+  /// No description provided for @invoicePaySucceeded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الدفع بنجاح'**
+  String get invoicePaySucceeded;
+
+  /// No description provided for @invoicePayFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم الدفع'**
+  String get invoicePayFailed;
 }
 
 class _AppLocalizationsDelegate

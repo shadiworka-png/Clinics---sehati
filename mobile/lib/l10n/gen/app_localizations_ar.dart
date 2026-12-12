@@ -966,4 +966,84 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rxLimitedNote => 'بعضها بكمية محدودة';
+
+  @override
+  String get invoicesTitle => 'فواتيري';
+
+  @override
+  String get invoicesHint =>
+      'فواتير العيادات والمختبرات والصيدليات، والدفع بالمحفظة';
+
+  @override
+  String get invoicesEmpty => 'لا توجد فواتير.';
+
+  @override
+  String invoiceNumber(String number) {
+    return 'فاتورة رقم $number';
+  }
+
+  @override
+  String yerAmount(String amount) {
+    return '$amount ريال';
+  }
+
+  @override
+  String get invoiceStatusIssued => 'غير مدفوعة';
+
+  @override
+  String get invoiceStatusPartly => 'مدفوعة جزئيًا';
+
+  @override
+  String get invoiceStatusPaid => 'مدفوعة';
+
+  @override
+  String get invoiceStatusVoid => 'ملغاة';
+
+  @override
+  String get invoiceTotal => 'الإجمالي';
+
+  @override
+  String get invoicePaid => 'المدفوع';
+
+  @override
+  String get invoiceBalance => 'المتبقي';
+
+  @override
+  String get invoicePay => 'ادفع بالمحفظة';
+
+  @override
+  String get invoicePayTitle => 'الدفع بالمحفظة';
+
+  @override
+  String invoicePayHint(String amount) {
+    return 'سيُطلب منك تأكيد دفع $amount ريال من محفظتك.';
+  }
+
+  @override
+  String get invoiceWalletPhone => 'رقم المحفظة';
+
+  @override
+  String get invoicePayStart => 'متابعة الدفع';
+
+  @override
+  String get invoicePayPending => 'بانتظار تأكيد المحفظة';
+
+  @override
+  String get invoiceMockTitle => 'محفظة تجريبية';
+
+  @override
+  String get invoiceMockHint =>
+      'هذه محفظة تجريبية للعرض فقط. لا تُخصم أي أموال حقيقية.';
+
+  @override
+  String get invoiceMockConfirm => 'تأكيد الدفع';
+
+  @override
+  String get invoiceMockDecline => 'رفض';
+
+  @override
+  String get invoicePaySucceeded => 'تم الدفع بنجاح';
+
+  @override
+  String get invoicePayFailed => 'لم يتم الدفع';
 }

@@ -137,7 +137,11 @@ void main() {
       expect(find.text('أهلًا سارة محمد الشميري'), findsOneWidget);
       await tester.tap(find.byKey(const Key('tab-account')));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byKey(const Key('logout')));
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('logout')),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('logout')));
       await tester.pumpAndSettle();

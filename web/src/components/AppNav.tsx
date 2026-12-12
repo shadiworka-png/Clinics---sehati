@@ -40,6 +40,10 @@ export function AppNav() {
           <Icon name="heart" size={18} />
           {t("record")}
         </Link>
+        <Link href="/invoices" className={link}>
+          <Icon name="record" size={18} />
+          {t("invoices")}
+        </Link>
         <Link href="/profile" className={link}>
           <Icon name="users" size={18} />
           {t("profile")}
@@ -57,6 +61,10 @@ export function AppNav() {
             <Link href="/admin/emergency" className={link}>
               <Icon name="alert" size={18} />
               {t("emergency")}
+            </Link>
+            <Link href="/admin/billing" className={link}>
+              <Icon name="building" size={18} />
+              {t("billing")}
             </Link>
             <Link href="/admin/duplicates" className={link}>
               <Icon name="record" size={18} />

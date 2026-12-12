@@ -344,5 +344,18 @@ void main() {
     await tapWhenShown(tester, find.textContaining(t.rxFindPharmacy));
     await pumpUntil(tester, find.textContaining('صيدلية الشفاء'));
     await screenshot(tester, 'prescription-pharmacies');
+
+    // Phase 7: the seeded invoices; start a mock wallet payment, then decline it so the
+    // seeded invoice stays open for the next run.
+    container.read(routerProvider).go('/account/invoices');
+    await pumpUntil(tester, find.text(t.invoiceStatusIssued));
+    expect(find.text(t.invoiceStatusPaid), findsWidgets);
+    await screenshot(tester, 'invoices');
+    await tapWhenShown(tester, find.text(t.invoicePay));
+    await tapWhenShown(tester, find.byKey(const Key('wallet-start')));
+    await pumpUntil(tester, find.byKey(const Key('mock-wallet')));
+    await screenshot(tester, 'mock-wallet');
+    await tapWhenShown(tester, find.byKey(const Key('mock-decline')));
+    await pumpUntil(tester, find.text(t.invoicePayFailed));
   });
 }

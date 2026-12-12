@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { Alert, Button, Card, Icon, SelectField, Tabs, TextField } from "@/components/ui";
 import {
@@ -51,15 +52,18 @@ function EntryRow({
 const small = "inline-flex min-h-11 items-center rounded-lg border border-line px-3 text-sm";
 
 function DoctorPanel({
+  facilityId,
   q,
   act,
   highlight,
 }: {
+  facilityId: number;
   q: DoctorQueue;
   act: (ops: Op[]) => void;
   highlight: Set<number>;
 }) {
   const t = useTranslations("desk");
+  const tb = useTranslations("billing");
   const [cooldown, setCooldown] = useState(false);
   const now = () => new Date().toISOString();
   const op = (action: Op["action"], e: Entry): Op => ({
@@ -178,7 +182,17 @@ function DoctorPanel({
           </summary>
           <ul className="divide-y divide-line">
             {finished.map((e) => (
-              <EntryRow key={e.id} entry={e} highlighted={false} />
+              <EntryRow key={e.id} entry={e} highlighted={false}>
+                {e.status === "done" && typeof e.id === "number" && (
+                  <Link
+                    href={`/billing/${facilityId}?appointment=${e.id}`}
+                    className={small}
+                    data-testid="desk-bill"
+                  >
+                    {tb("bill")}
+                  </Link>
+                )}
+              </EntryRow>
             ))}
           </ul>
         </details>
@@ -348,6 +362,7 @@ export function DeskScreen({ facilityId }: { facilityId: number }) {
       )}
       {selected && (
         <DoctorPanel
+          facilityId={facilityId}
           q={selected}
           act={(ops) => void desk.dispatch(ops)}
           highlight={desk.highlight}

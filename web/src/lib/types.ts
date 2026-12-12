@@ -434,3 +434,134 @@ export type RxTemplate = {
   drugs: Drug[];
   created_at: string;
 };
+
+// --- Phase 7: billing ---------------------------------------------------------------------
+
+export type InvoiceStatus = "draft" | "issued" | "partly_paid" | "paid" | "void";
+
+export type InvoiceLine = {
+  id: number;
+  description: string;
+  quantity: number;
+  unit_price: number;
+  total: number;
+  service: number | null;
+};
+
+export type Payment = {
+  id: number;
+  amount: number;
+  method: "cash" | "wallet";
+  method_label: string;
+  status: "pending" | "succeeded" | "failed";
+  status_label: string;
+  provider: string;
+  reference: string;
+  receipt_number: string;
+  note: string;
+  received_by: string | null;
+  created_at: string;
+  completed_at: string | null;
+};
+
+export type Invoice = {
+  id: number;
+  number: string;
+  status: InvoiceStatus;
+  status_label: string;
+  facility: {
+    id: number;
+    name: string;
+    kind: FacilityKind;
+    address: string;
+    phone: string;
+    district: string;
+  };
+  patient: number | null;
+  customer_name: string;
+  customer_phone: string;
+  appointment: number | null;
+  lab_order: number | null;
+  lines: InvoiceLine[];
+  total: number;
+  paid: number;
+  balance: number;
+  payments: Payment[];
+  created_at: string;
+  issued_at: string | null;
+  void_reason: string;
+};
+
+export type DraftLine = {
+  service?: number | null;
+  description?: string;
+  quantity: number;
+  unit_price?: number | null;
+};
+
+export type WalletStart = Payment & { mock_confirm: boolean };
+
+export type Plan = {
+  id: number;
+  name: string;
+  monthly_price: number;
+  max_doctors: number;
+  max_staff: number;
+  is_active: boolean;
+};
+
+export type Subscription = {
+  id: number;
+  facility: number;
+  facility_name: string;
+  plan: number;
+  plan_name: string;
+  starts_on: string;
+  ends_on: string;
+  monthly_price: number;
+  note: string;
+  created_at: string;
+};
+
+export type Money = {
+  total: number;
+  cash: number;
+  wallet: number;
+  by_day: { day: string; amount: number }[];
+};
+
+export type FacilityReport = {
+  facility: { id: number; name: string; kind: FacilityKind };
+  from: string;
+  to: string;
+  appointments: {
+    total: number;
+    done: number;
+    no_show: number;
+    cancelled: number;
+    average_wait_minutes: number | null;
+  };
+  invoices: { issued: number; void: number; billed: number; outstanding: number };
+  payments: Money;
+  lab_orders: { ordered: number; received: number };
+  prescriptions: { issued: number; dispensed: number };
+};
+
+export type AdminReport = {
+  from: string;
+  to: string;
+  facilities: Partial<Record<FacilityKind, Partial<Record<FacilityStatus, number>>>>;
+  users: number;
+  patients: number;
+  appointments: number;
+  subscriptions: { active: number; monthly_total: number; without: number };
+  payments: Money;
+};
+
+export type HealthStatRow = {
+  district: string;
+  month: string;
+  code: string;
+  label: string;
+  patients: number;
+};

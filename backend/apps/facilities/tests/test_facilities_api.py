@@ -231,3 +231,13 @@ def test_admin_user_search_arabic_normalized() -> None:
 
 
 _ = io
+
+
+def test_admin_finds_facilities_by_name() -> None:
+    wanted = make_facility()
+    wanted.name = "صيدلية النور"
+    wanted.save()
+    make_facility()
+    admin = client_for(make_user(is_platform_admin=True))
+    listed = admin.get("/api/v1/admin/facilities/?q=النور").json()
+    assert [f["id"] for f in listed["results"]] == [wanted.pk]

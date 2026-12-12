@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "apps.records",
     "apps.labs",
     "apps.pharmacy",
+    "apps.billing",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -189,6 +190,12 @@ SIMPLE_JWT = {
 
 # SMS gateway (SPEC §5). Dev prints to the log; set a real provider before the pilot.
 SMS_PROVIDER = env("SMS_PROVIDER", default="apps.accounts.sms.ConsoleSMSProvider")
+
+# Mobile wallets (Phase 7). Only the mock exists until the owner chooses providers.
+PAYMENT_PROVIDERS = {"mock": "apps.billing.payments.MockWalletProvider"}
+PAYMENT_WEBHOOK_SECRET = env("PAYMENT_WEBHOOK_SECRET", default="")
+# The "confirm on a test page" shortcut of the mock wallet; never on in production.
+PAYMENT_MOCK_CONFIRM = env.bool("PAYMENT_MOCK_CONFIRM", default=False)
 SMS_OUTBOX_FILE = env("SMS_OUTBOX_FILE", default="/tmp/sehati-sms-outbox.jsonl")  # noqa: S108
 
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", default=REDIS_URL)

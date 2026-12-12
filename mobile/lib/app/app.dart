@@ -9,6 +9,7 @@ import '../cache/cached.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../live/live_position.dart';
 import '../push/push_client.dart';
+import '../billing/billing_service.dart';
 import '../record/record_service.dart';
 import '../push/push_controller.dart';
 import 'router.dart';
@@ -58,6 +59,10 @@ class _SehatiAppState extends ConsumerState<SehatiApp> {
 
   /// Tapping a notification opens that appointment's live page.
   void _open(PushMessage message) {
+    if (message.kind == 'invoice' && mounted) {
+      unawaited(ref.read(routerProvider).push('/account/invoices'));
+      return;
+    }
     final record = _recordTab(message);
     if (record != null && mounted) {
       unawaited(ref.read(routerProvider).push('/record?tab=$record'));
@@ -72,6 +77,7 @@ class _SehatiAppState extends ConsumerState<SehatiApp> {
   /// Android does not show notifications while the app is open, so show it in the app and
   /// refresh what it is about.
   void _onForeground(PushMessage message) {
+    if (message.kind == 'invoice') ref.invalidate(myInvoicesProvider);
     final record = _recordTab(message);
     if (record != null) {
       ref

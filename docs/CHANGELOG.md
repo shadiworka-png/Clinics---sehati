@@ -2,6 +2,24 @@
 
 All notable changes to Sehati are recorded here, by phase.
 
+## Phase 7: Payments, billing and reports (built under the owner's standing approval, 2026-12-12)
+
+### Added
+- Billing (`apps/billing`): invoices with lines from the facility's services or free text, drafts, then issue with a gapless number per facility and year (`{facility}-{year}-{000001}`); visit invoices start from the booked service, lab invoices from the lab's prices.
+- Cash payments with receipts (`{invoice}-R{n}`), partial payments, owner-only discounts, voids (with reason, before any payment) and refunds (with reason).
+- Payment provider interface for mobile wallets with a working mock wallet: the patient pays the whole balance, the wallet answers through a signed webhook (HMAC, 5-minute window, idempotent). Real wallets plug in later.
+- Plans and subscriptions managed by the platform admin; the owner sees the facility's plan and when it ends.
+- Reports: facility report (visits, waiting time, invoices, money by day and by cash/wallet, lab orders, prescriptions) and platform report, both downloadable as right-to-left Excel; anonymized health statistics (patients per district, month and diagnosis, groups under 5 hidden).
+- Web: billing page (`/billing/{id}`: invoices, new invoice, report, subscription), "فاتورة" buttons on the desk's finished visits and the lab's orders, A5 invoice and 80 mm receipt print pages, patient "فواتيري" with the mock wallet, admin "الباقات والتقارير".
+- App: "فواتيري" in the account tab, behind the app lock, with wallet payment; invoice notifications open it.
+- Tests: 1,931 backend tests (permission matrix extended with every billing route × 9 roles, a numbering race test), a full Playwright billing flow, 4 new app tests and an extended emulator flow.
+- `seed_demo`: three plans, an active subscription for "مجمع الأمل الطبي", and two invoices for the demo patient (one paid, one waiting).
+- Phase 7 security review in `docs/security/phase-7-review.md`.
+
+### Changed
+- Admin facility list accepts `?q=` to find a facility by name.
+- New settings: `PAYMENT_WEBHOOK_SECRET`, `PAYMENT_MOCK_CONFIRM` (see `.env.example`).
+
 ## Phase 6: E-prescriptions and pharmacies (built under the owner's standing approval, 2026-12-12)
 
 ### Added

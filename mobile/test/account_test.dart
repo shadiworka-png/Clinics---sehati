@@ -259,6 +259,12 @@ void main() {
     });
     await openAccount(tester);
     expect(h.push.isRegistered, isTrue);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('notifications-switch')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('notifications-switch')));
     await tester.pumpAndSettle();
     expect(removed, {'token': 'fid-123'});
@@ -330,6 +336,11 @@ void main() {
       });
       await openAccount(tester);
       expect(find.byKey(const Key('update-required')), findsNothing);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('update-available')),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
       expect(find.byKey(const Key('update-available')), findsOneWidget);
     });
 

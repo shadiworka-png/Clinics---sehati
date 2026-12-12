@@ -574,5 +574,50 @@
       }
     }
   },
-  "rxLimitedNote": "بعضها بكمية محدودة"
+  "rxLimitedNote": "بعضها بكمية محدودة",
+  "invoicesTitle": "فواتيري",
+  "invoicesHint": "فواتير العيادات والمختبرات والصيدليات، والدفع بالمحفظة",
+  "invoicesEmpty": "لا توجد فواتير.",
+  "invoiceNumber": "فاتورة رقم {number}",
+  "@invoiceNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "yerAmount": "{amount} ريال",
+  "@yerAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceStatusIssued": "غير مدفوعة",
+  "invoiceStatusPartly": "مدفوعة جزئيًا",
+  "invoiceStatusPaid": "مدفوعة",
+  "invoiceStatusVoid": "ملغاة",
+  "invoiceTotal": "الإجمالي",
+  "invoicePaid": "المدفوع",
+  "invoiceBalance": "المتبقي",
+  "invoicePay": "ادفع بالمحفظة",
+  "invoicePayTitle": "الدفع بالمحفظة",
+  "invoicePayHint": "سيُطلب منك تأكيد دفع {amount} ريال من محفظتك.",
+  "@invoicePayHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceWalletPhone": "رقم المحفظة",
+  "invoicePayStart": "متابعة الدفع",
+  "invoicePayPending": "بانتظار تأكيد المحفظة",
+  "invoiceMockTitle": "محفظة تجريبية",
+  "invoiceMockHint": "هذه محفظة تجريبية للعرض فقط. لا تُخصم أي أموال حقيقية.",
+  "invoiceMockConfirm": "تأكيد الدفع",
+  "invoiceMockDecline": "رفض",
+  "invoicePaySucceeded": "تم الدفع بنجاح",
+  "invoicePayFailed": "لم يتم الدفع"
 }

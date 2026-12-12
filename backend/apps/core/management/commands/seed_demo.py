@@ -153,6 +153,7 @@ class Command(BaseCommand):
         self._demo_record(clinic, mother)
         self._demo_labs(district, clinic, mother)
         self._demo_pharmacies(district, clinic, mother)
+        self._demo_billing(clinic, mother, receptionist)
 
     def _second_clinic(self, district: dict[str, Any], spec: dict[str, Any]) -> None:
         """Another clinic, so consent between facilities can be shown (Phase 4)."""
@@ -392,6 +393,58 @@ class Command(BaseCommand):
                 instructions=instructions,
             )
         Prescription.objects.filter(pk=rx.pk).update(issued_at=timezone.now() - timedelta(days=1))
+
+    def _demo_billing(self, clinic: Facility, mother: User, receptionist: User) -> None:
+        """Plans, an active subscription for the main clinic, and two invoices for the demo
+        patient: one paid in cash and one waiting (to try the mock wallet)."""
+        from apps.billing import invoices
+        from apps.billing.models import Invoice, Plan, Subscription
+
+        plans = {}
+        for name, price, doctors, staff in (
+            ("أساسية", 15000, 3, 6),
+            ("متوسطة", 30000, 10, 20),
+            ("موسّعة", 60000, 40, 80),
+        ):
+            plans[name], _ = Plan.objects.get_or_create(
+                name=name,
+                defaults={"monthly_price": price, "max_doctors": doctors, "max_staff": staff},
+            )
+        if not Subscription.objects.filter(facility=clinic).exists():
+            today = timezone.localdate()
+            Subscription.objects.create(
+                facility=clinic,
+                plan=plans["متوسطة"],
+                starts_on=today.replace(day=1),
+                ends_on=today.replace(day=1) + timedelta(days=364),
+                monthly_price=plans["متوسطة"].monthly_price,
+                note="اشتراك تجريبي",
+                created_by=User.objects.get(phone=fake_phone(1)),
+            )
+        patient = Patient.objects.get(user=mother)
+        if Invoice.objects.filter(patient=patient).exists():
+            return
+        follow_up = Service.objects.get(facility=clinic, name="متابعة")
+        general = Service.objects.get(facility=clinic, name="كشف عام")
+        paid = invoices.issue(
+            invoices.save_draft(
+                clinic, by=receptionist, lines=[{"service": follow_up.pk}], patient=patient
+            ),
+            by=receptionist,
+        )
+        invoices.record_cash(paid, paid.total, by=receptionist)
+        invoices.issue(
+            invoices.save_draft(
+                clinic,
+                by=receptionist,
+                lines=[
+                    {"service": general.pk},
+                    {"description": "قياس سكر عشوائي", "unit_price": 500},
+                ],
+                patient=patient,
+            ),
+            by=receptionist,
+        )
 
     def _demo_bookings(self, clinic: Facility, er: StaffMembership) -> None:
         from apps.booking import queue
