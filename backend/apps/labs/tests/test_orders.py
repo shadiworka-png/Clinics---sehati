@@ -1,5 +1,6 @@
 """Lab orders: ordering, choosing a lab, the lab workflow, results, corrections and visibility."""
 
+import contextlib
 from datetime import timedelta
 from decimal import Decimal
 from typing import Any
@@ -281,6 +282,17 @@ def test_lookups_are_rate_limited(w: World) -> None:
         w.lab_url("lab-orders/lookup/"), {"code": order.code, "phone_last4": w.last4()}
     )
     assert blocked.status_code == 429
+
+
+def test_a_good_lookup_does_not_reset_the_limit(w: World) -> None:
+    order = w.order()
+    for i in range(orders.LOOKUPS_PER_WINDOW):
+        code, last4 = (order.code, w.last4()) if i % 2 else ("ZZZZZZZZ", "1234")
+        with contextlib.suppress(orders.LabError):
+            orders.lookup(w.lab, code=code, phone_last4=last4, by=w.lab_user)
+    with pytest.raises(orders.LabError) as e:
+        orders.lookup(w.lab, code=order.code, phone_last4=w.last4(), by=w.lab_user)
+    assert e.value.code == "too_many_lookups"
 
 
 def test_dependent_order_uses_the_family_phone(w: World) -> None:

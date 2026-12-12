@@ -2,7 +2,27 @@
 
 All notable changes to Sehati are recorded here, by phase.
 
-## Phase 4: Unified medical record and consent (awaiting owner approval)
+## Phase 5: Labs and test results (built under the owner's standing approval, 2026-12-12)
+
+### Added
+- Labs (`apps/labs`): test catalog with a starter list of 82 common tests (Arabic names, sample, unit, adult reference ranges), admin-editable; spelling-tolerant search.
+- Lab prices: each lab lists the tests it performs, the price in YER, the expected time and availability (owner or lab staff).
+- Orders: a doctor orders tests for a patient seen today (with a note and priority); the patient gets an 8-character order code by SMS and push.
+- Choosing a lab: the patient sees labs that perform every test, cheapest first, and picks one; or gives the code and the last 4 digits of the phone at any lab counter.
+- Lab workflow: received → sample taken → in progress → ready, one step at a time with full history. Results as numbers (low/high flags), text, or a PDF/image report that becomes part of the record. Release needs every result or a report. Corrections after release need a reason and keep the old values. Cancelling is possible before the sample; orders expire after 30 days (daily task).
+- Notifications: SMS and push to the patient (or family account) when results are ready or corrected; push to the doctor, plus a "نتائج تحاليل جاهزة" list on the doctor's clinic page.
+- Record: lab orders appear in the patient's record and in the doctor's view (other doctors follow the Phase 4 consent rules). Every lab read and change is in "who viewed my record".
+- Web: lab dashboard (`/lab/{id}`: receive by code, work list, results, report, release, corrections, prices), order form on the doctor's visit screen, "التحاليل" tab in "سجلي الطبي".
+- App: "التحاليل" tab behind the app lock with the order code, lab choice, cancel and flagged results; lab notifications open it.
+- Tests: 1,392 backend tests (permission matrix extended with every lab route × 9 roles), a full Playwright lab flow, 5 new app widget tests and an extended emulator flow.
+- `seed_demo`: two approved labs ("مختبر النور الطبي", "مختبرات البرج") with fake prices, lab staff `700000040`, and a finished result for the demo patient.
+- Phase 5 security review in `docs/security/phase-5-review.md`.
+
+### Changed
+- `GET me/record/` and the doctor's record include `lab_orders`.
+- The app's record screen has a fifth tab; the tab index in `/record?tab=` is clamped.
+
+## Phase 4: Unified medical record and consent (approved 2026-12-12)
 
 ### Added
 - Medical record (`apps/records`): medical profile, visits with ICD-10 diagnoses, addenda, versions of every edit, encrypted attachments, visit templates. All free text is encrypted.

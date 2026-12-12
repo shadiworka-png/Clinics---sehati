@@ -33,9 +33,9 @@ Done when: an order goes from doctor to lab and the result appears in the patien
 
 | Area | Endpoints |
 |---|---|
-| Reference | `lab-tests/?q=` (search catalog), `labs/?tests=1,2` (labs offering the tests, with total price). |
-| Doctor | `facilities/{id}/patients/{pid}/lab-orders/` (create, list), `facilities/{id}/lab-orders/ready/` (results ready for this doctor), `…/lab-orders/{oid}/cancel/`. |
-| Lab | `facilities/{lab}/lab-offers/` (owner/lab staff set tests and prices), `facilities/{lab}/lab-orders/` (work list by status), `…/lab-orders/lookup/` (code + phone), `…/lab-orders/{oid}/receive/`, `…/advance/`, `…/results/`, `…/result-file/`. |
+| Reference | `lab-tests/?q=` (search catalog). Labs offering an order's tests: `me/lab-orders/{oid}/labs/`. |
+| Doctor | `facilities/{id}/patients/{pid}/lab-orders/` (create, list), `…/lab-orders/{oid}/cancel/`, `…/lab-orders/{oid}/report/`, `facilities/{id}/lab-results/` (results ready for this doctor). |
+| Lab | `facilities/{lab}/lab-offers/` (owner/lab staff set tests and prices), `facilities/{lab}/lab-orders/` (work list by status), `…/lab-orders/lookup/` (code + phone), `lab-orders/receive/` (by code), `…/{oid}/receive/` (chosen lab), `…/sample-taken/`, `…/start/`, `…/results/` (also corrections), `…/report/`, `…/release/`. |
 | Patient | `me/lab-orders/` (list, `?patient=`), `me/lab-orders/{oid}/` (detail with results), `…/choose-lab/`, `…/cancel/`. |
 | Admin | `admin/lab-tests/` (add/edit). |
 

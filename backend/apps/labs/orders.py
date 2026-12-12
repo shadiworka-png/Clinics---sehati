@@ -12,7 +12,6 @@ from dataclasses import dataclass
 from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 
-from django.core.cache import cache
 from django.core.files.uploadedfile import UploadedFile
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Max, Prefetch, QuerySet, Sum
@@ -272,7 +271,6 @@ def lookup(lab: Facility, *, code: str, phone_last4: str, by: User) -> LabOrder:
     )
     if order is None or len(digits) != 4 or not _phone_of(order.patient).endswith(digits):
         raise LabError("لم يُعثر على طلب بهذا الرمز ورقم الهاتف", "not_found", 404)
-    cache.delete(f"lab:lookup:{by.pk}")
     _audit(AuditLog.Action.READ, order, by, "lab.looked_up", facility_id=lab.pk)
     return order
 
