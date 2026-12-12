@@ -16,6 +16,10 @@ CMD ["npm", "run", "dev", "--", "-H", "0.0.0.0"]
 
 FROM deps AS build
 COPY web/ ./
+# Public values are built into the browser code.
+ARG NEXT_PUBLIC_API_URL=""
+ARG NEXT_PUBLIC_WS_URL=""
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL NEXT_PUBLIC_WS_URL=$NEXT_PUBLIC_WS_URL
 ENV NEXT_OUTPUT=standalone NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 

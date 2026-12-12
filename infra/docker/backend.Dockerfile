@@ -20,7 +20,10 @@ RUN --mount=type=secret,id=extra_ca,required=false \
 
 COPY backend/ ./
 
-RUN useradd --system --uid 1000 --create-home sehati && chown -R sehati /app
+# Volumes mounted here start with these owners (uploads, collected static files).
+RUN useradd --system --uid 1000 --create-home sehati \
+    && mkdir -p /app/staticfiles /data/media \
+    && chown -R sehati /app /data
 USER sehati
 
 EXPOSE 8000

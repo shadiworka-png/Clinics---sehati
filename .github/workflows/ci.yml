@@ -298,6 +298,56 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker build -f infra/docker/backend.Dockerfile -t sehati-backend:ci .
       - run: docker build -f infra/docker/web.Dockerfile --target prod -t sehati-web:ci .
+      - run: docker build -f infra/docker/backup.Dockerfile -t sehati-backup:ci .
+      - name: Production compose file is valid
+        run: |
+          cp .env.prod.example .env.prod
+          docker compose -f docker-compose.prod.yml --env-file .env.prod config -q
+          rm .env.prod
+
+  backup:
+    name: Encrypted backup restores
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: sehati
+          POSTGRES_USER: sehati
+          POSTGRES_PASSWORD: sehati
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sehati" --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      DATABASE_URL: postgres://sehati:sehati@localhost:5432/sehati
+      REDIS_URL: redis://localhost:6379/0
+      PGHOST: localhost
+      PGUSER: sehati
+      PGPASSWORD: sehati
+      PGDATABASE: sehati
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: sudo apt-get install -y -q age postgresql-client
+      - name: Throwaway keys for this run
+        run: |
+          echo "FIELD_ENCRYPTION_KEYS=$(python3 -c 'import base64,os;print(base64.urlsafe_b64encode(os.urandom(32)).decode())')" >> "$GITHUB_ENV"
+          echo "DJANGO_SECRET_KEY=$(python3 -c 'import secrets;print(secrets.token_urlsafe(50))')" >> "$GITHUB_ENV"
+      - name: Database with the demo data
+        working-directory: backend
+        run: |
+          uv sync --frozen
+          uv run python manage.py migrate --noinput
+          uv run python manage.py seed_demo
+      - name: Back up, check encryption, restore into an empty database, compare rows
+        run: infra/backup/test-restore.sh
 
   semgrep:
     name: Static analysis (semgrep)

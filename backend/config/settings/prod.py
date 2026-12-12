@@ -16,6 +16,17 @@ SESSION_COOKIE_SECURE = True
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SECURE = True
 X_FRAME_OPTIONS = "DENY"
+# Container health probes call the API over plain HTTP inside the private network.
+SECURE_REDIRECT_EXEMPT = [r"^api/health/"]
+
+# One-server installs keep uploads on a local volume (already encrypted by the app); set
+# S3_ENDPOINT_URL to use an S3-compatible service instead.
+if not env("S3_ENDPOINT_URL", default=""):
+    MEDIA_ROOT = env("MEDIA_ROOT", default="/data/media")
+    STORAGES["default"] = {  # noqa: F405
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "OPTIONS": {"location": MEDIA_ROOT},
+    }
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 
 from apps.core.monitoring import init_sentry  # noqa: E402
