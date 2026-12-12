@@ -56,6 +56,14 @@ class AccountScreen extends ConsumerWidget {
             onTap: () => context.push('/account/profile'),
           ),
           ListTile(
+            key: const Key('open-record'),
+            leading: const Icon(Icons.favorite_outline),
+            title: Text(t.recordTitle),
+            subtitle: Text(t.recordHint),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => context.push('/record'),
+          ),
+          ListTile(
             key: const Key('open-family'),
             leading: const Icon(Icons.family_restroom),
             title: Text(t.familyTitle),

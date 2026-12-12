@@ -1,6 +1,6 @@
 """Fake Arabic demo data. Never real people: phones use the reserved-looking +96770000xxxx range."""
 
-from datetime import date, time
+from datetime import date, time, timedelta
 from typing import Any
 
 from django.core.management.base import BaseCommand, CommandError
@@ -149,6 +149,74 @@ class Command(BaseCommand):
             defaults={"date_of_birth": date(2019, 3, 3), "sex": "male", "relationship": "ابن"},
         )
         self._demo_bookings(clinic, er)
+        self._second_clinic(district, spec)
+        self._demo_record(clinic, mother)
+
+    def _second_clinic(self, district: dict[str, Any], spec: dict[str, Any]) -> None:
+        """Another clinic, so consent between facilities can be shown (Phase 4)."""
+        owner = self._user(12, "توفيق أحمد العريقي")
+        clinic, _ = Facility.objects.get_or_create(
+            name="مستوصف السلام",
+            defaults={
+                "kind": Facility.Kind.CLINIC,
+                "district": district["صالة"],
+                "address": "جولة المرور",
+                "phone": "04230000",
+                "status": Facility.Status.APPROVED,
+                "created_by": owner,
+                "approved_at": timezone.now(),
+            },
+        )
+        StaffMembership.objects.get_or_create(user=owner, facility=clinic, role=Role.OWNER)
+        user = self._user(24, "د. هشام علي الصلوي")
+        membership, _ = StaffMembership.objects.get_or_create(
+            user=user, facility=clinic, role=Role.DOCTOR
+        )
+        doctor, _ = Doctor.objects.get_or_create(user=user)
+        doctor.specialties.add(spec["الطوارئ"])
+        if not membership.working_hours.exists():
+            for weekday in range(7):
+                WorkingHours.objects.create(
+                    membership=membership,
+                    weekday=weekday,
+                    start_time=time(0),
+                    end_time=time(23, 59),
+                )
+        receptionist = self._user(31, "منيرة سالم الذبحاني")
+        StaffMembership.objects.get_or_create(
+            user=receptionist, facility=clinic, role=Role.RECEPTIONIST
+        )
+
+    def _demo_record(self, clinic: Facility, mother: User) -> None:
+        """A short medical history for the demo patient: profile and one past visit."""
+        from apps.records.models import Diagnosis, Icd10Code, MedicalProfile, Visit
+
+        patient = Patient.objects.get(user=mother)
+        MedicalProfile.objects.get_or_create(
+            patient=patient,
+            defaults={
+                "blood_type": "O+",
+                "allergies": "حساسية من البنسلين",
+                "chronic_conditions": "ربو خفيف",
+                "medications": "بخاخ سالبيوتامول عند الحاجة",
+            },
+        )
+        doctor = StaffMembership.objects.get(user__phone=fake_phone(21), facility=clinic)
+        if Visit.objects.filter(patient=patient).exists():
+            return
+        visit = Visit.objects.create(
+            patient=patient,
+            facility=clinic,
+            doctor=doctor,
+            visit_date=timezone.localdate() - timedelta(days=30),
+            complaint="سعال وضيق تنفس منذ يومين",
+            examination="صفير خفيف في الصدر، الحرارة 37.8",
+            plan="بخاخ سالبيوتامول، سوائل وراحة، مراجعة عند الحاجة",
+        )
+        for code, primary in (("J45.9", True), ("J06.9", False)):
+            Diagnosis.objects.create(
+                visit=visit, code=Icd10Code.objects.get(code=code), is_primary=primary
+            )
 
     def _demo_bookings(self, clinic: Facility, er: StaffMembership) -> None:
         from apps.booking import queue

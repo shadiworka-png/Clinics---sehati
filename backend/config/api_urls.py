@@ -9,6 +9,7 @@ from apps.directory import views as directory
 from apps.facilities import views as fac
 from apps.notifications import views as notifications
 from apps.patients import views as pat
+from apps.records import views as records
 from apps.staff import views as staff
 
 facility_routes = [
@@ -36,6 +37,54 @@ facility_routes = [
         for verb, value in (("open", "open"), ("pause", "paused"), ("close", "closed"))
     ],
     path("sync/", booking.FacilitySync.as_view(), name="facility-sync"),
+    path(
+        "patients/<int:pid>/access/",
+        records.DoctorRecordAccess.as_view(),
+        name="doctor-record-access",
+    ),
+    path(
+        "patients/<int:pid>/consent-request/",
+        records.DoctorConsentRequest.as_view(),
+        name="doctor-consent-request",
+    ),
+    path(
+        "patients/<int:pid>/consent-request/verify/",
+        records.DoctorConsentVerify.as_view(),
+        name="doctor-consent-verify",
+    ),
+    path("patients/<int:pid>/record/", records.DoctorRecord.as_view(), name="doctor-record"),
+    path("patients/<int:pid>/profile/", records.DoctorProfile.as_view(), name="doctor-profile"),
+    path("patients/<int:pid>/visits/", records.DoctorVisits.as_view(), name="doctor-visits"),
+    path(
+        "patients/<int:pid>/visits/<int:vid>/",
+        records.DoctorVisitDetail.as_view(),
+        name="doctor-visit",
+    ),
+    path(
+        "patients/<int:pid>/visits/<int:vid>/addenda/",
+        records.DoctorAddenda.as_view(),
+        name="doctor-visit-addenda",
+    ),
+    path(
+        "patients/<int:pid>/attachments/",
+        records.DoctorAttachments.as_view(),
+        name="doctor-attachments",
+    ),
+    path(
+        "patients/<int:pid>/attachments/<int:aid>/",
+        records.DoctorAttachmentDownload.as_view(),
+        name="doctor-attachment",
+    ),
+    path(
+        "patients/<int:pid>/emergency-access/",
+        records.DoctorEmergencyAccess.as_view(),
+        name="doctor-emergency-access",
+    ),
+    path(
+        "emergency-access/",
+        records.FacilityEmergencyOutcomes.as_view(),
+        name="facility-emergency-outcomes",
+    ),
     path("dashboard/", booking.FacilityDashboard.as_view(), name="facility-dashboard"),
     path("doctors/<int:pk>/queue/", booking.DoctorOwnQueue.as_view(), name="doctor-queue"),
     path("appointments/", booking.FacilityAppointments.as_view(), name="facility-appointments"),
@@ -57,6 +106,14 @@ facility_routes = [
 ]
 
 admin_routes = [
+    path("emergency-access/", records.AdminEmergencyList.as_view(), name="admin-emergency"),
+    path(
+        "emergency-access/<int:pk>/review/",
+        records.AdminEmergencyReview.as_view(),
+        name="admin-emergency-review",
+    ),
+    path("icd10/", records.AdminIcd10List.as_view(), name="admin-icd10"),
+    path("icd10/<int:pk>/", records.AdminIcd10Detail.as_view(), name="admin-icd10-code"),
     path("facilities/", fac.AdminFacilityList.as_view(), name="admin-facilities"),
     path("facilities/<int:pk>/", fac.AdminFacilityDetail.as_view(), name="admin-facility"),
     path(
@@ -120,10 +177,40 @@ urlpatterns = [
     path("me/devices/", notifications.MyDevices.as_view(), name="my-devices"),
     path("me/appointments/", booking.MyAppointments.as_view(), name="my-appointments"),
     path("specialties/", fac.SpecialtyList.as_view(), name="specialties"),
+    path("icd10/", records.Icd10Search.as_view(), name="icd10"),
     path("me/patient/", pat.MyPatientProfile.as_view(), name="my-patient"),
     path("me/dependents/", pat.DependentListCreate.as_view(), name="my-dependents"),
     path("me/dependents/<int:pk>/", pat.DependentDetail.as_view(), name="my-dependent"),
     path("me/facilities/", fac.MyFacilities.as_view(), name="my-facilities"),
+    path("me/visit-templates/", records.MyVisitTemplates.as_view(), name="my-visit-templates"),
+    path(
+        "me/visit-templates/<int:pk>/",
+        records.MyVisitTemplateDetail.as_view(),
+        name="my-visit-template",
+    ),
+    path("me/record/", records.MyRecord.as_view(), name="my-record"),
+    path("me/record/attachments/", records.MyAttachments.as_view(), name="my-attachments"),
+    path(
+        "me/record/attachments/<int:pk>/",
+        records.MyAttachmentDownload.as_view(),
+        name="my-attachment",
+    ),
+    path("me/record/access-log/", records.MyAccessLog.as_view(), name="my-access-log"),
+    path("me/consents/", records.MyConsents.as_view(), name="my-consents"),
+    path(
+        "me/consents/<int:pk>/revoke/", records.MyConsentRevoke.as_view(), name="my-consent-revoke"
+    ),
+    path("me/consent-requests/", records.MyConsentRequests.as_view(), name="my-consent-requests"),
+    path(
+        "me/consent-requests/<int:pk>/accept/",
+        records.MyConsentRequestAnswer.as_view(accept=True),
+        name="my-consent-request-accept",
+    ),
+    path(
+        "me/consent-requests/<int:pk>/decline/",
+        records.MyConsentRequestAnswer.as_view(accept=False),
+        name="my-consent-request-decline",
+    ),
     path("facilities/", fac.FacilityRegister.as_view(), name="facility-register"),
     path("facilities/<int:facility_pk>/", include(facility_routes)),
     path("admin/", include(admin_routes)),

@@ -116,7 +116,7 @@ Modular Django apps per domain, type hints, ruff, black, mypy, OpenAPI docs.
 2. **[Open] SMS gateway provider** for Yemen (needed before pilot; mock until then).
 3. **[Open] Mobile wallet providers** (Phase 7).
 4. ~~Digit style~~ – decided 2026-12-11: Western digits (see §9).
-5. **[Open] ICD-10 Arabic labels source** (Phase 4).
+5. ~~ICD-10 Arabic labels source~~ – decided 2026-12-11: starter list of about 400 common conditions with Arabic labels, admin-editable; a licensed full list can be imported later (see §10).
 6. **[Open] Drug catalog source** for Yemen (Phase 6).
 7. **[Open] District list** for Taiz (Phase 2 search): official list to seed.
 
@@ -146,3 +146,13 @@ Modular Django apps per domain, type hints, ruff, black, mypy, OpenAPI docs.
 - No app lock in Phase 3; PIN/fingerprint lock comes with medical records in Phase 4.
 - Digits: Western 0–9, as on the web (closes open question 4).
 - The app is for patients only; staff use the web dashboard.
+
+## 10. Phase 4 decisions (owner, 2026-12-11)
+
+- Consent scope: the patient chooses facility or single doctor; default "this facility".
+- Consent lasts until revoked; "this visit only (24 hours)" is offered too.
+- Doctors at the same facility read visits written there without consent; other facilities need consent.
+- Emergency access: doctors only, 24 hours, read-only, immediate SMS to the patient, every use reviewed by a platform admin.
+- ICD-10: starter list of about 400 common conditions with Arabic labels for the owner (or a trusted doctor) to check; full licensed list importable later.
+- No private doctor notes: the patient sees the whole record.
+- App lock: 4-digit PIN plus fingerprint on medical screens and after 5 minutes in the background.

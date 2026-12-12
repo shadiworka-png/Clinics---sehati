@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { use, useState } from "react";
 import { DoctorsTab } from "@/components/facility/DoctorsTab";
+import { EmergencyTab } from "@/components/facility/EmergencyTab";
 import { PolicyTab } from "@/components/facility/PolicyTab";
 import { TodayTab } from "@/components/facility/TodayTab";
 import { ProfileTab } from "@/components/facility/ProfileTab";
@@ -13,7 +14,7 @@ import { Alert, Tabs } from "@/components/ui";
 import { useApi } from "@/lib/hooks/useApi";
 import type { MyFacility } from "@/lib/types";
 
-type Tab = "profile" | "staff" | "doctors" | "services" | "rules" | "today";
+type Tab = "profile" | "staff" | "doctors" | "services" | "rules" | "today" | "emergency";
 
 export default function FacilityPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -37,6 +38,7 @@ export default function FacilityPage({ params }: { params: Promise<{ id: string 
     if (isOwner && facility.kind === "clinic") {
       tabs.push({ id: "today", label: t("tabs.today") });
       tabs.push({ id: "rules", label: t("tabs.rules") });
+      tabs.push({ id: "emergency", label: t("tabs.emergency") });
     }
   }
   const frontDesk = facility.roles.includes("owner") || facility.roles.includes("receptionist");
@@ -52,6 +54,15 @@ export default function FacilityPage({ params }: { params: Promise<{ id: string 
           {td("open")}
         </Link>
       )}
+      {approved && facility.doctor_id && facility.kind === "clinic" && (
+        <Link
+          href={`/clinic/${facility.id}`}
+          className="flex min-h-14 items-center justify-center rounded-xl bg-brand-600 px-5 text-lg font-bold text-white hover:bg-brand-700"
+          data-testid="open-clinic"
+        >
+          {t("openClinic")}
+        </Link>
+      )}
       <Tabs tabs={tabs} active={tab} onChange={setTab} />
       {!approved && isOwner && <Alert tone="warn">{t("notApprovedYet")}</Alert>}
       {tab === "profile" && (
@@ -62,6 +73,7 @@ export default function FacilityPage({ params }: { params: Promise<{ id: string 
       {tab === "services" && <ServicesTab facility={facility} isOwner={isOwner} />}
       {tab === "today" && <TodayTab facility={facility} />}
       {tab === "rules" && <PolicyTab facility={facility} />}
+      {tab === "emergency" && <EmergencyTab facility={facility} />}
     </div>
   );
 }

@@ -94,6 +94,8 @@ class MyFacilities(APIView):
                 m.facility_id, {**FacilitySerializer(m.facility).data, "roles": []}
             )
             entry["roles"].append(m.role)
+            if m.role == Role.DOCTOR:
+                entry["doctor_id"] = m.pk  # the doctor's own queue and visit screen use it
         return Response(list(result.values()))
 
 

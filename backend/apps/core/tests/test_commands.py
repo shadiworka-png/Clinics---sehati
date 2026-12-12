@@ -30,9 +30,13 @@ def test_seed_demo_refuses_without_debug() -> None:
 def test_seed_demo_loads_fake_data_and_is_rerunnable() -> None:
     call_command("seed_demo")
     call_command("seed_demo")
-    assert Facility.objects.filter(status="approved").count() == 1
+    assert Facility.objects.filter(status="approved").count() == 2
     assert Facility.objects.filter(status="pending").count() == 1
     assert PossibleDuplicate.objects.count() == 1
+    # Phase 4: a short fake medical history for the demo patient, not duplicated on rerun.
+    from apps.records.models import MedicalProfile, Visit
+
+    assert Visit.objects.count() == 1 and MedicalProfile.objects.count() == 1
     assert all(u.phone.startswith("+96770000") for u in User.objects.all())
 
 

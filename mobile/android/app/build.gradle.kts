@@ -79,3 +79,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // AppCompat themes: the fingerprint prompt (local_auth) needs them on Android 8 and older.
+    implementation("androidx.appcompat:appcompat:1.7.1")
+}

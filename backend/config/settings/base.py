@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "apps.directory",
     "apps.booking",
     "apps.notifications",
+    "apps.records",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -243,3 +244,7 @@ LOGGING = {
     "root": {"handlers": ["console"], "level": LOG_LEVEL},
     "loggers": {"django.db.backends": {"level": "WARNING"}},
 }
+
+# Login codes one IP may request per 10 minutes. The end-to-end run signs in more test
+# accounts than that from one machine, so CI raises it; production keeps the default.
+OTP_REQUESTS_PER_IP = env.int("OTP_REQUESTS_PER_IP", default=10)

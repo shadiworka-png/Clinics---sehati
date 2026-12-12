@@ -27,7 +27,7 @@ export type Facility = {
   latest_review: Review | null;
 };
 
-export type MyFacility = Facility & { roles: Role[] };
+export type MyFacility = Facility & { roles: Role[]; doctor_id?: number };
 
 export type License = {
   id: number;
@@ -166,4 +166,119 @@ export type Patient = {
   phone: string;
   relationship: string;
   created_at: string;
+};
+
+// --- Phase 4: medical record ----------------------------------------------------------------
+
+export type Person = { id: number; full_name: string };
+export type Icd10 = { id: number; code: string; label_ar: string; label_en: string };
+export type DiagnosisRow = {
+  code: string;
+  label_ar: string;
+  label_en: string;
+  is_primary: boolean;
+  note: string;
+};
+export type AddendumRow = { id: number; text: string; doctor: Person | null; created_at: string };
+export type VisitRow = {
+  id: number;
+  visit_date: string;
+  facility: Named;
+  doctor: Person | null;
+  complaint: string;
+  examination: string;
+  plan: string;
+  follow_up_date: string | null;
+  diagnoses: DiagnosisRow[];
+  addenda: AddendumRow[];
+  created_at: string;
+  updated_at: string;
+  edited: boolean;
+  editable: boolean;
+};
+export type MedicalProfile = {
+  blood_type: string;
+  chronic_conditions: string;
+  allergies: string;
+  medications: string;
+  updated_at?: string | null;
+};
+export type AccessLevel = "none" | "facility" | "full" | "emergency";
+export type DoctorRecord = {
+  patient: { id: number; full_name: string; date_of_birth: string; sex: "male" | "female" };
+  level: AccessLevel;
+  can_write: boolean;
+  profile: MedicalProfile | null;
+  visits: VisitRow[];
+};
+export type RecordAccess = {
+  level: AccessLevel;
+  can_write: boolean;
+  consent: Consent | null;
+  emergency_until: string | null;
+  pending_request: { id: number; expires_at: string; sms: boolean } | null;
+};
+export type AttachmentRow = {
+  id: number;
+  title: string;
+  content_type: string;
+  size: number;
+  visit: number | null;
+  facility: Named | null;
+  by_patient: boolean;
+  uploaded_by: string;
+  created_at: string;
+};
+export type Consent = {
+  id: number;
+  patient: Person;
+  facility: Named;
+  doctor: Person | null;
+  method: "app" | "web" | "sms";
+  starts_at: string;
+  ends_at: string | null;
+  revoked_at: string | null;
+  active: boolean;
+};
+export type ConsentRequestRow = {
+  id: number;
+  patient: Person;
+  facility: Named;
+  doctor: Person | null;
+  scope: "facility" | "doctor";
+  duration: "until_revoked" | "visit";
+  status: string;
+  expires_at: string;
+  created_at: string;
+};
+export type MyRecord = { patient: Person; profile: MedicalProfile; visits: VisitRow[] };
+export type AccessLogRow = {
+  id: number;
+  at: string;
+  event: string;
+  label: string;
+  who: string;
+  facility: string | null;
+  emergency: boolean;
+  by_sms_code: boolean;
+};
+export type EmergencyRow = {
+  id: number;
+  patient?: number;
+  facility?: Named;
+  doctor: Person | null;
+  reason?: string;
+  starts_at: string;
+  ends_at?: string;
+  review: "pending" | "justified" | "not_justified";
+  review_note: string;
+  reviewed_by?: string | null;
+  reviewed_at: string | null;
+};
+export type VisitTemplate = {
+  id: number;
+  name: string;
+  complaint: string;
+  examination: string;
+  plan: string;
 };

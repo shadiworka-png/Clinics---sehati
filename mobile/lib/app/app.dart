@@ -9,6 +9,7 @@ import '../cache/cached.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../live/live_position.dart';
 import '../push/push_client.dart';
+import '../record/record_service.dart';
 import '../push/push_controller.dart';
 import 'router.dart';
 import 'theme.dart';
@@ -46,8 +47,20 @@ class _SehatiAppState extends ConsumerState<SehatiApp> {
     super.dispose();
   }
 
+  /// Consent requests open the requests tab; emergency access opens the access log.
+  int? _recordTab(PushMessage message) => switch (message.kind) {
+    'consent_request' => 2,
+    'emergency_access' => 3,
+    _ => null,
+  };
+
   /// Tapping a notification opens that appointment's live page.
   void _open(PushMessage message) {
+    final record = _recordTab(message);
+    if (record != null && mounted) {
+      unawaited(ref.read(routerProvider).push('/record?tab=$record'));
+      return;
+    }
     final id = message.appointmentId;
     if (id != null && mounted) {
       unawaited(ref.read(routerProvider).push('/appointments/$id'));
@@ -57,6 +70,12 @@ class _SehatiAppState extends ConsumerState<SehatiApp> {
   /// Android does not show notifications while the app is open, so show it in the app and
   /// refresh what it is about.
   void _onForeground(PushMessage message) {
+    final record = _recordTab(message);
+    if (record != null) {
+      ref
+        ..invalidate(consentRequestsProvider)
+        ..invalidate(accessLogProvider);
+    }
     final id = message.appointmentId;
     if (id != null) {
       ref.invalidate(livePositionProvider(id));
@@ -70,7 +89,16 @@ class _SehatiAppState extends ConsumerState<SehatiApp> {
         key: const Key('push-banner'),
         content: Text(text),
         duration: const Duration(seconds: 8),
-        action: id == null
+        // A snackbar with an action stays open by default, which would block
+        // every later message in the app.
+        persist: false,
+        action: record != null
+            ? SnackBarAction(
+                key: const Key('push-open-record'),
+                label: lookupAppLocalizations(appLocale).openRecord,
+                onPressed: () => _open(message),
+              )
+            : id == null
             ? null
             : SnackBarAction(
                 label: lookupAppLocalizations(appLocale).followTurn,

@@ -9,8 +9,14 @@ from dataclasses import dataclass
 from typing import Any
 
 import pytest
+from django.utils import timezone
 from rest_framework.test import APIClient
 
+from apps.booking.models import Appointment
+from apps.core.files import save_encrypted
+from apps.patients.models import Patient
+from apps.records import consents
+from apps.records.models import Attachment, EmergencyAccess, Icd10Code, Visit, VisitTemplate
 from apps.staff.models import StaffMembership
 from conftest import add_member, client_for, make_facility, make_user
 
@@ -38,6 +44,7 @@ class World:
     doctor_membership: int
     receptionist_membership: int
     clients: dict[str, APIClient]
+    extra: dict[str, int]  # more ids for paths, e.g. {icd}
 
 
 @pytest.fixture
@@ -58,11 +65,62 @@ def world() -> World:
     }
     clients = {name: client_for(user) for name, user in users.items()}
     clients["anonymous"] = client_for(None)
+    doctor = StaffMembership.objects.get(user=users["doctor"])
+    # The "patient" actor has a profile; the facility has registered them, so its doctor may ask.
+    me = Patient.objects.create(
+        user=users["patient"],
+        full_name="مريض",
+        date_of_birth="1990-01-01",
+        sex="male",
+        registered_by_facility=facility,
+    )
+    consent = consents.grant(me, facility, by=users["patient"], method="app")
+    creq = consents.request_access(doctor, me, scope="facility", duration="until_revoked")
+    Appointment.objects.create(
+        patient=me,
+        facility=facility,
+        doctor=doctor,
+        date=timezone.localdate(),
+        kind="queue",
+        source="desk",
+        status="checked_in",
+        booked_by=users["receptionist"],
+    )
+    visit = Visit.objects.create(
+        patient=me, facility=facility, doctor=doctor, visit_date=timezone.localdate()
+    )
+    template = VisitTemplate.objects.create(owner=users["doctor"], name="قالب")
+    attachment = Attachment.objects.create(
+        patient=me,
+        facility=facility,
+        title="تقرير",
+        storage_key=save_encrypted("records/test", b"%PDF-1.4 test", "application/pdf"),
+        content_type="application/pdf",
+        size=13,
+        uploaded_by=users["doctor"],
+    )
     return World(
         facility_id=facility.pk,
-        doctor_membership=StaffMembership.objects.get(user=users["doctor"]).pk,
+        doctor_membership=doctor.pk,
         receptionist_membership=StaffMembership.objects.get(user=users["receptionist"]).pk,
         clients=clients,
+        extra={
+            "icd": Icd10Code.objects.order_by("pk").values_list("pk", flat=True).first() or 0,
+            "pid": me.pk,
+            "consent": consent.pk,
+            "creq": creq.pk,
+            "vid": visit.pk,
+            "tpl": template.pk,
+            "att": attachment.pk,
+            "emg": EmergencyAccess.objects.create(
+                patient=me,
+                facility=facility,
+                doctor=doctor,
+                reason="فاقد الوعي",
+                starts_at=timezone.now(),
+                ends_at=timezone.now(),
+            ).pk,
+        },
     )
 
 
@@ -138,6 +196,66 @@ ENDPOINTS = [
     E("GET", "/api/v1/admin/users/", {"admin"}),
     E("GET", "/api/v1/admin/stats/", {"admin"}),
     E("GET", "/api/v1/admin/duplicates/", {"admin"}),
+    # Phase 4: medical record and consent
+    E("GET", "/api/v1/icd10/", EVERYONE_SIGNED_IN),
+    E("GET", "/api/v1/admin/icd10/", {"admin"}),
+    E(
+        "POST",
+        "/api/v1/admin/icd10/",
+        {"admin"},
+        lambda: {"code": "Z99.8", "label_ar": "حالة أخرى", "label_en": "Other"},
+    ),
+    E("GET", "/api/v1/admin/icd10/{icd}/", {"admin"}),
+    E("PATCH", "/api/v1/admin/icd10/{icd}/", {"admin"}, lambda: {"label_ar": "تسمية"}),
+    # Consent: the patient side. Accounts without a patient profile have nothing to manage.
+    E("GET", "/api/v1/me/record/", {"patient"}),
+    E("GET", "/api/v1/me/record/attachments/", {"patient"}),
+    E("POST", "/api/v1/me/record/attachments/", {"patient"}),
+    E("GET", "/api/v1/me/record/attachments/{att}/", {"patient"}),
+    E("GET", "/api/v1/me/record/access-log/", {"patient"}),
+    E("GET", "/api/v1/me/consents/", {"patient"}),
+    E("POST", "/api/v1/me/consents/", {"patient"}),
+    E("POST", "/api/v1/me/consents/{consent}/revoke/", {"patient"}),
+    E("GET", "/api/v1/me/consent-requests/", EVERYONE_SIGNED_IN),
+    E("POST", "/api/v1/me/consent-requests/{creq}/accept/", {"patient"}),
+    E("POST", "/api/v1/me/consent-requests/{creq}/decline/", {"patient"}),
+    # Consent: the doctor side, only for a patient the facility cares for.
+    E("GET", f"{FAC}/patients/{{pid}}/access/", {"doctor"}),
+    E("POST", f"{FAC}/patients/{{pid}}/consent-request/", {"doctor"}),
+    E(
+        "POST",
+        f"{FAC}/patients/{{pid}}/consent-request/verify/",
+        {"doctor"},
+        lambda: {"code": "000000"},
+    ),
+    # Record: the doctor side.
+    E("GET", f"{FAC}/patients/{{pid}}/record/", {"doctor"}),
+    E("PUT", f"{FAC}/patients/{{pid}}/profile/", {"doctor"}, lambda: {"allergies": "بنسلين"}),
+    E("POST", f"{FAC}/patients/{{pid}}/visits/", {"doctor"}, lambda: {"complaint": "صداع"}),
+    E("PATCH", f"{FAC}/patients/{{pid}}/visits/{{vid}}/", {"doctor"}, lambda: {"plan": "راحة"}),
+    E("POST", f"{FAC}/patients/{{pid}}/visits/{{vid}}/addenda/", {"doctor"}, lambda: {"text": "x"}),
+    E("GET", f"{FAC}/patients/{{pid}}/attachments/", {"doctor"}),
+    E("POST", f"{FAC}/patients/{{pid}}/attachments/", {"doctor"}),
+    E("GET", f"{FAC}/patients/{{pid}}/attachments/{{att}}/", {"doctor"}),
+    E(
+        "POST",
+        f"{FAC}/patients/{{pid}}/emergency-access/",
+        {"doctor"},
+        lambda: {"reason": "فاقد الوعي بعد حادث سير"},
+    ),
+    E("GET", f"{FAC}/emergency-access/", {"owner"}),
+    E("GET", "/api/v1/admin/emergency-access/", {"admin"}),
+    E(
+        "POST",
+        "/api/v1/admin/emergency-access/{emg}/review/",
+        {"admin"},
+        lambda: {"outcome": "justified"},
+    ),
+    E("GET", "/api/v1/me/visit-templates/", {"doctor"}),
+    E("POST", "/api/v1/me/visit-templates/", {"doctor"}, lambda: {"name": "زكام"}),
+    E("GET", "/api/v1/me/visit-templates/{tpl}/", {"doctor"}),
+    E("PATCH", "/api/v1/me/visit-templates/{tpl}/", {"doctor"}, lambda: {"plan": "سوائل"}),
+    E("DELETE", "/api/v1/me/visit-templates/{tpl}/", {"doctor"}),
 ]
 
 CASES = [(endpoint, actor) for endpoint in ENDPOINTS for actor in ACTORS]
@@ -146,7 +264,10 @@ CASES = [(endpoint, actor) for endpoint in ENDPOINTS for actor in ACTORS]
 @pytest.mark.parametrize(("endpoint", "actor"), CASES, ids=[f"{e} as {a}" for e, a in CASES])
 def test_permission_matrix(world: World, endpoint: Endpoint, actor: str) -> None:
     path = endpoint.path.format(
-        f=world.facility_id, doc=world.doctor_membership, rec=world.receptionist_membership
+        f=world.facility_id,
+        doc=world.doctor_membership,
+        rec=world.receptionist_membership,
+        **world.extra,
     )
     body = endpoint.body() if endpoint.body else {}
     client = world.clients[actor]
@@ -180,6 +301,15 @@ def test_every_v1_route_is_in_the_matrix() -> None:
         .replace("{f}", "<int:facility_pk>")
         .replace("{doc}", "<int:pk>")
         .replace("{rec}", "<int:pk>")
+        .replace("{icd}", "<int:pk>")
+        .replace("{consent}", "<int:pk>")
+        .replace("{creq}", "<int:pk>")
+        .replace("{pid}", "<int:pid>")
+        .replace("{vid}", "<int:vid>")
+        .replace("{tpl}", "<int:pk>")
+        .replace("/attachments/{att}/", "/attachments/<int:aid>/")
+        .replace("me/record/attachments/<int:aid>/", "me/record/attachments/<int:pk>/")
+        .replace("{emg}", "<int:pk>")
         for e in ENDPOINTS
     }
     # Routes tested elsewhere with dedicated tests (auth flow, object-level ids).

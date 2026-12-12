@@ -32,13 +32,16 @@ def sniff_content_type(head: bytes) -> str | None:
     return None
 
 
-def validate_upload(upload: UploadedFile[bytes]) -> tuple[bytes, str]:
+def validate_upload(
+    upload: UploadedFile[bytes], max_bytes: int = MAX_UPLOAD_BYTES
+) -> tuple[bytes, str]:
     """Return (bytes, content_type) or raise ValidationError. Trusts file content, not names."""
-    if upload.size is None or upload.size > MAX_UPLOAD_BYTES:
-        raise ValidationError(_("حجم الملف أكبر من 5 ميغابايت"), code="too_large")
-    data = upload.read(MAX_UPLOAD_BYTES + 1)
-    if len(data) > MAX_UPLOAD_BYTES:
-        raise ValidationError(_("حجم الملف أكبر من 5 ميغابايت"), code="too_large")
+    too_large = _("حجم الملف أكبر من %(mb)d ميغابايت") % {"mb": max_bytes // (1024 * 1024)}
+    if upload.size is None or upload.size > max_bytes:
+        raise ValidationError(too_large, code="too_large")
+    data = upload.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise ValidationError(too_large, code="too_large")
     content_type = sniff_content_type(data[:16])
     if content_type is None:
         raise ValidationError(_("نوع الملف غير مدعوم. استخدم PDF أو صورة JPG أو PNG"), code="type")

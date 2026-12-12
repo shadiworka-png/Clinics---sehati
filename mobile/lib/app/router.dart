@@ -13,6 +13,7 @@ import '../screens/family_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/profile_screen.dart';
+import '../screens/record_screen.dart';
 import '../screens/search_screen.dart';
 import 'providers.dart';
 
@@ -21,7 +22,9 @@ int _id(GoRouterState state) =>
 
 /// Pages that show the patient's own data.
 bool needsSignIn(String path) =>
-    path.startsWith('/appointments') || path.startsWith('/account');
+    path.startsWith('/appointments') ||
+    path.startsWith('/account') ||
+    path.startsWith('/record');
 
 final routerProvider = Provider<GoRouter>((ref) {
   // Checked on each navigation. (Refreshing the router on every sign-in change would
@@ -74,6 +77,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => AppointmentScreen(
           id: _id(state),
           justBooked: state.uri.queryParameters['new'] == '1',
+        ),
+      ),
+      GoRoute(
+        path: '/record',
+        builder: (context, state) => RecordScreen(
+          initialTab: int.tryParse(state.uri.queryParameters['tab'] ?? '') ?? 0,
         ),
       ),
       GoRoute(

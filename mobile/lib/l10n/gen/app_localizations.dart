@@ -1116,6 +1116,372 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عرض الموعد'**
   String get viewAppointment;
+
+  /// No description provided for @recordTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجلي الطبي'**
+  String get recordTitle;
+
+  /// No description provided for @recordHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الزيارات والتشخيص ومن اطّلع على سجلك'**
+  String get recordHint;
+
+  /// No description provided for @recordWhose.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل'**
+  String get recordWhose;
+
+  /// No description provided for @recordSelf.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا'**
+  String get recordSelf;
+
+  /// No description provided for @recordTabRecord.
+  ///
+  /// In ar, this message translates to:
+  /// **'السجل'**
+  String get recordTabRecord;
+
+  /// No description provided for @recordTabConsents.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموافقات'**
+  String get recordTabConsents;
+
+  /// No description provided for @recordTabRequests.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات'**
+  String get recordTabRequests;
+
+  /// No description provided for @recordTabLog.
+  ///
+  /// In ar, this message translates to:
+  /// **'من اطّلع'**
+  String get recordTabLog;
+
+  /// No description provided for @recordProfile.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف الطبي'**
+  String get recordProfile;
+
+  /// No description provided for @recordAllergies.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساسية'**
+  String get recordAllergies;
+
+  /// No description provided for @recordNoAllergies.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا حساسية مسجّلة'**
+  String get recordNoAllergies;
+
+  /// No description provided for @recordChronic.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأمراض المزمنة'**
+  String get recordChronic;
+
+  /// No description provided for @recordMedications.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأدوية الدائمة'**
+  String get recordMedications;
+
+  /// No description provided for @recordBloodType.
+  ///
+  /// In ar, this message translates to:
+  /// **'فصيلة الدم'**
+  String get recordBloodType;
+
+  /// No description provided for @recordUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مسجّل'**
+  String get recordUnknown;
+
+  /// No description provided for @recordVisits.
+  ///
+  /// In ar, this message translates to:
+  /// **'الزيارات'**
+  String get recordVisits;
+
+  /// No description provided for @recordNoVisits.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد زيارات مسجّلة.'**
+  String get recordNoVisits;
+
+  /// No description provided for @recordVisitAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'{date} · {facility}'**
+  String recordVisitAt(String date, String facility);
+
+  /// No description provided for @recordComplaint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشكوى'**
+  String get recordComplaint;
+
+  /// No description provided for @recordExamination.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفحص'**
+  String get recordExamination;
+
+  /// No description provided for @recordPlan.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطة والعلاج'**
+  String get recordPlan;
+
+  /// No description provided for @recordFollowUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد المراجعة: {date}'**
+  String recordFollowUp(String date);
+
+  /// No description provided for @recordDiagnoses.
+  ///
+  /// In ar, this message translates to:
+  /// **'التشخيص'**
+  String get recordDiagnoses;
+
+  /// No description provided for @recordPrimary.
+  ///
+  /// In ar, this message translates to:
+  /// **'رئيسي'**
+  String get recordPrimary;
+
+  /// No description provided for @recordEdited.
+  ///
+  /// In ar, this message translates to:
+  /// **'عُدّل {date}'**
+  String recordEdited(String date);
+
+  /// No description provided for @recordAddenda.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملحقات'**
+  String get recordAddenda;
+
+  /// No description provided for @recordFiles.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملفات'**
+  String get recordFiles;
+
+  /// No description provided for @recordFilesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُفتح الملفات من موقع صحتي، ولا تُحفظ على الهاتف.'**
+  String get recordFilesHint;
+
+  /// No description provided for @recordByPatient.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفعه المريض'**
+  String get recordByPatient;
+
+  /// No description provided for @consentsIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'هؤلاء يستطيعون قراءة السجل كاملًا. السحب يسري فورًا.'**
+  String get consentsIntro;
+
+  /// No description provided for @consentsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تمنح أحدًا الاطلاع على السجل.'**
+  String get consentsEmpty;
+
+  /// No description provided for @consentFacility.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل أطباء {facility}'**
+  String consentFacility(String facility);
+
+  /// No description provided for @consentDoctor.
+  ///
+  /// In ar, this message translates to:
+  /// **'{doctor} في {facility}'**
+  String consentDoctor(String doctor, String facility);
+
+  /// No description provided for @consentUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى {date}'**
+  String consentUntil(String date);
+
+  /// No description provided for @consentUntilRevoked.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى تسحبها'**
+  String get consentUntilRevoked;
+
+  /// No description provided for @consentRevoked.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسحوبة'**
+  String get consentRevoked;
+
+  /// No description provided for @consentRevoke.
+  ///
+  /// In ar, this message translates to:
+  /// **'سحب الموافقة'**
+  String get consentRevoke;
+
+  /// No description provided for @consentRevokeConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'سحب موافقة {name}؟ لن يستطيع قراءة السجل بعد الآن.'**
+  String consentRevokeConfirm(String name);
+
+  /// No description provided for @consentRevokedDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'سُحبت الموافقة'**
+  String get consentRevokedDone;
+
+  /// No description provided for @consentGrantOnWeb.
+  ///
+  /// In ar, this message translates to:
+  /// **'لمنح منشأة جديدة: وافق على طلب الطبيب هنا، أو أعطه الرمز الذي يصلك برسالة.'**
+  String get consentGrantOnWeb;
+
+  /// No description provided for @requestsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد طلبات بانتظار ردك.'**
+  String get requestsEmpty;
+
+  /// No description provided for @requestFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'{doctor} من {facility} يطلب الاطلاع على سجل {patient}'**
+  String requestFrom(String doctor, String facility, String patient);
+
+  /// No description provided for @requestAccept.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافقة'**
+  String get requestAccept;
+
+  /// No description provided for @requestDecline.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض'**
+  String get requestDecline;
+
+  /// No description provided for @requestAccepted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت الموافقة'**
+  String get requestAccepted;
+
+  /// No description provided for @requestDeclined.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الرفض'**
+  String get requestDeclined;
+
+  /// No description provided for @logEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يطّلع أحد على السجل بعد.'**
+  String get logEmpty;
+
+  /// No description provided for @logEmergency.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخول طارئ'**
+  String get logEmergency;
+
+  /// No description provided for @logSms.
+  ///
+  /// In ar, this message translates to:
+  /// **'برمز SMS'**
+  String get logSms;
+
+  /// No description provided for @openRecord.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض'**
+  String get openRecord;
+
+  /// No description provided for @lockTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رمز القفل'**
+  String get lockTitle;
+
+  /// No description provided for @lockHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجلك الطبي محمي برمز من 4 أرقام.'**
+  String get lockHint;
+
+  /// No description provided for @lockCreateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر رمز قفل من 4 أرقام'**
+  String get lockCreateTitle;
+
+  /// No description provided for @lockCreateHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستحتاجه لفتح سجلك الطبي على هذا الهاتف.'**
+  String get lockCreateHint;
+
+  /// No description provided for @lockConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد إدخال الرمز'**
+  String get lockConfirmTitle;
+
+  /// No description provided for @lockMismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمزان غير متطابقين، حاول مرة أخرى'**
+  String get lockMismatch;
+
+  /// No description provided for @lockWrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز غير صحيح. بقيت {left} محاولات'**
+  String lockWrong(String left);
+
+  /// No description provided for @lockTooMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاولات كثيرة. سجّل الدخول من جديد.'**
+  String get lockTooMany;
+
+  /// No description provided for @lockFingerprint.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم البصمة'**
+  String get lockFingerprint;
+
+  /// No description provided for @lockReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح سجلك الطبي'**
+  String get lockReason;
+
+  /// No description provided for @cancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get cancel;
 }
 
 class _AppLocalizationsDelegate
