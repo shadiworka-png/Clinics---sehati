@@ -155,6 +155,7 @@ facility_routes = [
         for action in ("issue", "void", "pay", "refund")
     ],
     path("subscription/", billing.FacilitySubscription.as_view(), name="facility-subscription"),
+    path("settlements/", billing.FacilitySettlements.as_view(), name="facility-settlements"),
     path("reports/summary/", billing.FacilityReport.as_view(), name="facility-report"),
     path(
         "reports/export/",
@@ -215,6 +216,27 @@ admin_routes = [
         "commission-rules/<int:pk>/end/",
         billing.AdminCommissionRuleEnd.as_view(),
         name="admin-commission-rule-end",
+    ),
+    path(
+        "settlements/overview/",
+        billing.AdminSettlementOverview.as_view(),
+        name="admin-settlement-overview",
+    ),
+    path("settlements/", billing.AdminSettlements.as_view(), name="admin-settlements"),
+    path(
+        "settlements/generate/",
+        billing.AdminSettlementsGenerate.as_view(),
+        name="admin-settlements-generate",
+    ),
+    path(
+        "settlements/<int:pk>/payments/",
+        billing.AdminSettlementPay.as_view(),
+        name="admin-settlement-pay",
+    ),
+    path(
+        "settlement-terms/<int:pk>/",
+        billing.AdminSettlementTerms.as_view(),
+        name="admin-settlement-terms",
     ),
     path(
         "reports/commissions/",

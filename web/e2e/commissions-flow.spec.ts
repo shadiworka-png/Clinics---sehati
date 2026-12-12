@@ -83,3 +83,39 @@ test("admin sets the platform commission and reads the earnings", async ({ page 
       .toString(),
   ).toBe("PK");
 });
+
+test("admin agrees terms with a facility, bills it and records its payment", async ({ page }) => {
+  const s = ar.billing.settle;
+  const other = uniquePhone();
+  manage("create_platform_admin", "--phone", other.local, "--name", "مدير التسويات");
+  await login(page, other.local, other.e164);
+  await enrollTotp(page);
+  await page.goto("/admin/billing");
+  await page.getByRole("tab", { name: t.settlements }).click();
+  const row = page.getByTestId("settlement-row").filter({ hasText: "مجمع الأمل الطبي" });
+  await row.getByRole("button", { name: s.editTerms }).click();
+  const terms = row.getByTestId("settlement-terms");
+  await terms.getByLabel(s.period).selectOption("manual");
+  await terms.getByLabel(s.method).selectOption("remittance");
+  await terms.getByLabel(s.dueDays).fill("10");
+  await terms.getByLabel(s.paymentDetails).fill("صرافة تجريبية - تعز");
+  await terms.getByRole("button", { name: s.saveTerms }).click();
+  await expect(row).toContainText("حوالة عبر صرافة");
+  await row.getByRole("button", { name: s.makeStatement }).click();
+  const statement = page
+    .getByTestId("settlement-statement")
+    .filter({ hasText: "مجمع الأمل الطبي" })
+    .first();
+  await expect(statement).toContainText("غير مسدد");
+  await page.screenshot({ path: "test-results/settlements-admin.png", fullPage: true });
+  await statement.getByRole("button", { name: s.recordPayment }).click();
+  await statement.getByLabel(s.reference).fill("H-100");
+  await statement
+    .getByTestId("settlement-pay")
+    .getByRole("button", { name: s.recordPayment })
+    .click();
+  await page.getByTestId("settlement-filter").selectOption("paid");
+  await expect(page.getByTestId("settlement-statement").filter({ hasText: "H-100" })).toContainText(
+    "مسدد",
+  );
+});

@@ -4,7 +4,7 @@ from datetime import date
 from typing import Any
 
 from django.conf import settings
-from django.db.models import QuerySet
+from django.db.models import QuerySet, Sum
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -24,13 +24,14 @@ from apps.access.permissions import (
 from apps.audit.models import AuditLog
 from apps.audit.service import record
 from apps.booking.models import Appointment
+from apps.facilities.models import Facility
 from apps.labs.models import LabOrder
 from apps.patients.models import Patient
 from apps.records import access
 from apps.staff.models import Role
 
-from . import commissions, invoices, payments, reports
-from .models import CommissionRule, Invoice, Payment, Plan, Subscription
+from . import commissions, invoices, payments, reports, settlements
+from .models import CommissionRule, Invoice, Payment, Plan, SettlementStatement, Subscription
 from .serializers import (
     AmountSerializer,
     CommissionRuleSerializer,
@@ -38,11 +39,15 @@ from .serializers import (
     EndRuleSerializer,
     InvoiceSerializer,
     MockConfirmSerializer,
+    NewStatementSerializer,
     PaymentSerializer,
     PaySerializer,
     PlanSerializer,
     ReasonSerializer,
     RefundSerializer,
+    SettlementPayInputSerializer,
+    SettlementStatementSerializer,
+    SettlementTermsSerializer,
     SubscriptionSerializer,
 )
 
@@ -580,3 +585,132 @@ class AdminCommissionReport(APIView):
         if self.export:
             return _xlsx(reports.commission_excel(summary), "sehati-commissions.xlsx")
         return Response(summary)
+
+
+# --- Settling commission with facilities ------------------------------------------------------
+
+
+def _statements() -> QuerySet[SettlementStatement]:
+    return SettlementStatement.objects.select_related("facility").prefetch_related(
+        "payments", "payments__recorded_by"
+    )
+
+
+class AdminSettlementOverview(APIView):
+    """Per facility: agreed terms, commission not yet billed, owed and overdue."""
+
+    permission_classes = (IsPlatformAdmin,)
+
+    @extend_schema(responses={200: dict})
+    def get(self, request: Request) -> Response:
+        return Response(settlements.overview())
+
+
+class AdminSettlementTerms(APIView):
+    permission_classes = (IsPlatformAdmin,)
+
+    @extend_schema(responses={200: SettlementTermsSerializer})
+    def get(self, request: Request, pk: int) -> Response:
+        facility = get_object_or_404(Facility, pk=pk)
+        return Response(SettlementTermsSerializer(settlements.terms_for(facility)).data)
+
+    @extend_schema(request=SettlementTermsSerializer, responses={200: SettlementTermsSerializer})
+    def put(self, request: Request, pk: int) -> Response:
+        facility = get_object_or_404(Facility, pk=pk)
+        body = SettlementTermsSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        terms = settlements.save_terms(
+            facility, dict(body.validated_data), by=current_user(request)
+        )
+        return Response(SettlementTermsSerializer(terms).data)
+
+
+class AdminSettlements(generics.ListAPIView[SettlementStatement]):
+    permission_classes = (IsPlatformAdmin,)
+    serializer_class = SettlementStatementSerializer
+
+    @extend_schema(parameters=[OpenApiParameter("facility", int), OpenApiParameter("status", str)])
+    def get(self, request: Request, *args: object, **kwargs: object):  # type: ignore[no-untyped-def]
+        return super().get(request, *args, **kwargs)
+
+    def get_queryset(self) -> QuerySet[SettlementStatement]:
+        qs = _statements()
+        facility = self.request.query_params.get("facility", "")
+        if facility.isdigit():
+            qs = qs.filter(facility_id=int(facility))
+        wanted = self.request.query_params.get("status")
+        if wanted == "unpaid":
+            qs = qs.exclude(status=SettlementStatement.Status.PAID)
+        elif wanted in SettlementStatement.Status.values:
+            qs = qs.filter(status=wanted)
+        return qs
+
+    @extend_schema(request=NewStatementSerializer, responses={201: SettlementStatementSerializer})
+    def post(self, request: Request) -> Response:
+        body = NewStatementSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        facility = get_object_or_404(Facility, pk=body.validated_data["facility"])
+        try:
+            st = settlements.create_statement(
+                facility, by=current_user(request), until=body.validated_data["until"]
+            )
+        except commissions.CommissionError as e:
+            return _error(e)
+        return Response(
+            SettlementStatementSerializer(_statements().get(pk=st.pk)).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class AdminSettlementsGenerate(APIView):
+    """Statements for every facility whose agreed period has ended (manual terms excluded)."""
+
+    permission_classes = (IsPlatformAdmin,)
+
+    @extend_schema(request=None, responses={200: dict})
+    def post(self, request: Request) -> Response:
+        made = settlements.generate_due(by=current_user(request))
+        return Response(
+            {
+                "created": len(made),
+                "statements": SettlementStatementSerializer(
+                    _statements().filter(pk__in=[m.pk for m in made]), many=True
+                ).data,
+            }
+        )
+
+
+class AdminSettlementPay(APIView):
+    permission_classes = (IsPlatformAdmin,)
+
+    @extend_schema(
+        request=SettlementPayInputSerializer, responses={200: SettlementStatementSerializer}
+    )
+    def post(self, request: Request, pk: int) -> Response:
+        statement = get_object_or_404(SettlementStatement, pk=pk)
+        body = SettlementPayInputSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            settlements.record_payment(statement, by=current_user(request), **body.validated_data)
+        except commissions.CommissionError as e:
+            return _error(e)
+        return Response(SettlementStatementSerializer(_statements().get(pk=pk)).data)
+
+
+class FacilitySettlements(APIView):
+    """The owner sees the agreed terms and the platform's statements for the facility."""
+
+    permission_classes = (FacilityRolePermission,)
+    facility_roles = {"GET": (Role.OWNER,)}
+
+    @extend_schema(responses={200: dict})
+    def get(self, request: Request, facility_pk: int) -> Response:
+        facility = get_facility(self)
+        statements = _statements().filter(facility=facility)[:50]
+        return Response(
+            {
+                "terms": SettlementTermsSerializer(settlements.terms_for(facility)).data,
+                "unbilled": settlements.unbilled(facility.pk).aggregate(s=Sum("amount"))["s"] or 0,
+                "statements": SettlementStatementSerializer(statements, many=True).data,
+            }
+        )

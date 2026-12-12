@@ -6,7 +6,18 @@ from rest_framework import serializers
 from apps.facilities.models import Facility
 
 from . import commissions
-from .models import CommissionRule, Invoice, InvoiceLine, Payment, Plan, Subscription
+from .models import (
+    CommissionRule,
+    Invoice,
+    InvoiceLine,
+    Payment,
+    Plan,
+    SettlementMethod,
+    SettlementPayment,
+    SettlementStatement,
+    SettlementTerms,
+    Subscription,
+)
 
 
 class LineInputSerializer(serializers.Serializer[Any]):
@@ -228,3 +239,92 @@ class CommissionRuleSerializer(serializers.ModelSerializer[CommissionRule]):
 
 class EndRuleSerializer(serializers.Serializer[Any]):
     ends_on = serializers.DateField(required=False, allow_null=True, default=None)
+
+
+class SettlementTermsSerializer(serializers.ModelSerializer[SettlementTerms]):
+    period_label = serializers.CharField(source="get_period_display", read_only=True)
+    method_label = serializers.CharField(source="get_method_display", read_only=True)
+
+    class Meta:
+        model = SettlementTerms
+        fields = (
+            "period",
+            "period_label",
+            "method",
+            "method_label",
+            "due_days",
+            "payment_details",
+            "note",
+            "updated_at",
+        )
+        read_only_fields = ("updated_at",)
+
+
+class SettlementPaymentSerializer(serializers.ModelSerializer[SettlementPayment]):
+    method_label = serializers.CharField(source="get_method_display", read_only=True)
+    recorded_by = serializers.CharField(source="recorded_by.full_name", read_only=True)
+
+    class Meta:
+        model = SettlementPayment
+        fields = (
+            "id",
+            "amount",
+            "method",
+            "method_label",
+            "reference",
+            "paid_on",
+            "note",
+            "recorded_by",
+            "created_at",
+        )
+        read_only_fields = fields
+
+
+class SettlementStatementSerializer(serializers.ModelSerializer[SettlementStatement]):
+    facility_name = serializers.CharField(source="facility.name", read_only=True)
+    status_label = serializers.CharField(source="get_status_display", read_only=True)
+    method_label = serializers.CharField(source="get_method_display", read_only=True)
+    balance = serializers.IntegerField(read_only=True)
+    overdue = serializers.SerializerMethodField()
+    payments = SettlementPaymentSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = SettlementStatement
+        fields = (
+            "id",
+            "number",
+            "facility",
+            "facility_name",
+            "period_start",
+            "period_end",
+            "invoices",
+            "billed",
+            "amount",
+            "paid",
+            "balance",
+            "status",
+            "status_label",
+            "method",
+            "method_label",
+            "due_on",
+            "overdue",
+            "payments",
+            "created_at",
+        )
+        read_only_fields = fields
+
+    def get_overdue(self, st: SettlementStatement) -> bool:
+        return st.status != SettlementStatement.Status.PAID and st.due_on < timezone.localdate()
+
+
+class NewStatementSerializer(serializers.Serializer[Any]):
+    facility = serializers.IntegerField()
+    until = serializers.DateField(required=False, allow_null=True, default=None)
+
+
+class SettlementPayInputSerializer(serializers.Serializer[Any]):
+    amount = serializers.IntegerField(min_value=1, max_value=100_000_000)
+    method = serializers.ChoiceField(choices=SettlementMethod.choices)
+    paid_on = serializers.DateField()
+    reference = serializers.CharField(max_length=64, required=False, allow_blank=True, default="")
+    note = serializers.CharField(max_length=300, required=False, allow_blank=True, default="")

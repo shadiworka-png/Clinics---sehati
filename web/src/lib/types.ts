@@ -634,3 +634,60 @@ export type HealthStatRow = {
   label: string;
   patients: number;
 };
+
+export type SettlementPeriod = "weekly" | "monthly" | "quarterly" | "manual";
+export type SettlementMethod = "cash" | "bank_transfer" | "wallet" | "remittance" | "offset";
+
+export type SettlementTerms = {
+  period: SettlementPeriod;
+  period_label: string;
+  method: SettlementMethod;
+  method_label: string;
+  due_days: number;
+  payment_details: string;
+  note: string;
+  updated_at?: string;
+};
+
+export type SettlementPayment = {
+  id: number;
+  amount: number;
+  method: SettlementMethod;
+  method_label: string;
+  reference: string;
+  paid_on: string;
+  note: string;
+  recorded_by: string;
+  created_at: string;
+};
+
+export type SettlementStatement = {
+  id: number;
+  number: string;
+  facility: number;
+  facility_name: string;
+  period_start: string;
+  period_end: string;
+  invoices: number;
+  billed: number;
+  amount: number;
+  paid: number;
+  balance: number;
+  status: "open" | "partly_paid" | "paid";
+  status_label: string;
+  method: SettlementMethod;
+  method_label: string;
+  due_on: string;
+  overdue: boolean;
+  payments: SettlementPayment[];
+  created_at: string;
+};
+
+export type SettlementOverviewRow = {
+  facility: { id: number; name: string; kind: FacilityKind };
+  terms: SettlementTerms & { agreed: boolean };
+  unbilled: number;
+  owed: number;
+  open_statements: number;
+  overdue: number;
+};

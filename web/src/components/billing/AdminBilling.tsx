@@ -16,10 +16,12 @@ import type {
   Subscription,
 } from "@/lib/types";
 import { CommissionEarnings, CommissionRules } from "./Commissions";
+import { AdminSettlements } from "./Settlements";
 import { MoneySection, RangeForm, Tile, defaultRange } from "./ReportPanel";
 import { errorText, Yer } from "./common";
 
-type Tab = "report" | "earnings" | "commissions" | "plans" | "subscriptions" | "stats";
+type Tab =
+  "report" | "earnings" | "commissions" | "settlements" | "plans" | "subscriptions" | "stats";
 type Message = { tone: "info" | "error"; text: string } | null;
 
 function Plans() {
@@ -342,6 +344,7 @@ export function AdminBilling() {
     { id: "report", label: t("report") },
     { id: "earnings", label: t("earnings") },
     { id: "commissions", label: t("commissions") },
+    { id: "settlements", label: t("settlements") },
     { id: "plans", label: t("plans") },
     { id: "subscriptions", label: t("subscriptions") },
     { id: "stats", label: t("stats") },
@@ -353,6 +356,7 @@ export function AdminBilling() {
       {tab === "report" && <PlatformReport />}
       {tab === "earnings" && <CommissionEarnings />}
       {tab === "commissions" && <CommissionRules />}
+      {tab === "settlements" && <AdminSettlements />}
       {tab === "plans" && <Plans />}
       {tab === "subscriptions" && <Subscriptions />}
       {tab === "stats" && <HealthStats />}

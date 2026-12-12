@@ -272,9 +272,121 @@ class InvoiceCommission(models.Model):
     borne_by = models.CharField(max_length=10, choices=CommissionRule.BorneBy.choices)
     amount = models.PositiveIntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
+    statement = models.ForeignKey(
+        "SettlementStatement",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="commissions",
+    )
 
     class Meta:
         ordering = ("-created_at", "-id")
 
     def __str__(self) -> str:
         return f"InvoiceCommission {self.invoice_id}"
+
+
+class SettlementMethod(models.TextChoices):
+    CASH = "cash", "نقدًا"
+    BANK = "bank_transfer", "تحويل بنكي"
+    WALLET = "wallet", "محفظة إلكترونية"
+    REMITTANCE = "remittance", "حوالة عبر صرافة"
+    OFFSET = "offset", "خصم من مستحقات المنشأة"
+
+
+class SettlementTerms(models.Model):
+    """How a facility pays the platform its commission, as agreed with the owner of the platform."""
+
+    class Period(models.TextChoices):
+        WEEKLY = "weekly", "أسبوعيًا"
+        MONTHLY = "monthly", "شهريًا"
+        QUARTERLY = "quarterly", "كل ثلاثة أشهر"
+        MANUAL = "manual", "حسب الاتفاق (يدويًا)"
+
+    facility = models.OneToOneField(
+        "facilities.Facility", on_delete=models.CASCADE, related_name="settlement_terms"
+    )
+    period = models.CharField(max_length=10, choices=Period.choices, default=Period.MONTHLY)
+    method = models.CharField(
+        max_length=14, choices=SettlementMethod.choices, default=SettlementMethod.CASH
+    )
+    due_days = models.PositiveSmallIntegerField(
+        default=7, validators=[MaxValueValidator(90)], help_text="Days to pay after a statement"
+    )
+    payment_details = models.CharField(
+        max_length=300, blank=True, help_text="Account, wallet number or agent, as agreed"
+    )
+    note = models.CharField(max_length=300, blank=True)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self) -> str:
+        return f"SettlementTerms {self.facility_id}"
+
+
+class SettlementStatement(models.Model):
+    """What a facility owes the platform for invoices issued up to a day."""
+
+    class Status(models.TextChoices):
+        OPEN = "open", "غير مسدد"
+        PARTLY_PAID = "partly_paid", "مسدد جزئيًا"
+        PAID = "paid", "مسدد"
+
+    facility = models.ForeignKey(
+        "facilities.Facility", on_delete=models.PROTECT, related_name="settlements"
+    )
+    number = models.CharField(max_length=30, unique=True)
+    period_start = models.DateField()
+    period_end = models.DateField()
+    invoices = models.PositiveIntegerField(default=0)
+    billed = models.PositiveIntegerField(default=0)
+    amount = models.PositiveIntegerField()
+    paid = models.PositiveIntegerField(default=0)
+    status = models.CharField(
+        max_length=12, choices=Status.choices, default=Status.OPEN, db_index=True
+    )
+    method = models.CharField(max_length=14, choices=SettlementMethod.choices)
+    due_on = models.DateField()
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-period_end", "-id")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.CheckConstraint(
+                condition=models.Q(paid__lte=models.F("amount")), name="settlement_not_overpaid"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.number
+
+    @property
+    def balance(self) -> int:
+        return self.amount - self.paid
+
+
+class SettlementPayment(models.Model):
+    statement = models.ForeignKey(
+        SettlementStatement, on_delete=models.PROTECT, related_name="payments"
+    )
+    amount = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    method = models.CharField(max_length=14, choices=SettlementMethod.choices)
+    reference = models.CharField(max_length=64, blank=True)
+    paid_on = models.DateField()
+    note = models.CharField(max_length=300, blank=True)
+    recorded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("paid_on", "id")
+
+    def __str__(self) -> str:
+        return f"SettlementPayment {self.pk}"
