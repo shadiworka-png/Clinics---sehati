@@ -24,6 +24,8 @@ class OTPVerifySerializer(serializers.Serializer[dict[str, Any]]):
     phone = PhoneField(max_length=20)
     code = serializers.RegexField(r"^\d{6}$")
     full_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    # The sign-in screen states that continuing accepts the current terms and privacy policy.
+    accept_terms = serializers.BooleanField(required=False, default=False)
 
 
 class SecondFactorSerializer(serializers.Serializer[dict[str, Any]]):
@@ -41,8 +43,21 @@ class LogoutSerializer(serializers.Serializer[dict[str, Any]]):
 
 class MeSerializer(serializers.ModelSerializer[User]):
     has_totp = serializers.BooleanField(read_only=True)
+    terms_version_accepted = serializers.CharField(source="terms_version", read_only=True)
+    terms_current = serializers.BooleanField(read_only=True)
+    record_consent_current = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = User
-        fields = ("id", "phone", "full_name", "is_platform_admin", "has_totp", "date_joined")
+        fields = (
+            "id",
+            "phone",
+            "full_name",
+            "is_platform_admin",
+            "has_totp",
+            "date_joined",
+            "terms_version_accepted",
+            "terms_current",
+            "record_consent_current",
+        )
         read_only_fields = ("id", "phone", "is_platform_admin", "has_totp", "date_joined")

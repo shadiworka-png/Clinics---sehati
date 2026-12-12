@@ -171,6 +171,10 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
 }
 
+# Versions of the legal texts in apps/accounts/legal.py. Raising one asks every user again.
+LEGAL_TERMS_VERSION = "2026-12-12"
+RECORD_CONSENT_VERSION = "2026-12-12"
+
 SPECTACULAR_SETTINGS = {
     "TITLE": "Sehati API",
     "DESCRIPTION": "Sehati unified health platform API",

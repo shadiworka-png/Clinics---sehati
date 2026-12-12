@@ -1,5 +1,6 @@
 from typing import Any, ClassVar
 
+from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.contrib.postgres.indexes import GinIndex
 from django.db import models
@@ -47,6 +48,12 @@ class User(AbstractBaseUser, PermissionsMixin):
     totp_secret = EncryptedTextField(blank=True, default="")
     totp_confirmed_at = models.DateTimeField(null=True, blank=True)
 
+    # Versions of the terms/privacy and the record-sharing explainer this user accepted.
+    terms_version = models.CharField(max_length=20, blank=True, default="")
+    terms_accepted_at = models.DateTimeField(null=True, blank=True)
+    record_consent_version = models.CharField(max_length=20, blank=True, default="")
+    record_consent_at = models.DateTimeField(null=True, blank=True)
+
     objects: ClassVar[UserManager] = UserManager()
 
     USERNAME_FIELD = "phone"
@@ -71,6 +78,14 @@ class User(AbstractBaseUser, PermissionsMixin):
     @property
     def has_totp(self) -> bool:
         return self.totp_confirmed_at is not None
+
+    @property
+    def terms_current(self) -> bool:
+        return self.terms_version == settings.LEGAL_TERMS_VERSION
+
+    @property
+    def record_consent_current(self) -> bool:
+        return self.record_consent_version == settings.RECORD_CONSENT_VERSION
 
 
 class OTPChallenge(models.Model):
