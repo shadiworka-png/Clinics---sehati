@@ -210,6 +210,7 @@ CELERY_TASK_ALWAYS_EAGER = env.bool("CELERY_TASK_ALWAYS_EAGER", default=False)
 CELERY_TASK_TIME_LIMIT = 300
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE = {
+    "heartbeat": {"task": "apps.core.tasks.heartbeat", "schedule": 60},
     "send-reminders": {
         "task": "apps.notifications.tasks.send_reminders",
         "schedule": 15 * 60,
@@ -244,6 +245,18 @@ SUPPORT_PHONE = env("SUPPORT_PHONE", default="")
 REMINDER_HOURS_BEFORE = env.int("REMINDER_HOURS_BEFORE", default=3)
 
 LOG_LEVEL = env("LOG_LEVEL", default="INFO")
+# Error tracking: on only when a DSN is set (sentry.io or self-hosted GlitchTip).
+SENTRY_DSN = env("SENTRY_DSN", default="")
+SENTRY_ENVIRONMENT = env("SENTRY_ENVIRONMENT", default="production")
+SENTRY_TRACES_SAMPLE_RATE = env.float("SENTRY_TRACES_SAMPLE_RATE", default=0.0)
+APP_RELEASE = env("APP_RELEASE", default="")
+
+# Health checks beyond database and cache, switched on where those parts run.
+HEALTH_CHECK_SCHEDULER = env.bool("HEALTH_CHECK_SCHEDULER", default=False)
+HEARTBEAT_MAX_AGE_SECONDS = 180
+BACKUP_STATUS_FILE = env("BACKUP_STATUS_FILE", default="")
+BACKUP_MAX_AGE_HOURS = env.int("BACKUP_MAX_AGE_HOURS", default=26)
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
