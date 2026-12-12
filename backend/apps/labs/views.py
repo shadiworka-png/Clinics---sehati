@@ -4,7 +4,7 @@ from datetime import timedelta
 from typing import Any
 
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.db.models import Prefetch, QuerySet
+from django.db.models import QuerySet
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -31,7 +31,7 @@ from apps.records.models import Visit
 from apps.staff.models import Role, StaffMembership
 
 from . import catalog, orders
-from .models import LabOffer, LabOrder, LabOrderItem, LabTest
+from .models import LabOffer, LabOrder, LabTest
 from .serializers import (
     CancelSerializer,
     ChooseLabSerializer,
@@ -50,13 +50,6 @@ PATIENT_PARAM = OpenApiParameter("patient", int, description="A dependent's id; 
 
 def _error(e: orders.LabError) -> Response:
     return Response({"detail": e.message, "code": e.code}, status=e.status)
-
-
-def order_queryset(qs: QuerySet[LabOrder]) -> QuerySet[LabOrder]:
-    return qs.select_related("patient", "doctor__user", "facility", "lab").prefetch_related(
-        Prefetch("items", queryset=LabOrderItem.objects.select_related("test", "order")),
-        "events",
-    )
 
 
 def _read(request: Request, order: LabOrder, facility_id: int | None) -> None:
@@ -128,7 +121,7 @@ class LabView(APIView):
         return facility
 
     def order(self, oid: int) -> LabOrder:
-        return get_object_or_404(order_queryset(orders.for_lab(self.lab())), pk=oid)
+        return get_object_or_404(orders.with_details(orders.for_lab(self.lab())), pk=oid)
 
 
 class LabOffers(LabView, generics.ListCreateAPIView[LabOffer]):
@@ -192,7 +185,7 @@ class LabOrders(LabView, generics.ListAPIView[LabOrder]):
             qs = qs.filter(status=wanted)
         else:
             qs = qs.exclude(status__in=(S.CANCELLED,))
-        return order_queryset(qs)
+        return orders.with_details(qs)
 
     def get_serializer_context(self) -> dict[str, Any]:
         return {**super().get_serializer_context(), "show_values": True}
@@ -201,7 +194,7 @@ class LabOrders(LabView, generics.ListAPIView[LabOrder]):
 def _lab_data(order: LabOrder) -> dict[str, Any]:
     return dict(
         LabOrderSerializer(
-            order_queryset(LabOrder.objects.filter(pk=order.pk)).get(),
+            orders.with_details(LabOrder.objects.filter(pk=order.pk)).get(),
             context={"show_values": True},
         ).data
     )
@@ -346,7 +339,7 @@ class DoctorLabOrders(DoctorView):
     def get(self, request: Request, facility_pk: int, pid: int) -> Response:
         doctor = self.doctor(request)
         patient = self.patient(doctor, pid)
-        rows = list(order_queryset(orders.visible_to_doctor(doctor, patient)))
+        rows = list(orders.with_details(orders.visible_to_doctor(doctor, patient)))
         record(
             AuditLog.Action.READ,
             request=request,
@@ -380,7 +373,7 @@ class DoctorLabOrders(DoctorView):
             )
         except orders.LabError as e:
             return _error(e)
-        fresh = order_queryset(LabOrder.objects.filter(pk=order.pk)).get()
+        fresh = orders.with_details(LabOrder.objects.filter(pk=order.pk)).get()
         return Response(LabOrderSerializer(fresh).data, status=status.HTTP_201_CREATED)
 
 
@@ -396,7 +389,7 @@ class DoctorLabOrderCancel(DoctorView):
         except orders.LabError as e:
             return _error(e)
         return Response(
-            LabOrderSerializer(order_queryset(LabOrder.objects.filter(pk=order.pk)).get()).data
+            LabOrderSerializer(orders.with_details(LabOrder.objects.filter(pk=order.pk)).get()).data
         )
 
 
@@ -420,7 +413,7 @@ class DoctorLabResults(DoctorView):
     def get(self, request: Request, facility_pk: int) -> Response:
         doctor = self.doctor(request)
         since = timezone.now() - timedelta(days=14)
-        rows = order_queryset(
+        rows = orders.with_details(
             LabOrder.objects.filter(doctor=doctor, status=S.READY, ready_at__gte=since)
         ).order_by("-ready_at")[:50]
         return Response(LabOrderSerializer(rows, many=True).data)
@@ -431,7 +424,7 @@ class DoctorLabResults(DoctorView):
 
 def _my_order(request: Request, pk: int) -> LabOrder:
     return get_object_or_404(
-        order_queryset(orders.for_patient_account(current_user(request))), pk=pk
+        orders.with_details(orders.for_patient_account(current_user(request))), pk=pk
     )
 
 
@@ -445,7 +438,7 @@ class MyLabOrders(generics.ListAPIView[LabOrder]):
     def get_queryset(self) -> QuerySet[LabOrder]:
         user = current_user(self.request)
         patient = access.patient_for(user, self.request.query_params.get("patient"))
-        return order_queryset(LabOrder.objects.filter(patient=patient))
+        return orders.with_details(LabOrder.objects.filter(patient=patient))
 
 
 class MyLabOrderDetail(APIView):

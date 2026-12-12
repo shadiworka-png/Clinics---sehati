@@ -593,3 +593,21 @@ def test_expiry_task(w: World) -> None:
     order = w.order()
     LabOrder.objects.filter(pk=order.pk).update(expires_at=timezone.now())
     assert expire_lab_orders() == 1
+
+
+def test_results_appear_in_the_patient_record(w: World) -> None:
+    order = w.in_progress()
+    ids = w.items(order)
+    orders.enter_results(order, {ids["CBC-HB"]: "9.5", ids["FBS"]: "90"}, by=w.lab_user)
+    orders.release(order, by=w.lab_user)
+    expired = w.order()
+    LabOrder.objects.filter(pk=expired.pk).update(status=S.EXPIRED)
+    record = client_for(w.account).get("/api/v1/me/record/").json()
+    assert [o["id"] for o in record["lab_orders"]] == [order.pk]
+    assert record["lab_orders"][0]["items"][0]["flag"] == "low"
+    doctor_view = (
+        client_for(w.doctor_user)
+        .get(f"/api/v1/facilities/{w.clinic.pk}/patients/{w.patient.pk}/record/")
+        .json()
+    )
+    assert [o["id"] for o in doctor_view["lab_orders"]] == [order.pk]

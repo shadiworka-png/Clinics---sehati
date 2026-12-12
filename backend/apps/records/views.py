@@ -1,3 +1,5 @@
+from typing import Any
+
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import QuerySet
 from django.http import Http404, HttpResponse
@@ -20,6 +22,9 @@ from apps.access.permissions import (
 from apps.audit.models import AuditLog
 from apps.audit.service import record
 from apps.facilities.models import Facility
+from apps.labs import orders as lab_orders
+from apps.labs.models import LabOrder
+from apps.labs.serializers import LabOrderSerializer
 from apps.patients.models import Patient
 from apps.staff.models import Role, StaffMembership
 
@@ -290,6 +295,12 @@ class DoctorConsentVerify(DoctorPatientView):
 # --- Record: doctor side ----------------------------------------------------------------------
 
 
+def _lab_orders(qs: QuerySet[LabOrder]) -> list[Any]:
+    """Lab orders shown with the record (expired ones left out); values only when ready."""
+    rows = lab_orders.with_details(qs.exclude(status=LabOrder.Status.EXPIRED))
+    return list(LabOrderSerializer(rows, many=True).data)
+
+
 def _visit_error(e: visits.VisitError) -> Response:
     return Response({"detail": e.message, "code": e.code}, status=e.status)
 
@@ -334,6 +345,7 @@ class DoctorRecord(DoctorPatientView):
                 "can_write": access.todays_appointment(doctor, patient) is not None,
                 "profile": profile,
                 "visits": VisitSerializer(rows, many=True, context={"user": user}).data,
+                "lab_orders": _lab_orders(lab_orders.visible_to_doctor(doctor, patient)),
             }
         )
 
@@ -657,6 +669,7 @@ class MyRecord(APIView):
                 "patient": {"id": patient.pk, "full_name": patient.full_name},
                 "profile": MedicalProfileSerializer(profile or MedicalProfile()).data,
                 "visits": VisitSerializer(rows, many=True, context={"user": user}).data,
+                "lab_orders": _lab_orders(LabOrder.objects.filter(patient=patient)),
             }
         )
 

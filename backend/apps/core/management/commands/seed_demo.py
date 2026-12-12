@@ -151,6 +151,7 @@ class Command(BaseCommand):
         self._demo_bookings(clinic, er)
         self._second_clinic(district, spec)
         self._demo_record(clinic, mother)
+        self._demo_labs(district, clinic, mother)
 
     def _second_clinic(self, district: dict[str, Any], spec: dict[str, Any]) -> None:
         """Another clinic, so consent between facilities can be shown (Phase 4)."""
@@ -217,6 +218,102 @@ class Command(BaseCommand):
             Diagnosis.objects.create(
                 visit=visit, code=Icd10Code.objects.get(code=code), is_primary=primary
             )
+
+    LAB_PRICES = {  # fake YER prices
+        "CBC-HB": 1500,
+        "CBC-WBC": 1500,
+        "CBC-PLT": 1500,
+        "ESR": 1000,
+        "FBS": 800,
+        "RBS": 800,
+        "HBA1C": 4000,
+        "CHOL": 2000,
+        "TG": 2000,
+        "CREAT": 2000,
+        "UREA": 1500,
+        "ALT": 2000,
+        "AST": 2000,
+        "TSH": 5000,
+        "VITD": 9000,
+        "CRP": 3000,
+        "MAL-RDT": 2000,
+        "WIDAL": 1500,
+        "HBSAG": 2500,
+        "URINE": 1000,
+        "STOOL": 1000,
+        "UPT": 1000,
+    }
+
+    def _lab(
+        self, name: str, owner_n: int, owner_name: str, district: Any, prices: dict[str, int]
+    ) -> Facility:
+        from apps.labs.models import LabOffer, LabTest
+
+        owner = self._user(owner_n, owner_name)
+        lab, _ = Facility.objects.get_or_create(
+            name=name,
+            defaults={
+                "kind": Facility.Kind.LAB,
+                "district": district,
+                "address": "شارع التحرير",
+                "phone": f"0425{owner_n:04d}",
+                "status": Facility.Status.APPROVED,
+                "created_by": owner,
+                "approved_at": timezone.now(),
+            },
+        )
+        StaffMembership.objects.get_or_create(user=owner, facility=lab, role=Role.OWNER)
+        for code, price in prices.items():
+            LabOffer.objects.get_or_create(
+                lab=lab, test=LabTest.objects.get(code=code), defaults={"price": price}
+            )
+        return lab
+
+    def _demo_labs(self, district: dict[str, Any], clinic: Facility, mother: User) -> None:
+        """Two labs with prices, lab staff, and one finished result for the demo patient."""
+        from apps.labs.models import LabOrder, LabOrderEvent, LabOrderItem, LabTest
+        from apps.labs.orders import _flag
+
+        lab = self._lab(
+            "مختبر النور الطبي", 13, "فؤاد ناصر القدسي", district["القاهرة"], self.LAB_PRICES
+        )
+        cheaper = {code: price - 200 for code, price in self.LAB_PRICES.items()}
+        for code in ("VITD", "TSH", "HBA1C"):
+            cheaper.pop(code)
+        self._lab("مختبرات البرج", 14, "ماجد سعيد الحكيمي", district["المظفر"], cheaper)
+        staff = self._user(40, "نادية عبده المخلافي")
+        StaffMembership.objects.get_or_create(user=staff, facility=lab, role=Role.LAB_STAFF)
+
+        patient = Patient.objects.get(user=mother)
+        if LabOrder.objects.filter(patient=patient).exists():
+            return
+        doctor = StaffMembership.objects.get(user__phone=fake_phone(21), facility=clinic)
+        ordered = timezone.now() - timedelta(days=29)
+        order = LabOrder.objects.create(
+            patient=patient,
+            doctor=doctor,
+            facility=clinic,
+            note="ضيق تنفس، استبعاد فقر الدم",
+            lab=lab,
+            code="DEMO2468",
+            status=LabOrder.Status.READY,
+            expires_at=ordered + timedelta(days=30),
+            received_at=ordered,
+            ready_at=ordered + timedelta(hours=5),
+        )
+        for code, value in (("CBC-HB", "11.2"), ("CBC-WBC", "7.4"), ("FBS", "92")):
+            test = LabTest.objects.get(code=code)
+            LabOrderItem.objects.create(
+                order=order,
+                test=test,
+                price=self.LAB_PRICES[code],
+                value=value,
+                flag=_flag(test, value),
+                entered_by=staff,
+                entered_at=order.ready_at,
+            )
+        for status in ("ordered", "received", "sample_taken", "in_progress", "ready"):
+            LabOrderEvent.objects.create(order=order, status=status, actor=staff)
 
     def _demo_bookings(self, clinic: Facility, er: StaffMembership) -> None:
         from apps.booking import queue

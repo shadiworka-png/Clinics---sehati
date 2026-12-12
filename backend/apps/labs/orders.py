@@ -15,7 +15,7 @@ from decimal import Decimal, InvalidOperation
 from django.core.cache import cache
 from django.core.files.uploadedfile import UploadedFile
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Max, QuerySet, Sum
+from django.db.models import Count, Max, Prefetch, QuerySet, Sum
 from django.utils import timezone
 
 from apps.accounts.models import User
@@ -505,3 +505,11 @@ def visible_to_doctor(doctor: StaffMembership, patient: Patient) -> QuerySet[Lab
     if info.own_facility:
         return qs.filter(facility_id=doctor.facility_id)
     return qs.filter(doctor=doctor)
+
+
+def with_details(qs: QuerySet[LabOrder]) -> QuerySet[LabOrder]:
+    """Everything the order serializer reads, in a fixed number of queries."""
+    return qs.select_related("patient", "doctor__user", "facility", "lab").prefetch_related(
+        Prefetch("items", queryset=LabOrderItem.objects.select_related("test", "order")),
+        "events",
+    )
