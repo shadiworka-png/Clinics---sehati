@@ -10,6 +10,7 @@ from apps.facilities import views as fac
 from apps.labs import views as labs
 from apps.notifications import views as notifications
 from apps.patients import views as pat
+from apps.pharmacy import views as pharmacy
 from apps.records import views as records
 from apps.staff import views as staff
 
@@ -121,6 +122,26 @@ facility_routes = [
     ],
     path("lab-orders/<int:oid>/results/", labs.LabOrderResults.as_view(), name="lab-order-results"),
     path("lab-orders/<int:oid>/report/", labs.LabOrderReport.as_view(), name="lab-order-report"),
+    path(
+        "patients/<int:pid>/prescriptions/",
+        pharmacy.DoctorPrescriptions.as_view(),
+        name="doctor-prescriptions",
+    ),
+    path(
+        "patients/<int:pid>/prescriptions/<int:rx>/cancel/",
+        pharmacy.DoctorPrescriptionCancel.as_view(),
+        name="doctor-prescription-cancel",
+    ),
+    path("stock/", pharmacy.Stock.as_view(), name="pharmacy-stock"),
+    path("stock/upload/", pharmacy.StockUpload.as_view(), name="pharmacy-stock-upload"),
+    path("prescriptions/lookup/", pharmacy.PharmacyLookup.as_view(), name="pharmacy-rx-lookup"),
+    path("prescriptions/<int:rx>/", pharmacy.PharmacyPrescription.as_view(), name="pharmacy-rx"),
+    path(
+        "prescriptions/<int:rx>/dispense/",
+        pharmacy.PharmacyDispense.as_view(),
+        name="pharmacy-rx-dispense",
+    ),
+    path("dispenses/", pharmacy.PharmacyDispenses.as_view(), name="pharmacy-dispenses"),
     path("dashboard/", booking.FacilityDashboard.as_view(), name="facility-dashboard"),
     path("doctors/<int:pk>/queue/", booking.DoctorOwnQueue.as_view(), name="doctor-queue"),
     path("appointments/", booking.FacilityAppointments.as_view(), name="facility-appointments"),
@@ -150,6 +171,8 @@ admin_routes = [
     ),
     path("lab-tests/", labs.AdminLabTestList.as_view(), name="admin-lab-tests"),
     path("lab-tests/<int:pk>/", labs.AdminLabTestDetail.as_view(), name="admin-lab-test"),
+    path("drugs/", pharmacy.AdminDrugList.as_view(), name="admin-drugs"),
+    path("drugs/<int:pk>/", pharmacy.AdminDrugDetail.as_view(), name="admin-drug"),
     path("icd10/", records.AdminIcd10List.as_view(), name="admin-icd10"),
     path("icd10/<int:pk>/", records.AdminIcd10Detail.as_view(), name="admin-icd10-code"),
     path("facilities/", fac.AdminFacilityList.as_view(), name="admin-facilities"),
@@ -229,6 +252,28 @@ urlpatterns = [
         "me/lab-orders/<int:pk>/cancel/",
         labs.MyLabOrderCancel.as_view(),
         name="my-lab-order-cancel",
+    ),
+    path("drugs/", pharmacy.DrugSearch.as_view(), name="drugs"),
+    path("me/prescriptions/", pharmacy.MyPrescriptions.as_view(), name="my-prescriptions"),
+    path(
+        "me/prescriptions/<int:pk>/",
+        pharmacy.MyPrescriptionDetail.as_view(),
+        name="my-prescription",
+    ),
+    path(
+        "me/prescriptions/<int:pk>/pharmacies/",
+        pharmacy.MyPrescriptionPharmacies.as_view(),
+        name="my-prescription-pharmacies",
+    ),
+    path(
+        "me/prescription-templates/",
+        pharmacy.MyTemplates.as_view(),
+        name="my-prescription-templates",
+    ),
+    path(
+        "me/prescription-templates/<int:pk>/",
+        pharmacy.MyTemplateDetail.as_view(),
+        name="my-prescription-template",
     ),
     path("me/patient/", pat.MyPatientProfile.as_view(), name="my-patient"),
     path("me/dependents/", pat.DependentListCreate.as_view(), name="my-dependents"),

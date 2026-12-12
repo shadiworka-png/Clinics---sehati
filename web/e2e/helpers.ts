@@ -52,3 +52,18 @@ export function uniquePhone(): { local: string; e164: string } {
   const local = `77${digits}`;
   return { local, e164: `+967${local}` };
 }
+
+/** Write a small .xlsx file with the backend's openpyxl (no spreadsheet library in the web app). */
+export function makeXlsx(file: string, rows: (string | null)[][]): void {
+  if (!BACKEND_DIR) throw new Error("E2E_BACKEND_DIR is not set");
+  const python = process.env.E2E_PYTHON ?? path.join(BACKEND_DIR, ".venv/bin/python");
+  const script = [
+    "import json, sys",
+    "from openpyxl import Workbook",
+    "book = Workbook()",
+    "for row in json.loads(sys.argv[2]):",
+    "    book.active.append(row)",
+    "book.save(sys.argv[1])",
+  ].join("\n");
+  execFileSync(python, ["-c", script, path.resolve(file), JSON.stringify(rows)]);
+}

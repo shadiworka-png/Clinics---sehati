@@ -211,6 +211,7 @@ export type DoctorRecord = {
   profile: MedicalProfile | null;
   visits: VisitRow[];
   lab_orders: LabOrder[];
+  prescriptions: Prescription[];
 };
 export type RecordAccess = {
   level: AccessLevel;
@@ -257,6 +258,7 @@ export type MyRecord = {
   profile: MedicalProfile;
   visits: VisitRow[];
   lab_orders: LabOrder[];
+  prescriptions: Prescription[];
 };
 export type AccessLogRow = {
   id: number;
@@ -347,4 +349,88 @@ export type LabOffer = {
   price: string;
   turnaround_hours: number;
   is_available: boolean;
+};
+
+// Phase 6: prescriptions and pharmacies.
+export type Drug = {
+  id: number;
+  code: string;
+  generic_name: string;
+  name_ar: string;
+  form: string;
+  strength: string;
+  brands?: string;
+  is_active?: boolean;
+};
+export type StockStatus = "available" | "limited" | "unavailable";
+export type StockRow = {
+  id: number;
+  drug: Drug;
+  status: StockStatus;
+  status_label: string;
+  updated_at: string;
+};
+export type StockUploadResult = {
+  updated: number;
+  errors: { row: number; code: string; error: string }[];
+};
+export type RxStatus = "active" | "partly_dispensed" | "dispensed" | "cancelled" | "expired";
+export type RxItem = {
+  id: number;
+  drug: Drug;
+  dose: string;
+  frequency: string;
+  duration: string;
+  quantity: number;
+  instructions: string;
+  dispensed: number;
+  due: number;
+};
+export type RxItemInput = {
+  drug: number;
+  dose: string;
+  frequency: string;
+  duration: string;
+  quantity: number;
+  instructions: string;
+};
+export type DispenseRow = {
+  id: number;
+  pharmacy: { id: number; name: string; phone: string };
+  pharmacist: string;
+  at: string;
+  note: string;
+  lines: { item: number; quantity: number }[];
+};
+export type Prescription = {
+  id: number;
+  code: string;
+  status: RxStatus;
+  status_label: string;
+  note: string;
+  patient: { id: number; full_name: string; sex: "male" | "female"; age: number };
+  doctor: { id: number; full_name: string };
+  facility: { id: number; name: string };
+  items: RxItem[];
+  dispenses: DispenseRow[];
+  issued_at: string;
+  valid_until: string;
+};
+export type PharmacyChoice = {
+  id: number;
+  name: string;
+  district: string;
+  address: string;
+  phone: string;
+  available: number[];
+  limited: number[];
+  missing: number[];
+  updated_at: string;
+};
+export type RxTemplate = {
+  id: number;
+  name: string;
+  items: RxItemInput[];
+  drugs: Drug[];
+  created_at: string;
 };

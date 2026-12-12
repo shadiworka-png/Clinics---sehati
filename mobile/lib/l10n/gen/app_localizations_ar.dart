@@ -897,4 +897,73 @@ class AppLocalizationsAr extends AppLocalizations {
   String labsReference(String range) {
     return 'المعدل الطبيعي: $range';
   }
+
+  @override
+  String get recordTabRx => 'الوصفات';
+
+  @override
+  String get rxEmpty => 'لا توجد وصفات.';
+
+  @override
+  String get rxCode => 'رمز الوصفة';
+
+  @override
+  String get rxCodeHint => 'اعرض هذا الرمز في أي صيدلية.';
+
+  @override
+  String rxPrescribedBy(String doctor, String facility) {
+    return 'كتبها $doctor · $facility';
+  }
+
+  @override
+  String rxValidUntil(String date) {
+    return 'صالحة حتى $date';
+  }
+
+  @override
+  String get rxStatusActive => 'لم تُصرف بعد';
+
+  @override
+  String get rxStatusPartly => 'صُرف جزء منها';
+
+  @override
+  String get rxStatusDispensed => 'صُرفت';
+
+  @override
+  String get rxStatusCancelled => 'ملغاة';
+
+  @override
+  String get rxStatusExpired => 'منتهية';
+
+  @override
+  String rxDueLine(int dispensed, int quantity) {
+    return 'صُرف $dispensed من $quantity';
+  }
+
+  @override
+  String rxDispensedAt(String pharmacy) {
+    return 'صُرفت في $pharmacy';
+  }
+
+  @override
+  String get rxFindPharmacy => 'صيدليات يتوفر فيها الدواء';
+
+  @override
+  String get rxPharmaciesHint =>
+      'حسب ما أبلغت به الصيدليات، الأكثر اكتمالًا أولًا. اتصل قبل الذهاب للتأكد.';
+
+  @override
+  String get rxNoPharmacies =>
+      'لم تبلغ أي صيدلية بتوفر هذه الأدوية حاليًا. يمكنك عرض رمز الوصفة في أي صيدلية.';
+
+  @override
+  String get rxHasAll => 'تتوفر كل الأدوية';
+
+  @override
+  String rxHasSome(int count, int total) {
+    return 'يتوفر $count من $total';
+  }
+
+  @override
+  String get rxLimitedNote => 'بعضها بكمية محدودة';
 }

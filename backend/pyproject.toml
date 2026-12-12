@@ -24,6 +24,8 @@ dependencies = [
     "channels-redis>=4.2",
     "uvicorn[standard]>=0.32",
     "uvicorn-worker>=0.3",
+    "openpyxl>=3.1.5",
+    "defusedxml>=0.7.1",
 ]
 
 [dependency-groups]
@@ -43,6 +45,7 @@ dev = [
     "factory-boy>=3.3",
     "pytest-asyncio>=0.24",
     "daphne>=4.1",
+    "types-openpyxl>=3.1.5.20261204",
 ]
 
 [tool.uv]

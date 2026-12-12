@@ -546,6 +546,9 @@ txaio==26.11.1 \
     --hash=sha256:036e11153f7cf73351ad4d001dbda3b139941cac0708a39b8fb663482383d3d9 \
     --hash=sha256:c0f8f8d3571112ada72dbb4d2282dc9aca895e392283c2a63eb301386375e072
     # via autobahn
+types-openpyxl==3.1.5.20261204 \
+    --hash=sha256:abad76f2b02bcef41d978cf148d3d09c9c20311a7a9dc8aaf49c0b2da1b58a8d \
+    --hash=sha256:bbfeee95a1bf41b3a6264f6a3ad8a1746f5094452e9cf0be7edb120a902d104d
 types-pyyaml==6.0.12.20261206 \
     --hash=sha256:1acf26554738b7149f32e6ee4337cbee0ac2223d385f8369fdfb0c2c6b70a44e \
     --hash=sha256:ff9edf01ca2e513a10bfee745e6be045dc4e835491ecb4b2c55b583bfc6675a6

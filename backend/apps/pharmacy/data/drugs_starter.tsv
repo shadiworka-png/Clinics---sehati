@@ -1,0 +1,139 @@
+# code	generic_name	name_ar	form	strength	brands
+# Common medicines from the WHO essential medicines list; review before use. Admins can edit.
+PARA-500	Paracetamol	باراسيتامول	أقراص	500 mg	Panadol, Adol, بنادول, أدول
+PARA-SYR	Paracetamol	باراسيتامول	شراب	120 mg/5 ml	Panadol, Adol, بنادول, أدول
+PARA-SUPP	Paracetamol	باراسيتامول	تحاميل	125 mg	Adol, أدول
+IBU-400	Ibuprofen	إيبوبروفين	أقراص	400 mg	Brufen, بروفين
+IBU-SUSP	Ibuprofen	إيبوبروفين	معلق	100 mg/5 ml	Brufen, بروفين
+DICLO-50	Diclofenac sodium	ديكلوفيناك	أقراص	50 mg	Voltaren, فولتارين
+DICLO-INJ	Diclofenac sodium	ديكلوفيناك	حقن	75 mg/3 ml	Voltaren, فولتارين
+ASA-81	Acetylsalicylic acid	أسبرين	أقراص	81 mg	Aspirin Protect, أسبرين بروتكت
+TRAM-50	Tramadol	ترامادول	كبسولات	50 mg	Tramal, ترامال
+AMOX-500	Amoxicillin	أموكسيسيلين	كبسولات	500 mg	Amoxil, أموكسيل
+AMOX-SUSP	Amoxicillin	أموكسيسيلين	معلق	250 mg/5 ml	Amoxil, أموكسيل
+AMOCLAV-625	Amoxicillin + clavulanic acid	أموكسيسيلين مع كلافولانيك	أقراص	625 mg	Augmentin, أوجمنتين
+AMOCLAV-SUSP	Amoxicillin + clavulanic acid	أموكسيسيلين مع كلافولانيك	معلق	228 mg/5 ml	Augmentin, أوجمنتين
+AZI-500	Azithromycin	أزيثرومايسين	أقراص	500 mg	Zithromax, زيثروماكس
+AZI-SUSP	Azithromycin	أزيثرومايسين	معلق	200 mg/5 ml	Zithromax, زيثروماكس
+CLARI-500	Clarithromycin	كلاريثرومايسين	أقراص	500 mg	Klacid, كلاسيد
+CEFIX-400	Cefixime	سيفيكسيم	كبسولات	400 mg	Suprax, سوبراكس
+CEFUR-500	Cefuroxime	سيفوروكسيم	أقراص	500 mg	Zinnat, زينات
+CEFTRI-1G	Ceftriaxone	سيفترياكسون	حقن	1 g	Rocephin, روسيفين
+CIPRO-500	Ciprofloxacin	سيبروفلوكساسين	أقراص	500 mg	Ciprobay, سيبروباي
+LEVO-500	Levofloxacin	ليفوفلوكساسين	أقراص	500 mg	Tavanic, تافانيك
+DOXY-100	Doxycycline	دوكسيسايكلين	كبسولات	100 mg	Vibramycin, فيبراميسين
+METRO-500	Metronidazole	ميترونيدازول	أقراص	500 mg	Flagyl, فلاجيل
+METRO-SUSP	Metronidazole	ميترونيدازول	معلق	200 mg/5 ml	Flagyl, فلاجيل
+COTRI-960	Sulfamethoxazole + trimethoprim	سلفاميثوكسازول مع تريميثوبريم	أقراص	960 mg	Septrin, سبترين
+NITRO-100	Nitrofurantoin	نيتروفورانتوين	كبسولات	100 mg	Macrobid, ماكروبيد
+CLOXA-500	Cloxacillin	كلوكساسيلين	كبسولات	500 mg
+GENTA-80	Gentamicin	جنتاميسين	حقن	80 mg/2 ml
+ARTE-LUM	Artemether + lumefantrine	أرتيميثير مع لوميفانترين	أقراص	20/120 mg	Coartem, كوارتم
+ARTESUN-INJ	Artesunate	أرتيسونات	حقن	60 mg
+PRIMA-15	Primaquine	بريماكين	أقراص	15 mg
+CHLOROQ-250	Chloroquine	كلوروكين	أقراص	250 mg
+ALBEN-400	Albendazole	ألبيندازول	أقراص	400 mg	Zentel, زنتل
+MEBEN-100	Mebendazole	ميبيندازول	أقراص	100 mg	Vermox, فيرموكس
+PRAZI-600	Praziquantel	برازيكوانتيل	أقراص	600 mg	Biltricide, بلتريسيد
+FLUCO-150	Fluconazole	فلوكونازول	كبسولات	150 mg	Diflucan, ديفلوكان
+CLOTRI-CRM	Clotrimazole	كلوتريمازول	كريم	1%	Canesten, كانستين
+NYSTA-SUSP	Nystatin	نيستاتين	معلق	100,000 IU/ml	Mycostatin, مايكوستاتين
+ACYCLO-400	Aciclovir	أسيكلوفير	أقراص	400 mg	Zovirax, زوفيراكس
+OMEP-20	Omeprazole	أوميبرازول	كبسولات	20 mg	Losec, لوسك
+ESOME-40	Esomeprazole	إيزوميبرازول	أقراص	40 mg	Nexium, نيكسيوم
+PANTO-40	Pantoprazole	بانتوبرازول	أقراص	40 mg	Controloc, كونترولوك
+FAMO-40	Famotidine	فاموتيدين	أقراص	40 mg
+ANTACID-SUSP	Aluminium + magnesium hydroxide	مضاد حموضة (هيدروكسيد الألومنيوم والمغنيسيوم)	معلق		Maalox, مالوكس
+METOCLO-10	Metoclopramide	ميتوكلوبراميد	أقراص	10 mg	Primperan, بريمبران
+DOMP-10	Domperidone	دومبيريدون	أقراص	10 mg	Motilium, موتيليوم
+ONDAN-4	Ondansetron	أوندانسيترون	أقراص	4 mg	Zofran, زوفران
+HYOS-10	Hyoscine butylbromide	هيوسين بيوتيل بروميد	أقراص	10 mg	Buscopan, بسكوبان
+LOPER-2	Loperamide	لوبيراميد	كبسولات	2 mg	Imodium, إيموديوم
+ORS	Oral rehydration salts	محلول معالجة الجفاف	أكياس		ORS, محلول الإرواء
+ZINC-20	Zinc sulfate	زنك	أقراص	20 mg
+LACTU-SYR	Lactulose	لاكتولوز	شراب	3.3 g/5 ml	Duphalac, دوفالاك
+BISA-5	Bisacodyl	بيساكوديل	أقراص	5 mg	Dulcolax, دولكولاكس
+METF-500	Metformin	ميتفورمين	أقراص	500 mg	Glucophage, جلوكوفاج
+METF-850	Metformin	ميتفورمين	أقراص	850 mg	Glucophage, جلوكوفاج
+GLIBEN-5	Glibenclamide	جليبنكلاميد	أقراص	5 mg	Daonil, داونيل
+GLICLA-60	Gliclazide MR	جليكلازيد	أقراص	60 mg	Diamicron MR, دياميكرون
+GLIME-2	Glimepiride	جليميبيريد	أقراص	2 mg	Amaryl, أماريل
+INS-REG	Insulin regular	إنسولين سريع (عادي)	حقن	100 IU/ml	Actrapid, أكترابيد
+INS-NPH	Insulin NPH	إنسولين متوسط المفعول	حقن	100 IU/ml	Insulatard, إنسولاتارد
+INS-MIX	Insulin 30/70	إنسولين مختلط 30/70	حقن	100 IU/ml	Mixtard, ميكستارد
+AMLO-5	Amlodipine	أملوديبين	أقراص	5 mg	Norvasc, نورفاسك
+AMLO-10	Amlodipine	أملوديبين	أقراص	10 mg	Norvasc, نورفاسك
+ENAL-10	Enalapril	إنالابريل	أقراص	10 mg
+LISIN-10	Lisinopril	ليسينوبريل	أقراص	10 mg	Zestril, زيستريل
+CAPTO-25	Captopril	كابتوبريل	أقراص	25 mg	Capoten, كابوتين
+LOSAR-50	Losartan	لوسارتان	أقراص	50 mg	Cozaar, كوزار
+VALSAR-80	Valsartan	فالسارتان	أقراص	80 mg	Diovan, ديوفان
+HCTZ-25	Hydrochlorothiazide	هيدروكلوروثيازيد	أقراص	25 mg
+FUROS-40	Furosemide	فوروسيميد	أقراص	40 mg	Lasix, لازكس
+FUROS-INJ	Furosemide	فوروسيميد	حقن	20 mg/2 ml	Lasix, لازكس
+SPIRO-25	Spironolactone	سبيرونولاكتون	أقراص	25 mg	Aldactone, ألداكتون
+ATEN-50	Atenolol	أتينولول	أقراص	50 mg	Tenormin, تينورمين
+BISO-5	Bisoprolol	بيسوبرولول	أقراص	5 mg	Concor, كونكور
+PROPRA-40	Propranolol	بروبرانولول	أقراص	40 mg	Inderal, إندرال
+METHYLDOPA-250	Methyldopa	ميثيل دوبا	أقراص	250 mg	Aldomet, ألدوميت
+NIFED-20	Nifedipine retard	نيفيديبين	أقراص	20 mg	Adalat, أدالات
+ATOR-20	Atorvastatin	أتورفاستاتين	أقراص	20 mg	Lipitor, ليبيتور
+SIMVA-20	Simvastatin	سيمفاستاتين	أقراص	20 mg	Zocor, زوكور
+CLOPI-75	Clopidogrel	كلوبيدوجريل	أقراص	75 mg	Plavix, بلافيكس
+WARF-5	Warfarin	وارفارين	أقراص	5 mg	Coumadin, كومادين
+ISDN-10	Isosorbide dinitrate	إيزوسوربيد ثنائي النترات	أقراص	10 mg	Isordil, إيزورديل
+DIGO-0.25	Digoxin	ديجوكسين	أقراص	0.25 mg	Lanoxin, لانوكسين
+SALB-INH	Salbutamol	سالبيوتامول	بخاخ استنشاق	100 mcg/dose	Ventolin, فنتولين
+SALB-SYR	Salbutamol	سالبيوتامول	شراب	2 mg/5 ml	Ventolin, فنتولين
+SALB-NEB	Salbutamol	سالبيوتامول	محلول تبخير	5 mg/ml	Ventolin, فنتولين
+BECLO-INH	Beclometasone	بيكلوميثازون	بخاخ استنشاق	100 mcg/dose	Clenil, كلينيل
+BUDE-FORM	Budesonide + formoterol	بوديزونيد مع فورموتيرول	بخاخ استنشاق	160/4.5 mcg	Symbicort, سيمبيكورت
+MONTE-10	Montelukast	مونتيلوكاست	أقراص	10 mg	Singulair, سينجولير
+PRED-5	Prednisolone	بريدنيزولون	أقراص	5 mg
+PRED-SYR	Prednisolone	بريدنيزولون	شراب	15 mg/5 ml
+DEXA-INJ	Dexamethasone	ديكساميثازون	حقن	8 mg/2 ml
+HYDROCORT-INJ	Hydrocortisone	هيدروكورتيزون	حقن	100 mg	Solu-Cortef, سولوكورتيف
+HYDROCORT-CRM	Hydrocortisone	هيدروكورتيزون	كريم	1%
+CETIR-10	Cetirizine	سيتيريزين	أقراص	10 mg	Zyrtec, زيرتك
+LORA-10	Loratadine	لوراتادين	أقراص	10 mg	Clarityne, كلاريتين
+CHLORPH-4	Chlorphenamine	كلورفينيرامين	أقراص	4 mg
+ADRE-INJ	Epinephrine (adrenaline)	أدرينالين	حقن	1 mg/ml
+FERR-SULF	Ferrous sulfate	كبريتات الحديدوز	أقراص	200 mg
+FOLIC-5	Folic acid	حمض الفوليك	أقراص	5 mg
+FERR-FOL	Ferrous salt + folic acid	حديد مع حمض الفوليك	أقراص	60 mg + 400 mcg
+VITD-1000	Colecalciferol (vitamin D3)	فيتامين د3	كبسولات	1000 IU
+CALC-500	Calcium carbonate	كربونات الكالسيوم	أقراص	500 mg
+VITB12-INJ	Hydroxocobalamin (vitamin B12)	فيتامين ب12	حقن	1 mg/ml
+LEVOTHY-50	Levothyroxine	ليفوثيروكسين	أقراص	50 mcg	Euthyrox, يوثيروكس
+CARBIM-5	Carbimazole	كاربيمازول	أقراص	5 mg
+CARBA-200	Carbamazepine	كاربامازيبين	أقراص	200 mg	Tegretol, تجريتول
+VALP-500	Sodium valproate	فالبروات الصوديوم	أقراص	500 mg	Depakine, ديباكين
+PHENY-100	Phenytoin	فينيتوين	كبسولات	100 mg	Epanutin, إيبانوتين
+PHENOB-30	Phenobarbital	فينوباربيتال	أقراص	30 mg
+DIAZ-5	Diazepam	ديازيبام	أقراص	5 mg	Valium, فاليوم
+AMITRI-25	Amitriptyline	أميتريبتيلين	أقراص	25 mg
+FLUOX-20	Fluoxetine	فلوكسيتين	كبسولات	20 mg	Prozac, بروزاك
+HALO-5	Haloperidol	هالوبيريدول	أقراص	5 mg	Haldol, هالدول
+CHLORAM-EYE	Chloramphenicol	كلورامفينيكول	قطرة عين	0.5%
+TOBRA-EYE	Tobramycin	توبرامايسين	قطرة عين	0.3%	Tobrex, توبريكس
+CIPRO-EYE	Ciprofloxacin	سيبروفلوكساسين	قطرة عين	0.3%	Ciloxan, سيلوكسان
+TETRA-EYE	Tetracycline	تتراسيكلين	مرهم عين	1%
+TIMO-EYE	Timolol	تيمولول	قطرة عين	0.5%
+OTO-DROPS	Ciprofloxacin + dexamethasone	سيبروفلوكساسين مع ديكساميثازون	قطرة أذن		Ciprodex, سيبروديكس
+FUSID-CRM	Fusidic acid	حمض الفيوسيديك	كريم	2%	Fucidin, فيوسيدين
+MUPI-OINT	Mupirocin	موبيروسين	مرهم	2%	Bactroban, باكتروبان
+PERM-CRM	Permethrin	بيرميثرين	كريم	5%
+BENZ-BENZ	Benzyl benzoate	بنزيل بنزوات	مستحلب	25%
+OXYTO-INJ	Oxytocin	أوكسيتوسين	حقن	10 IU/ml
+MISO-200	Misoprostol	ميزوبروستول	أقراص	200 mcg
+MGSO4-INJ	Magnesium sulfate	كبريتات المغنيسيوم	حقن	50%
+NS-500	Sodium chloride 0.9%	محلول ملحي 0.9%	محلول وريدي	500 ml
+RL-500	Ringer lactate	رينجر لاكتات	محلول وريدي	500 ml
+D5-500	Glucose 5%	جلوكوز 5%	محلول وريدي	500 ml
+RIF-ISO	Rifampicin + isoniazid	ريفامبيسين مع أيزونيازيد	أقراص	150/75 mg
+ALLO-100	Allopurinol	ألوبيورينول	أقراص	100 mg	Zyloric, زيلوريك
+COLCH-0.5	Colchicine	كولشيسين	أقراص	0.5 mg
+TAMSU-0.4	Tamsulosin	تامسولوسين	كبسولات	0.4 mg	Omnic, أومنيك
+XYLO-NASAL	Xylometazoline	زايلوميتازولين	بخاخ أنف	0.1%	Otrivin, أوتريفين
+SALINE-NASAL	Sodium chloride nasal	محلول ملحي للأنف	قطرة أنف	0.9%
+LIDO-INJ	Lidocaine	ليدوكايين	حقن	2%	Xylocaine, زيلوكايين
