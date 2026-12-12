@@ -579,6 +579,8 @@ def test_every_v1_route_is_in_the_matrix() -> None:
         "api/v1/auth/2fa/verify/",
         "api/v1/auth/token/refresh/",
         "api/v1/auth/logout/",
+        # Deactivates the caller, so it can't share the matrix's actors: test_deletion.py.
+        "api/v1/me/deletion-request/",
         "api/v1/me/patient/",
         "api/v1/me/dependents/<int:pk>/",
         "api/v1/facilities/",

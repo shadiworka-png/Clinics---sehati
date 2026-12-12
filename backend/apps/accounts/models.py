@@ -114,3 +114,28 @@ class RecoveryCode(models.Model):
 
     def __str__(self) -> str:
         return f"RecoveryCode {self.pk}"
+
+
+class DeletionRequest(models.Model):
+    """A user asked to delete their account from the app (Google Play and App Store rule).
+
+    Signing in stops at once; staff then close the account within 30 days
+    (docs/ops/account-deletion.md). Medical records that the law requires facilities to keep
+    stay with those facilities.
+    """
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "بانتظار التنفيذ"
+        DONE = "done", "نُفّذ"
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="deletion_requests")
+    reason = models.CharField(max_length=300, blank=True)
+    status = models.CharField(max_length=8, choices=Status.choices, default=Status.PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+    handled_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering: ClassVar[list[str]] = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"Deletion request {self.pk} ({self.status})"

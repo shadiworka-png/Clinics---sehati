@@ -32,6 +32,7 @@ class AuditLog(models.Model):
         STAFF_REMOVED = "staff.removed"
         USER_DEACTIVATED = "user.deactivated"
         USER_ACTIVATED = "user.activated"
+        DELETION_REQUESTED = "user.deletion_requested"
 
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     actor = models.ForeignKey(

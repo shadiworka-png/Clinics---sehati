@@ -2,6 +2,17 @@
 
 All notable changes to Sehati are recorded here, by phase.
 
+## Mobile store readiness (2026-12-12)
+
+### Added
+- Android build flavors: `google` (Google Play, Firebase push) and `huawei` (Huawei AppGallery, Huawei Push Kit in native code of that flavor only; CI checks the Google build has no Huawei code).
+- Backend Huawei Push Kit provider (`apps.notifications.hms.HMSPushProvider`); each device is pushed through its own platform's provider; FCM messages carry an APNs block for iPhones.
+- iOS project (`mobile/ios`, bundle id `ye.sehati.patient`, iPhone only, Arabic, push entitlement, Face ID text); unsigned iOS build on macOS in CI when iOS files change.
+- Manual "Mobile store release" workflow: signed Google Play AAB, AppGallery AAB and APK, and an iPhone build signed in the cloud and uploaded to App Store Connect, all from repository secrets.
+- In-app account deletion (حسابي → حذف حسابي) and the public page `/delete-account`, as Apple and Google require; staff finish deletions from the Django admin (`docs/ops/account-deletion.md`).
+- Store reviewers' demo login (`STORE_REVIEW_PHONE`/`STORE_REVIEW_CODE`, patient accounts only, off by default).
+- App icon (replacing the Flutter default), store graphics, Arabic store texts and privacy answers (`docs/stores/`), HarmonyOS assessment.
+
 ## Phase 8: Hardening and go-live readiness (built under the owner's standing approval, 2026-12-12)
 
 ### Added

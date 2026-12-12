@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../account/account_service.dart';
+import '../api/api_error.dart';
 import '../account/update_gate.dart';
 import '../app/config.dart';
 import '../app/providers.dart';
@@ -10,6 +11,7 @@ import '../app/theme.dart';
 import '../auth/auth_controller.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../push/push_controller.dart';
+import '../widgets/error_banner.dart';
 
 /// "حسابي" tab: profile, family, notifications, logout and app version.
 class AccountScreen extends ConsumerWidget {
@@ -124,6 +126,19 @@ class AccountScreen extends ConsumerWidget {
               label: Text(t.logoutButton),
             ),
           ),
+          ListTile(
+            key: const Key('delete-account'),
+            leading: const Icon(
+              Icons.person_remove_outlined,
+              color: SehatiColors.danger,
+            ),
+            title: Text(
+              t.deleteAccount,
+              style: const TextStyle(color: SehatiColors.danger),
+            ),
+            subtitle: Text(t.deleteAccountHint),
+            onTap: () => _deleteAccount(context, ref),
+          ),
           Text(
             t.appVersion(appVersion),
             key: const Key('app-version'),
@@ -149,5 +164,41 @@ class AccountScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
+    final t = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(t.deleteAccount),
+        content: Text(t.deleteAccountConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(t.deleteAccountNo),
+          ),
+          TextButton(
+            key: const Key('delete-account-yes'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(
+              t.deleteAccountYes,
+              style: const TextStyle(color: SehatiColors.danger),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (sure != true) return;
+    try {
+      await ref.read(accountServiceProvider).requestDeletion();
+      messenger.showSnackBar(SnackBar(content: Text(t.deleteAccountDone)));
+      if (context.mounted) context.go('/');
+    } on ApiError catch (e) {
+      if (context.mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(errorText(context, e))));
+      }
+    }
   }
 }

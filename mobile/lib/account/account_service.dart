@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/api_error.dart';
 import '../app/providers.dart';
 import '../booking/booking_service.dart';
+import '../push/push_controller.dart';
 import '../models/patient.dart';
 
 /// The account holder's own patient profile; null until they fill it in.
@@ -38,6 +39,18 @@ class AccountService {
   AccountService(this._ref);
 
   final Ref _ref;
+
+  /// "Delete my account": the server stops sign-in at once and staff finish the deletion
+  /// within 30 days. Push is switched off first, while the session still works.
+  Future<void> requestDeletion() async {
+    await _ref.read(pushRegistrationProvider).unregister();
+    final api = _ref.read(apiClientProvider);
+    await api.guard(
+      () =>
+          api.dio.post<void>('me/deletion-request/', data: <String, Object>{}),
+    );
+    await _ref.read(authProvider.notifier).logout();
+  }
 
   Future<Patient> saveProfile(PatientInput input) async {
     final json = await _ref

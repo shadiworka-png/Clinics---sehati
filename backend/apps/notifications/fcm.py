@@ -134,6 +134,11 @@ class FCMPushProvider:
                     "ttl": "3600s",
                     "notification": {"channel_id": "queue", "sound": "default"},
                 },
+                # iPhones (App Store build): deliver at once, with sound.
+                "apns": {
+                    "headers": {"apns-priority": "10"},
+                    "payload": {"aps": {"sound": "default"}},
+                },
             }
         }
         try:

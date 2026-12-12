@@ -63,6 +63,54 @@ void main() {
     expect(h.push.isRegistered, isFalse);
   });
 
+  testWidgets('the AppGallery build registers its Push Kit token as huawei', (
+    tester,
+  ) async {
+    h.push
+      ..platform = 'huawei'
+      ..id = 'hms-token';
+    await h.pump(tester);
+    expect(registered, [
+      {'platform': 'huawei', 'token': 'hms-token'},
+    ]);
+  });
+
+  testWidgets('deleting the account asks first, then signs out', (
+    tester,
+  ) async {
+    var asked = 0;
+    h.backend.on('POST me/deletion-request/', (_, _) {
+      asked++;
+      return const FakeReply(202);
+    });
+    await h.pump(tester);
+
+    await tester.tap(find.byKey(const Key('tab-account')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('delete-account')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('delete-account')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تراجع'));
+    await tester.pumpAndSettle();
+    expect(asked, 0);
+
+    await tester.tap(find.byKey(const Key('delete-account')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('delete-account-yes')));
+    await tester.pumpAndSettle();
+    expect(asked, 1);
+    expect(removed, [
+      {'token': 'fid-123'},
+    ]);
+    expect(await h.store.read(), isNull);
+    expect(find.text('استلمنا طلب حذف حسابك'), findsOneWidget);
+  });
+
   testWidgets('a new installation id is sent to the server', (tester) async {
     await h.pump(tester);
     h.push.id = 'fid-456';

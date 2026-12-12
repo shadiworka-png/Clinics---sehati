@@ -256,6 +256,14 @@ PUSH_PROVIDER = env("PUSH_PROVIDER", default="apps.notifications.push.LogPushPro
 FCM_PROJECT_ID = env("FCM_PROJECT_ID", default="")
 FCM_CREDENTIALS_FILE = env("FCM_CREDENTIALS_FILE", default="")
 FCM_CREDENTIALS_JSON = env("FCM_CREDENTIALS_JSON", default="")
+# Huawei Push Kit for the AppGallery build
+# (HUAWEI_PUSH_PROVIDER=apps.notifications.hms.HMSPushProvider): the app's id and secret from
+# AppGallery Connect, never committed.
+HUAWEI_PUSH_PROVIDER = env(
+    "HUAWEI_PUSH_PROVIDER", default="apps.notifications.push.LogPushProvider"
+)
+HMS_APP_ID = env("HMS_APP_ID", default="")
+HMS_APP_SECRET = env("HMS_APP_SECRET", default="")
 
 # Patient app: versions below the minimum must update (e.g. after a security fix).
 APP_MIN_VERSION = env("APP_MIN_VERSION", default="0.1.0")
@@ -302,3 +310,8 @@ LOGGING = {
 # Login codes one IP may request per 10 minutes. The end-to-end run signs in more test
 # accounts than that from one machine, so CI raises it; production keeps the default.
 OTP_REQUESTS_PER_IP = env.int("OTP_REQUESTS_PER_IP", default=10)
+
+# App store review: one demo patient phone (E.164, e.g. +967700000099) whose login code is
+# this fixed 6-digit code instead of an SMS. Off unless both are set; patient accounts only.
+STORE_REVIEW_PHONE = env("STORE_REVIEW_PHONE", default="")
+STORE_REVIEW_CODE = env("STORE_REVIEW_CODE", default="")

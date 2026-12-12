@@ -1962,6 +1962,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'فهمت، افتح سجلي'**
   String get legalConsentAccept;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف حسابي'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوقف دخولك فورًا، ويُحذف الحساب خلال 30 يومًا'**
+  String get deleteAccountHint;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد حذف حسابك في صحتي؟ لن تتمكن من الدخول به بعد الآن، وستُحذف بياناتك الشخصية خلال 30 يومًا. تبقى السجلات الطبية التي يُلزم القانون المنشآت الصحية بحفظها لديها.'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get deleteAccountNo;
+
+  /// No description provided for @deleteAccountYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف حسابي'**
+  String get deleteAccountYes;
+
+  /// No description provided for @deleteAccountDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلمنا طلب حذف حسابك'**
+  String get deleteAccountDone;
 }
 
 class _AppLocalizationsDelegate

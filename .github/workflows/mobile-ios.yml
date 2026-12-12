@@ -1,0 +1,41 @@
+name: Mobile iOS build
+
+# An unsigned iPhone build proves the iOS project compiles. It runs on macOS (billed at a
+# higher rate), so only when iOS-related files change or by hand.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "mobile/ios/**"
+      - "mobile/pubspec.*"
+      - "mobile/lib/main.dart"
+      - "mobile/lib/push/**"
+      - ".github/workflows/mobile-ios.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: iOS (unsigned release build)
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.3"
+          channel: stable
+          cache: true
+      - run: flutter config --no-analytics
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
+      - name: App size
+        run: du -sh build/ios/iphoneos/Runner.app

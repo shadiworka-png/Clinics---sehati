@@ -16,6 +16,7 @@ def token_digest(token: str) -> str:
 class DeviceToken(models.Model):
     class Platform(models.TextChoices):
         ANDROID = "android", "Android"
+        HUAWEI = "huawei", "Huawei (AppGallery)"
         IOS = "ios", "iOS"
         WEB = "web", "Web"
 

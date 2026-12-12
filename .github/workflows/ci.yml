@@ -147,7 +147,7 @@ jobs:
         run: tail -n 100 /tmp/django.log /tmp/next.log
 
   mobile:
-    name: Mobile (analyze, tests, APK size)
+    name: Mobile (analyze, tests, Google Play and AppGallery APKs)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -168,29 +168,40 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
-      - name: Build release APKs (one per phone type)
-        # Firebase client values come from repository secrets; without them the app builds
-        # with push off (SMS still covers every notification).
+      - name: Build release APKs for both stores (one per phone type)
+        # google = Google Play build (Firebase push); huawei = AppGallery build (Push Kit).
+        # Client values come from repository secrets; without them the app builds with push
+        # off (SMS still covers every notification).
         env:
           FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
           FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
           FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
           FIREBASE_SENDER_ID: ${{ secrets.FIREBASE_SENDER_ID }}
+          HUAWEI_APP_ID: ${{ secrets.HUAWEI_APP_ID }}
         run: |
-          flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 \
+          flutter build apk --release --flavor google --split-per-abi --target-platform android-arm,android-arm64 \
             --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY" \
             --dart-define=FIREBASE_APP_ID="$FIREBASE_APP_ID" \
             --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID" \
             --dart-define=FIREBASE_SENDER_ID="$FIREBASE_SENDER_ID"
-          if [ -n "$FIREBASE_APP_ID" ]; then echo "Push: on (Firebase project $FIREBASE_PROJECT_ID)"; else echo "Push: off (no Firebase secrets)"; fi
+          flutter build apk --release --flavor huawei --split-per-abi --target-platform android-arm,android-arm64
+          if [ -n "$FIREBASE_APP_ID" ]; then echo "Google build push: on (Firebase $FIREBASE_PROJECT_ID)"; else echo "Google build push: off (no Firebase secrets)"; fi
+          if [ -n "$HUAWEI_APP_ID" ]; then echo "Huawei build push: on"; else echo "Huawei build push: off (no HUAWEI_APP_ID secret)"; fi
       - name: Each APK must stay under 20 MB (SPEC Phase 3)
         run: |
           limit=$((20 * 1024 * 1024))
+          ls build/app/outputs/flutter-apk/app-*-google-release.apk build/app/outputs/flutter-apk/app-*-huawei-release.apk >/dev/null
           for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
             size=$(stat -c %s "$apk")
             echo "$(basename "$apk"): $((size / 1024)) KB"
             if [ "$size" -ge "$limit" ]; then echo "::error::$apk is over 20 MB"; exit 1; fi
           done
+      - name: The Google Play build carries no Huawei code, and the Huawei build has Push Kit
+        run: |
+          unzip -l build/app/outputs/flutter-apk/app-arm64-v8a-google-release.apk > /tmp/google.txt
+          unzip -l build/app/outputs/flutter-apk/app-arm64-v8a-huawei-release.apk > /tmp/huawei.txt
+          if grep -qi "huawei\|hms" /tmp/google.txt; then echo "::error::HMS files in the Google build"; exit 1; fi
+          grep -qi "hms\|huawei" /tmp/huawei.txt || { echo "::error::no HMS files in the Huawei build"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: sehati-apks
@@ -274,7 +285,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics -memory 1024
           disable-animations: true
           working-directory: mobile
-          script: flutter drive -d emulator-5554 --driver=test_driver/integration_test.dart --target=integration_test/patient_flow_test.dart --dart-define=API_BASE_URL=http://10.0.2.2:8000 --dart-define=SMS_OUTBOX_URL=http://10.0.2.2:8090/outbox.jsonl
+          script: flutter drive -d emulator-5554 --flavor google --driver=test_driver/integration_test.dart --target=integration_test/patient_flow_test.dart --dart-define=API_BASE_URL=http://10.0.2.2:8000 --dart-define=SMS_OUTBOX_URL=http://10.0.2.2:8090/outbox.jsonl
       - name: Print screenshots into the log (base64), for reviewers without artifact access
         if: always()
         working-directory: mobile

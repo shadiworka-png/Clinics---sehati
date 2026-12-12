@@ -1,4 +1,9 @@
-"""Push delivery behind an interface. Production uses Firebase (`fcm.FCMPushProvider`)."""
+"""Push delivery behind an interface.
+
+Production uses Firebase (`fcm.FCMPushProvider`) for Google Play Android and iOS phones, and
+Huawei Push Kit (`hms.HMSPushProvider`) for the AppGallery build, chosen by each device's
+platform.
+"""
 
 import logging
 from typing import Protocol
@@ -42,6 +47,21 @@ class MemoryPushProvider:
         return True
 
 
-def get_provider() -> PushProvider:
-    provider: PushProvider = import_string(settings.PUSH_PROVIDER)()
+def get_provider(platform: str = "android") -> PushProvider:
+    """The provider for a device's platform: Huawei phones from AppGallery use Push Kit."""
+    path = settings.HUAWEI_PUSH_PROVIDER if platform == "huawei" else settings.PUSH_PROVIDER
+    provider: PushProvider = import_string(path)()
     return provider
+
+
+class Providers:
+    """Builds each platform's provider once per batch of sends."""
+
+    def __init__(self) -> None:
+        self._built: dict[str, PushProvider] = {}
+
+    def __call__(self, platform: str) -> PushProvider:
+        key = "huawei" if platform == "huawei" else "default"
+        if key not in self._built:
+            self._built[key] = get_provider(platform)
+        return self._built[key]
