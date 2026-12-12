@@ -118,6 +118,13 @@ The demo patient also has an open prescription (code `RXDEMO35`) to look at stra
 
 Real wallets are not connected yet; they plug into the same interface once chosen.
 
+### Try Phase 8 (launch readiness)
+
+1. Open `/terms` and `/privacy` (linked in every footer). Sign in with a new number: the sign-in screen says that continuing accepts them.
+2. As a new patient open "سجلي الطبي": a short explainer of who can see the record comes first, once.
+3. Sign in as the pharmacist `700000041` and dispense a prescription with ترامادول (a controlled medicine): it goes out whole, after ticking the ID check.
+4. Production: `docker-compose.prod.yml` with `docs/ops/deployment.md`; daily work in `docs/ops/runbook.md`; adding the SMS gateway and wallets in `docs/ops/providers.md`; what is left before launch in `docs/go-live-checklist.md`.
+
 ## Run without Docker
 
 Backend (needs PostgreSQL and Redis running locally):
@@ -191,6 +198,9 @@ flutter drive --driver=test_driver/integration_test.dart --target=integration_te
 - Browser → Next.js only. The Next.js server keeps JWTs in httpOnly cookies and proxies `/api/backend/*` to Django `/api/v1/*`.
 - Django enforces every permission; the web app never decides access.
 - Set `TRUSTED_PROXY_NETWORKS` to the web server / reverse proxy addresses so rate limits see real client IPs.
+- Production: Caddy terminates TLS and routes `/api/backend/*` and `/api/session/*` to Next.js, other `/api/*` and `/ws/*` to Django, everything else to Next.js (`infra/caddy/Caddyfile`).
+- Backups: `infra/backup/backup.sh` (nightly, `age`-encrypted), `restore.sh`, and `test-restore.sh`, which CI runs on every push.
+- Load tests: `loadtest/locustfile.py`, how to run and results in `docs/ops/load-test.md`.
 
 ## Conventions
 

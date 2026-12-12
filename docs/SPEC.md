@@ -192,3 +192,7 @@ Modular Django apps per domain, type hints, ruff, black, mypy, OpenAPI docs.
 - Arabic terms and privacy pages, versioned, accepted on first sign-in; drafts for legal review before launch.
 - Load target for the pilot: 200 concurrent users, p95 under 800 ms.
 - Controlled medicines: dispensed in one go with an ID check.
+- As built: users accept the terms on the sign-in screen ("continuing means you accept"); a gate asks again only after a new version. The record-sharing explainer shows once before the first look at the record.
+- As built: any HTTPS SMS gateway works by configuration (`HttpSMSProvider`); wallets need a small adapter each (`docs/ops/providers.md`).
+- As built: one bounded database connection pool per backend process (the load test showed persistent per-thread connections exhausting PostgreSQL under ASGI).
+- As built: the Django admin site is not published by the proxy.
