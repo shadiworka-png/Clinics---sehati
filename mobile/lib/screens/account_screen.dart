@@ -64,6 +64,14 @@ class AccountScreen extends ConsumerWidget {
             onTap: () => context.push('/record'),
           ),
           ListTile(
+            key: const Key('open-invoices'),
+            leading: const Icon(Icons.receipt_long_outlined),
+            title: Text(t.invoicesTitle),
+            subtitle: Text(t.invoicesHint),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => context.push('/account/invoices'),
+          ),
+          ListTile(
             key: const Key('open-family'),
             leading: const Icon(Icons.family_restroom),
             title: Text(t.familyTitle),
