@@ -4,6 +4,7 @@ A request is "allowed" when it is not refused with 401/403/404; business-rule er
 (400/409) still count as allowed because the permission layer let the request through.
 """
 
+import inspect
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -14,6 +15,9 @@ from rest_framework.test import APIClient
 
 from apps.booking.models import Appointment
 from apps.core.files import save_encrypted
+from apps.facilities.models import Facility
+from apps.labs import orders as lab_orders
+from apps.labs.models import LabOffer, LabOrder, LabTest
 from apps.patients.models import Patient
 from apps.records import consents
 from apps.records.models import Attachment, EmergencyAccess, Icd10Code, Visit, VisitTemplate
@@ -45,6 +49,7 @@ class World:
     receptionist_membership: int
     clients: dict[str, APIClient]
     extra: dict[str, int]  # more ids for paths, e.g. {icd}
+    values: dict[str, str]  # request values that must match the world, e.g. an order code
 
 
 @pytest.fixture
@@ -99,6 +104,15 @@ def world() -> World:
         size=13,
         uploaded_by=users["doctor"],
     )
+    lab = make_facility(owner, kind=Facility.Kind.LAB)
+    add_member(lab, "lab_staff", users["lab_staff"])
+    tests = list(LabTest.objects.order_by("pk")[:2])
+    offers = [LabOffer.objects.create(lab=lab, test=t, price=1000) for t in tests]
+    open_order = lab_orders.create_order(doctor, me, [t.pk for t in tests])
+    done_order = lab_orders.create_order(doctor, me, [t.pk for t in tests])
+    LabOrder.objects.filter(pk=done_order.pk).update(
+        lab=lab, status=LabOrder.Status.READY, report=attachment, ready_at=timezone.now()
+    )
     return World(
         facility_id=facility.pk,
         doctor_membership=doctor.pk,
@@ -112,6 +126,12 @@ def world() -> World:
             "vid": visit.pk,
             "tpl": template.pk,
             "att": attachment.pk,
+            "lab": lab.pk,
+            "offer": offers[0].pk,
+            "ltest": tests[0].pk,
+            "mlo": open_order.pk,
+            "loid": done_order.pk,
+            "dlo": open_order.pk,
             "emg": EmergencyAccess.objects.create(
                 patient=me,
                 facility=facility,
@@ -121,6 +141,7 @@ def world() -> World:
                 ends_at=timezone.now(),
             ).pk,
         },
+        values={"code": open_order.code, "last4": users["patient"].phone[-4:]},
     )
 
 
@@ -129,7 +150,7 @@ class Endpoint:
     method: str
     path: str  # formatted with {f}, {doc}, {rec}
     allowed: frozenset[str]
-    body: Callable[[], dict[str, Any] | list[Any]] | None = None
+    body: Callable[..., dict[str, Any] | list[Any]] | None = None
 
     def __str__(self) -> str:
         return f"{self.method} {self.path}"
@@ -140,6 +161,7 @@ def E(method: str, path: str, allowed: set[str], body: Any = None) -> Endpoint: 
 
 
 FAC = "/api/v1/facilities/{f}"
+LAB = "/api/v1/facilities/{lab}"
 ENDPOINTS = [
     E("GET", "/api/v1/me/", EVERYONE_SIGNED_IN),
     E("GET", "/api/v1/me/facilities/", EVERYONE_SIGNED_IN),
@@ -256,6 +278,62 @@ ENDPOINTS = [
     E("GET", "/api/v1/me/visit-templates/{tpl}/", {"doctor"}),
     E("PATCH", "/api/v1/me/visit-templates/{tpl}/", {"doctor"}, lambda: {"plan": "سوائل"}),
     E("DELETE", "/api/v1/me/visit-templates/{tpl}/", {"doctor"}),
+    # Labs: catalog.
+    E("GET", "/api/v1/lab-tests/", EVERYONE_SIGNED_IN),
+    E("GET", "/api/v1/admin/lab-tests/", {"admin"}),
+    E(
+        "POST",
+        "/api/v1/admin/lab-tests/",
+        {"admin"},
+        lambda: {"code": "NEW-1", "name_ar": "تحليل", "name_en": "Test", "sample": "دم"},
+    ),
+    E("GET", "/api/v1/admin/lab-tests/{ltest}/", {"admin"}),
+    E("PATCH", "/api/v1/admin/lab-tests/{ltest}/", {"admin"}, lambda: {"unit": "mg/dL"}),
+    # Labs: the lab's prices.
+    E("GET", f"{LAB}/lab-offers/", {"owner", "lab_staff"}),
+    E("POST", f"{LAB}/lab-offers/", {"owner", "lab_staff"}, lambda: {"price": 1}),
+    E("GET", f"{LAB}/lab-offers/{{offer}}/", {"owner", "lab_staff"}),
+    E("PATCH", f"{LAB}/lab-offers/{{offer}}/", {"owner", "lab_staff"}, lambda: {"price": 900}),
+    E("DELETE", f"{LAB}/lab-offers/{{offer}}/", {"owner", "lab_staff"}),
+    # Labs: the work list (lab staff only; the owner sees no results).
+    E("GET", f"{LAB}/lab-orders/", {"lab_staff"}),
+    E(
+        "POST",
+        f"{LAB}/lab-orders/lookup/",
+        {"lab_staff"},
+        lambda w: {"code": w.values["code"], "phone_last4": w.values["last4"]},
+    ),
+    E(
+        "POST",
+        f"{LAB}/lab-orders/receive/",
+        {"lab_staff"},
+        lambda w: {"code": w.values["code"], "phone_last4": w.values["last4"]},
+    ),
+    E("GET", f"{LAB}/lab-orders/{{loid}}/", {"lab_staff"}),
+    E("POST", f"{LAB}/lab-orders/{{loid}}/receive/", {"lab_staff"}),
+    E("POST", f"{LAB}/lab-orders/{{loid}}/sample-taken/", {"lab_staff"}),
+    E("POST", f"{LAB}/lab-orders/{{loid}}/start/", {"lab_staff"}),
+    E("POST", f"{LAB}/lab-orders/{{loid}}/release/", {"lab_staff"}),
+    E("POST", f"{LAB}/lab-orders/{{loid}}/results/", {"lab_staff"}, lambda: {"results": []}),
+    E("GET", f"{LAB}/lab-orders/{{loid}}/report/", {"lab_staff"}),
+    E("POST", f"{LAB}/lab-orders/{{loid}}/report/", {"lab_staff"}),
+    # Labs: the doctor side.
+    E("GET", f"{FAC}/patients/{{pid}}/lab-orders/", {"doctor"}),
+    E("POST", f"{FAC}/patients/{{pid}}/lab-orders/", {"doctor"}, lambda: {"tests": []}),
+    E("POST", f"{FAC}/patients/{{pid}}/lab-orders/{{dlo}}/cancel/", {"doctor"}),
+    E("GET", f"{FAC}/patients/{{pid}}/lab-orders/{{loid}}/report/", {"doctor"}),
+    E("GET", f"{FAC}/lab-results/", {"doctor"}),
+    # Labs: the patient side.
+    E("GET", "/api/v1/me/lab-orders/", {"patient"}),
+    E("GET", "/api/v1/me/lab-orders/{mlo}/", {"patient"}),
+    E("GET", "/api/v1/me/lab-orders/{mlo}/labs/", {"patient"}),
+    E(
+        "POST",
+        "/api/v1/me/lab-orders/{mlo}/choose-lab/",
+        {"patient"},
+        lambda w: {"lab": w.extra["lab"]},
+    ),
+    E("POST", "/api/v1/me/lab-orders/{mlo}/cancel/", {"patient"}),
 ]
 
 CASES = [(endpoint, actor) for endpoint in ENDPOINTS for actor in ACTORS]
@@ -269,7 +347,10 @@ def test_permission_matrix(world: World, endpoint: Endpoint, actor: str) -> None
         rec=world.receptionist_membership,
         **world.extra,
     )
-    body = endpoint.body() if endpoint.body else {}
+    body: Any = {}
+    if endpoint.body is not None:
+        takes_world = bool(inspect.signature(endpoint.body).parameters)
+        body = endpoint.body(world) if takes_world else endpoint.body()
     client = world.clients[actor]
     response = getattr(client, endpoint.method.lower())(path, body, format="json")
     if actor in endpoint.allowed:
@@ -310,6 +391,12 @@ def test_every_v1_route_is_in_the_matrix() -> None:
         .replace("/attachments/{att}/", "/attachments/<int:aid>/")
         .replace("me/record/attachments/<int:aid>/", "me/record/attachments/<int:pk>/")
         .replace("{emg}", "<int:pk>")
+        .replace("{lab}", "<int:facility_pk>")
+        .replace("{offer}", "<int:pk>")
+        .replace("{ltest}", "<int:pk>")
+        .replace("{loid}", "<int:oid>")
+        .replace("{dlo}", "<int:oid>")
+        .replace("{mlo}", "<int:pk>")
         for e in ENDPOINTS
     }
     # Routes tested elsewhere with dedicated tests (auth flow, object-level ids).

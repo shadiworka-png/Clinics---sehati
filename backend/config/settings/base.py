@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "apps.booking",
     "apps.notifications",
     "apps.records",
+    "apps.labs",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -204,6 +205,10 @@ CELERY_BEAT_SCHEDULE = {
     "close-past-days": {
         "task": "apps.notifications.tasks.close_past_days",
         "schedule": crontab(hour=0, minute=15),
+    },
+    "expire-lab-orders": {
+        "task": "apps.labs.tasks.expire_lab_orders",
+        "schedule": crontab(hour=0, minute=30),
     },
 }
 

@@ -7,6 +7,7 @@ from apps.booking import views as booking
 from apps.core import views as core_views
 from apps.directory import views as directory
 from apps.facilities import views as fac
+from apps.labs import views as labs
 from apps.notifications import views as notifications
 from apps.patients import views as pat
 from apps.records import views as records
@@ -85,6 +86,41 @@ facility_routes = [
         records.FacilityEmergencyOutcomes.as_view(),
         name="facility-emergency-outcomes",
     ),
+    path(
+        "patients/<int:pid>/lab-orders/", labs.DoctorLabOrders.as_view(), name="doctor-lab-orders"
+    ),
+    path(
+        "patients/<int:pid>/lab-orders/<int:oid>/cancel/",
+        labs.DoctorLabOrderCancel.as_view(),
+        name="doctor-lab-order-cancel",
+    ),
+    path(
+        "patients/<int:pid>/lab-orders/<int:oid>/report/",
+        labs.DoctorLabReport.as_view(),
+        name="doctor-lab-report",
+    ),
+    path("lab-results/", labs.DoctorLabResults.as_view(), name="doctor-lab-results"),
+    path("lab-offers/", labs.LabOffers.as_view(), name="lab-offers"),
+    path("lab-offers/<int:pk>/", labs.LabOfferDetail.as_view(), name="lab-offer"),
+    path("lab-orders/", labs.LabOrders.as_view(), name="lab-orders"),
+    path("lab-orders/lookup/", labs.LabOrderLookup.as_view(), name="lab-order-lookup"),
+    path("lab-orders/receive/", labs.LabOrderReceiveByCode.as_view(), name="lab-order-receive"),
+    path("lab-orders/<int:oid>/", labs.LabOrderDetail.as_view(), name="lab-order"),
+    *[
+        path(
+            f"lab-orders/<int:oid>/{verb}/",
+            labs.LabOrderAction.as_view(action=action),
+            name=f"lab-order-{verb}",
+        )
+        for verb, action in (
+            ("receive", "receive"),
+            ("sample-taken", "sample_taken"),
+            ("start", "in_progress"),
+            ("release", "release"),
+        )
+    ],
+    path("lab-orders/<int:oid>/results/", labs.LabOrderResults.as_view(), name="lab-order-results"),
+    path("lab-orders/<int:oid>/report/", labs.LabOrderReport.as_view(), name="lab-order-report"),
     path("dashboard/", booking.FacilityDashboard.as_view(), name="facility-dashboard"),
     path("doctors/<int:pk>/queue/", booking.DoctorOwnQueue.as_view(), name="doctor-queue"),
     path("appointments/", booking.FacilityAppointments.as_view(), name="facility-appointments"),
@@ -112,6 +148,8 @@ admin_routes = [
         records.AdminEmergencyReview.as_view(),
         name="admin-emergency-review",
     ),
+    path("lab-tests/", labs.AdminLabTestList.as_view(), name="admin-lab-tests"),
+    path("lab-tests/<int:pk>/", labs.AdminLabTestDetail.as_view(), name="admin-lab-test"),
     path("icd10/", records.AdminIcd10List.as_view(), name="admin-icd10"),
     path("icd10/<int:pk>/", records.AdminIcd10Detail.as_view(), name="admin-icd10-code"),
     path("facilities/", fac.AdminFacilityList.as_view(), name="admin-facilities"),
@@ -178,6 +216,20 @@ urlpatterns = [
     path("me/appointments/", booking.MyAppointments.as_view(), name="my-appointments"),
     path("specialties/", fac.SpecialtyList.as_view(), name="specialties"),
     path("icd10/", records.Icd10Search.as_view(), name="icd10"),
+    path("lab-tests/", labs.LabTestSearch.as_view(), name="lab-tests"),
+    path("me/lab-orders/", labs.MyLabOrders.as_view(), name="my-lab-orders"),
+    path("me/lab-orders/<int:pk>/", labs.MyLabOrderDetail.as_view(), name="my-lab-order"),
+    path("me/lab-orders/<int:pk>/labs/", labs.MyLabOrderLabs.as_view(), name="my-lab-order-labs"),
+    path(
+        "me/lab-orders/<int:pk>/choose-lab/",
+        labs.MyLabOrderChoose.as_view(),
+        name="my-lab-order-choose",
+    ),
+    path(
+        "me/lab-orders/<int:pk>/cancel/",
+        labs.MyLabOrderCancel.as_view(),
+        name="my-lab-order-cancel",
+    ),
     path("me/patient/", pat.MyPatientProfile.as_view(), name="my-patient"),
     path("me/dependents/", pat.DependentListCreate.as_view(), name="my-dependents"),
     path("me/dependents/<int:pk>/", pat.DependentDetail.as_view(), name="my-dependent"),
