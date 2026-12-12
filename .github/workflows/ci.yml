@@ -306,7 +306,7 @@ jobs:
           rm .env.prod
 
   backup:
-    name: Encrypted backup restores
+    name: Encrypted backup restores; load smoke test
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -348,6 +348,19 @@ jobs:
           uv run python manage.py seed_demo
       - name: Back up, check encryption, restore into an empty database, compare rows
         run: infra/backup/test-restore.sh
+      - name: Load smoke test (30 users, 1 minute; no errors, p95 under 800 ms)
+        working-directory: backend
+        env:
+          THROTTLE_ANON: 100000/min
+          THROTTLE_USER: 100000/min
+          THROTTLE_AUTH: 100000/min
+        run: |
+          uv run python manage.py make_load_users --count 30 --out /tmp/load-users.json
+          nohup .venv/bin/gunicorn config.asgi:application -k uvicorn_worker.UvicornWorker \
+            --bind 127.0.0.1:8000 --workers 2 > /tmp/gunicorn.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf localhost:8000/api/health/ && break; sleep 1; done
+          LOAD_USERS=/tmp/load-users.json uvx locust==2.48.0 -f ../loadtest/locustfile.py --headless \
+            --host http://localhost:8000 -u 30 -r 10 -t 1m --only-summary
 
   semgrep:
     name: Static analysis (semgrep)

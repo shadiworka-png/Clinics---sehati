@@ -13,6 +13,8 @@ os.environ.setdefault("FIELD_ENCRYPTION_KEYS", Fernet.generate_key().decode())
 from .base import *  # noqa: F403
 
 DEBUG = False
+# Tests open their own connections (and threads in the concurrency tests): no pool.
+DATABASES["default"]["OPTIONS"].pop("pool", None)  # noqa: F405
 ALLOWED_HOSTS = ["testserver", "localhost"]
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
