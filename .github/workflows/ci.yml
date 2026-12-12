@@ -141,7 +141,7 @@ jobs:
         run: |
           mkdir -p /tmp/zap && cp web/zap-rules.tsv /tmp/zap/ && chmod -R 777 /tmp/zap
           docker run --rm --network host -v /tmp/zap:/zap/wrk:rw ghcr.io/zaproxy/zaproxy:stable \
-            zap-baseline.py -t http://localhost:3000 -m 2 -I -c zap-rules.tsv -r zap-report.html
+            zap-baseline.py -t http://localhost:3000 -m 2 -I -c zap-rules.tsv -r zap-report.html -J zap-report.json --autooff -d
       - name: Server logs on failure
         if: failure()
         run: tail -n 100 /tmp/django.log /tmp/next.log
