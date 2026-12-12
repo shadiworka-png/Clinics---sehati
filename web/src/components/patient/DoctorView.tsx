@@ -6,6 +6,7 @@ import { Card, Icon } from "@/components/ui";
 import { useApi } from "@/lib/hooks/useApi";
 import type { DoctorProfile } from "@/lib/types";
 import { BookingPanel } from "./BookingPanel";
+import { formatTimeRange } from "@/lib/format";
 
 export function DoctorView({ id, signedIn }: { id: number; signedIn: boolean }) {
   const t = useTranslations("doctor");
@@ -61,9 +62,7 @@ export function DoctorView({ id, signedIn }: { id: number; signedIn: boolean }) 
             {doctor.working_hours.map((h) => (
               <li key={`${h.weekday}-${h.start_time}`} className="flex justify-between gap-2">
                 <span>{weekdays[h.weekday]}</span>
-                <span dir="ltr">
-                  {h.start_time.slice(0, 5)}–{h.end_time.slice(0, 5)}
-                </span>
+                <span>{formatTimeRange(h.start_time, h.end_time)}</span>
               </li>
             ))}
           </ul>

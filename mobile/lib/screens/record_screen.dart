@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../account/account_service.dart';
 import '../account/legal.dart';
 import '../app/theme.dart';
+import '../app/time_format.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../models/labs.dart';
 import '../models/prescriptions.dart';
@@ -17,8 +18,7 @@ String _day(DateTime d) => '${d.day}/${d.month}/${d.year}';
 
 String _time(DateTime d) {
   final aden = d.toUtc().add(const Duration(hours: 3));
-  final mm = aden.minute.toString().padLeft(2, '0');
-  return '${_day(aden)} ${aden.hour}:$mm';
+  return '${_day(aden)} ${formatMomentTime(d)}';
 }
 
 /// "سجلي الطبي": record, consents, requests and access log, behind the app lock.

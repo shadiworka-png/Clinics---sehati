@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useId, useState, type FormEvent, type TextareaHTMLAttributes } from "react";
 import { Alert, Button, Card, SelectField, TextField } from "@/components/ui";
 import { api, ApiError } from "@/lib/client";
-import { addDays, todayInAden } from "@/lib/format";
+import { addDays, formatDateTime, todayInAden } from "@/lib/format";
 import { useApi } from "@/lib/hooks/useApi";
 import type {
   AttachmentRow,
@@ -567,10 +567,7 @@ export function VisitScreen({
             <span>
               {" · "}
               {t("emergencyUntil", {
-                time: new Date(access.data.emergency_until).toLocaleString("ar-YE", {
-                  timeZone: "Asia/Aden",
-                  numberingSystem: "latn",
-                }),
+                time: formatDateTime(access.data.emergency_until),
               })}
             </span>
           )}

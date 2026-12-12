@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../api/api_error.dart';
 import '../app/providers.dart';
 import '../app/theme.dart';
+import '../app/time_format.dart';
 import '../auth/auth_controller.dart';
 import '../cache/cached.dart';
 import '../l10n/gen/app_localizations.dart';
@@ -259,7 +260,7 @@ class _BookingPanelState extends ConsumerState<BookingPanel> {
             for (final s in value.where((s) => s.available))
               ChoiceChip(
                 key: Key('slot-${s.start}'),
-                label: Text(s.start, textDirection: TextDirection.ltr),
+                label: Text(formatTime(s.start)),
                 selected: _slot == s.start,
                 onSelected: (_) => setState(() => _slot = s.start),
               ),

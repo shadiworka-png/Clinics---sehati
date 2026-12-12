@@ -14,6 +14,7 @@ import {
   type Op,
 } from "@/lib/desk/model";
 import { useDesk } from "@/lib/desk/useDesk";
+import { formatTime } from "@/lib/format";
 
 function EntryRow({
   entry,
@@ -37,7 +38,7 @@ function EntryRow({
         <div>
           <p className="font-medium">{entry.patient.full_name}</p>
           <p className="text-sm text-ink-muted">
-            {entry.slot_start ? t("slot", { time: entry.slot_start }) : null}
+            {entry.slot_start ? t("slot", { time: formatTime(entry.slot_start) }) : null}
             {entry.status === "booked" && entry.queue_key ? ` ${t("remote")}` : null}
             {entry.provisional ? ` · ${t("provisional")}` : null}
             {highlighted ? ` · ${t("newOnline")}` : null}

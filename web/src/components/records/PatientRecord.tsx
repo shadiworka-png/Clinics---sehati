@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Card, SelectField, Tabs, TextField } from "@/components/ui";
 import { api, ApiError } from "@/lib/client";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { useApi } from "@/lib/hooks/useApi";
 import type {
   AccessLogRow,
@@ -293,10 +293,7 @@ export function PatientRecord() {
                     {row.by_sms_code && <span className="ms-2 text-ink-muted">{t("smsMark")}</span>}
                   </p>
                   <p className="text-sm text-ink-muted">
-                    {new Date(row.at).toLocaleString("ar-YE", {
-                      timeZone: "Asia/Aden",
-                      numberingSystem: "latn",
-                    })}
+                    {formatDateTime(row.at)}
                     {row.facility ? ` · ${row.facility}` : null}
                   </p>
                 </Card>
