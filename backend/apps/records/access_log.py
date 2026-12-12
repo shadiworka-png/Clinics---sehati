@@ -27,6 +27,13 @@ LABELS = {
     "lab.report_attached": "أرفق تقرير التحاليل",
     "lab.ready": "أصدر نتائج التحاليل",
     "lab.corrected": "عدّل نتائج التحاليل",
+    "rx.issued": "كتب وصفة طبية",
+    "rx.cancelled": "ألغى وصفة طبية",
+    "rx.looked_up": "فتح الوصفة في الصيدلية",
+    "rx.viewed": "اطّلع على الوصفة الطبية",
+    "rx.listed": "اطّلع على الوصفات الطبية",
+    "rx.partly_dispensed": "صرف جزءًا من الوصفة",
+    "rx.dispensed": "صرف الوصفة",
 }
 
 

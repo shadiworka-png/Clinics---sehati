@@ -26,6 +26,9 @@ from apps.labs import orders as lab_orders
 from apps.labs.models import LabOrder
 from apps.labs.serializers import LabOrderSerializer
 from apps.patients.models import Patient
+from apps.pharmacy import prescriptions as rx_service
+from apps.pharmacy.models import Prescription
+from apps.pharmacy.serializers import PrescriptionSerializer
 from apps.staff.models import Role, StaffMembership
 
 from . import access, access_log, attachments, consents, emergency, icd10, visits
@@ -301,6 +304,11 @@ def _lab_orders(qs: QuerySet[LabOrder]) -> list[Any]:
     return list(LabOrderSerializer(rows, many=True).data)
 
 
+def _prescriptions(qs: QuerySet[Prescription]) -> list[Any]:
+    """Prescriptions shown with the record, newest first."""
+    return list(PrescriptionSerializer(rx_service.with_details(qs), many=True).data)
+
+
 def _visit_error(e: visits.VisitError) -> Response:
     return Response({"detail": e.message, "code": e.code}, status=e.status)
 
@@ -346,6 +354,7 @@ class DoctorRecord(DoctorPatientView):
                 "profile": profile,
                 "visits": VisitSerializer(rows, many=True, context={"user": user}).data,
                 "lab_orders": _lab_orders(lab_orders.visible_to_doctor(doctor, patient)),
+                "prescriptions": _prescriptions(rx_service.visible_to_doctor(doctor, patient)),
             }
         )
 
@@ -670,6 +679,7 @@ class MyRecord(APIView):
                 "profile": MedicalProfileSerializer(profile or MedicalProfile()).data,
                 "visits": VisitSerializer(rows, many=True, context={"user": user}).data,
                 "lab_orders": _lab_orders(LabOrder.objects.filter(patient=patient)),
+                "prescriptions": _prescriptions(Prescription.objects.filter(patient=patient)),
             }
         )
 

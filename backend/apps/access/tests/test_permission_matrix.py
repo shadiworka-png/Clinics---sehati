@@ -19,6 +19,8 @@ from apps.facilities.models import Facility
 from apps.labs import orders as lab_orders
 from apps.labs.models import LabOffer, LabOrder, LabTest
 from apps.patients.models import Patient
+from apps.pharmacy import prescriptions
+from apps.pharmacy.models import Drug, PrescriptionTemplate
 from apps.records import consents
 from apps.records.models import Attachment, EmergencyAccess, Icd10Code, Visit, VisitTemplate
 from apps.staff.models import StaffMembership
@@ -113,6 +115,17 @@ def world() -> World:
     LabOrder.objects.filter(pk=done_order.pk).update(
         lab=lab, status=LabOrder.Status.READY, report=attachment, ready_at=timezone.now()
     )
+    pharmacy = make_facility(owner, kind=Facility.Kind.PHARMACY)
+    add_member(pharmacy, "pharmacist", users["pharmacist"])
+    drugs = list(Drug.objects.order_by("pk")[:2])
+    rx_items = [{"drug": d.pk, "dose": "1", "frequency": "مرتين", "quantity": 1} for d in drugs]
+    rx = prescriptions.issue(doctor, me, rx_items)
+    prescriptions.lookup(
+        pharmacy, code=rx.code, phone_last4=users["patient"].phone[-4:], by=users["pharmacist"]
+    )
+    rx_template = PrescriptionTemplate.objects.create(
+        owner=users["doctor"], name="قالب", items=rx_items
+    )
     return World(
         facility_id=facility.pk,
         doctor_membership=doctor.pk,
@@ -132,6 +145,12 @@ def world() -> World:
             "mlo": open_order.pk,
             "loid": done_order.pk,
             "dlo": open_order.pk,
+            "ph": pharmacy.pk,
+            "rx": rx.pk,
+            "drx": prescriptions.issue(doctor, me, rx_items).pk,
+            "mrx": rx.pk,
+            "drug": drugs[0].pk,
+            "ptpl": rx_template.pk,
             "emg": EmergencyAccess.objects.create(
                 patient=me,
                 facility=facility,
@@ -141,7 +160,11 @@ def world() -> World:
                 ends_at=timezone.now(),
             ).pk,
         },
-        values={"code": open_order.code, "last4": users["patient"].phone[-4:]},
+        values={
+            "code": open_order.code,
+            "rx_code": rx.code,
+            "last4": users["patient"].phone[-4:],
+        },
     )
 
 
@@ -162,6 +185,8 @@ def E(method: str, path: str, allowed: set[str], body: Any = None) -> Endpoint: 
 
 FAC = "/api/v1/facilities/{f}"
 LAB = "/api/v1/facilities/{lab}"
+PH = "/api/v1/facilities/{ph}"
+RX_ITEM = {"drug": 1, "dose": "1", "frequency": "مرتين", "quantity": 1}
 ENDPOINTS = [
     E("GET", "/api/v1/me/", EVERYONE_SIGNED_IN),
     E("GET", "/api/v1/me/facilities/", EVERYONE_SIGNED_IN),
@@ -334,6 +359,60 @@ ENDPOINTS = [
         lambda w: {"lab": w.extra["lab"]},
     ),
     E("POST", "/api/v1/me/lab-orders/{mlo}/cancel/", {"patient"}),
+    # Drug catalog.
+    E("GET", "/api/v1/drugs/", EVERYONE_SIGNED_IN),
+    E("GET", "/api/v1/admin/drugs/", {"admin"}),
+    E(
+        "POST",
+        "/api/v1/admin/drugs/",
+        {"admin"},
+        lambda: {"code": "ZZ-9", "generic_name": "Test", "name_ar": "دواء", "form": "أقراص"},
+    ),
+    E("GET", "/api/v1/admin/drugs/{drug}/", {"admin"}),
+    E("PATCH", "/api/v1/admin/drugs/{drug}/", {"admin"}, lambda: {"strength": "10 mg"}),
+    # Pharmacies: stock (owner and pharmacists; no patient data).
+    E("GET", f"{PH}/stock/", {"owner", "pharmacist"}),
+    E(
+        "POST",
+        f"{PH}/stock/",
+        {"owner", "pharmacist"},
+        lambda w: {"drug": w.extra["drug"], "status": "available"},
+    ),
+    E("GET", f"{PH}/stock/upload/", {"owner", "pharmacist"}),
+    E("POST", f"{PH}/stock/upload/", {"owner", "pharmacist"}),
+    # Pharmacies: prescriptions (pharmacists only; the owner sees no patient data).
+    E(
+        "POST",
+        f"{PH}/prescriptions/lookup/",
+        {"pharmacist"},
+        lambda w: {"code": w.values["rx_code"], "phone_last4": w.values["last4"]},
+    ),
+    E("GET", f"{PH}/prescriptions/{{rx}}/", {"pharmacist"}),
+    E("POST", f"{PH}/prescriptions/{{rx}}/dispense/", {"pharmacist"}, lambda: {"lines": []}),
+    E("GET", f"{PH}/dispenses/", {"pharmacist"}),
+    # Doctors: prescriptions and templates.
+    E("GET", f"{FAC}/patients/{{pid}}/prescriptions/", {"doctor"}),
+    E("POST", f"{FAC}/patients/{{pid}}/prescriptions/", {"doctor"}, lambda: {"items": []}),
+    E("POST", f"{FAC}/patients/{{pid}}/prescriptions/{{drx}}/cancel/", {"doctor"}),
+    E("GET", "/api/v1/me/prescription-templates/", {"doctor"}),
+    E(
+        "POST",
+        "/api/v1/me/prescription-templates/",
+        {"doctor"},
+        lambda w: {"name": "قالب", "items": [{**RX_ITEM, "drug": w.extra["drug"]}]},
+    ),
+    E("GET", "/api/v1/me/prescription-templates/{ptpl}/", {"doctor"}),
+    E(
+        "PUT",
+        "/api/v1/me/prescription-templates/{ptpl}/",
+        {"doctor"},
+        lambda w: {"name": "قالب", "items": [{**RX_ITEM, "drug": w.extra["drug"]}]},
+    ),
+    E("DELETE", "/api/v1/me/prescription-templates/{ptpl}/", {"doctor"}),
+    # Patients: their prescriptions and pharmacies with stock.
+    E("GET", "/api/v1/me/prescriptions/", {"patient"}),
+    E("GET", "/api/v1/me/prescriptions/{mrx}/", {"patient"}),
+    E("GET", "/api/v1/me/prescriptions/{mrx}/pharmacies/", {"patient"}),
 ]
 
 CASES = [(endpoint, actor) for endpoint in ENDPOINTS for actor in ACTORS]
@@ -397,6 +476,12 @@ def test_every_v1_route_is_in_the_matrix() -> None:
         .replace("{loid}", "<int:oid>")
         .replace("{dlo}", "<int:oid>")
         .replace("{mlo}", "<int:pk>")
+        .replace("{ph}", "<int:facility_pk>")
+        .replace("{rx}", "<int:rx>")
+        .replace("{drx}", "<int:rx>")
+        .replace("{mrx}", "<int:pk>")
+        .replace("{drug}", "<int:pk>")
+        .replace("{ptpl}", "<int:pk>")
         for e in ENDPOINTS
     }
     # Routes tested elsewhere with dedicated tests (auth flow, object-level ids).

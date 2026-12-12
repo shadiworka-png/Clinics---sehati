@@ -152,6 +152,7 @@ class Command(BaseCommand):
         self._second_clinic(district, spec)
         self._demo_record(clinic, mother)
         self._demo_labs(district, clinic, mother)
+        self._demo_pharmacies(district, clinic, mother)
 
     def _second_clinic(self, district: dict[str, Any], spec: dict[str, Any]) -> None:
         """Another clinic, so consent between facilities can be shown (Phase 4)."""
@@ -316,6 +317,81 @@ class Command(BaseCommand):
             LabOrderEvent.objects.create(order=order, status=status, actor=staff)
         LabOrder.objects.filter(pk=order.pk).update(created_at=ordered)  # auto_now_add on create
         LabOrderEvent.objects.filter(order=order).update(at=ordered)
+
+    def _pharmacy(
+        self, name: str, owner_n: int, owner_name: str, district: Any, stock: dict[str, str]
+    ) -> Facility:
+        from apps.pharmacy.models import Drug, PharmacyStock
+
+        owner = self._user(owner_n, owner_name)
+        pharmacy, _ = Facility.objects.get_or_create(
+            name=name,
+            defaults={
+                "kind": Facility.Kind.PHARMACY,
+                "district": district,
+                "address": "شارع 26 سبتمبر",
+                "phone": f"0426{owner_n:04d}",
+                "status": Facility.Status.APPROVED,
+                "created_by": owner,
+                "approved_at": timezone.now(),
+            },
+        )
+        StaffMembership.objects.get_or_create(user=owner, facility=pharmacy, role=Role.OWNER)
+        for code, status in stock.items():
+            PharmacyStock.objects.get_or_create(
+                pharmacy=pharmacy,
+                drug=Drug.objects.get(code=code),
+                defaults={"status": status, "updated_by": owner},
+            )
+        return pharmacy
+
+    def _demo_pharmacies(self, district: dict[str, Any], clinic: Facility, mother: User) -> None:
+        """Two pharmacies with stock, a pharmacist, and one open prescription for the demo
+        patient (no penicillin: the demo profile lists a penicillin allergy)."""
+        from apps.pharmacy.models import Drug, Prescription, PrescriptionItem
+
+        common = ("PARA-500", "PARA-SYR", "IBU-400", "AZI-500", "OMEP-20", "METF-500", "AMLO-5")
+        full = dict.fromkeys(common, "available") | {"SALB-INH": "limited", "ORS": "available"}
+        pharmacy = self._pharmacy(
+            "صيدلية الشفاء", 15, "هاني عبدالله الأغبري", district["القاهرة"], full
+        )
+        self._pharmacy(
+            "صيدلية ابن سينا",
+            16,
+            "رشاد محمد الشميري",
+            district["المظفر"],
+            {"PARA-500": "available", "AZI-500": "unavailable", "SALB-INH": "available"},
+        )
+        staff = self._user(41, "سامية علي الحميري")
+        StaffMembership.objects.get_or_create(user=staff, facility=pharmacy, role=Role.PHARMACIST)
+
+        patient = Patient.objects.get(user=mother)
+        if Prescription.objects.filter(patient=patient).exists():
+            return
+        doctor = StaffMembership.objects.get(user__phone=fake_phone(21), facility=clinic)
+        rx = Prescription.objects.create(
+            patient=patient,
+            doctor=doctor,
+            facility=clinic,
+            note="التهاب قصبات، المريضة لديها حساسية من البنسلين",
+            code="RXDEMO35",
+            valid_until=timezone.now() + timedelta(days=29),
+        )
+        for code, dose, frequency, duration, quantity, instructions in (
+            ("AZI-500", "قرص واحد", "مرة يوميًا", "3 أيام", 1, "قبل الأكل بساعة"),
+            ("PARA-500", "قرص واحد", "عند الحاجة، حتى 4 مرات يوميًا", "", 1, ""),
+            ("SALB-INH", "بختان", "عند ضيق التنفس", "", 1, "رجّ البخاخ قبل الاستعمال"),
+        ):
+            PrescriptionItem.objects.create(
+                prescription=rx,
+                drug=Drug.objects.get(code=code),
+                dose=dose,
+                frequency=frequency,
+                duration=duration,
+                quantity=quantity,
+                instructions=instructions,
+            )
+        Prescription.objects.filter(pk=rx.pk).update(issued_at=timezone.now() - timedelta(days=1))
 
     def _demo_bookings(self, clinic: Facility, er: StaffMembership) -> None:
         from apps.booking import queue
