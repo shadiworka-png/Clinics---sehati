@@ -4,7 +4,7 @@ from datetime import date
 from typing import Any
 
 from django.conf import settings
-from django.db.models import QuerySet
+from django.db.models import QuerySet, Sum
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -24,23 +24,30 @@ from apps.access.permissions import (
 from apps.audit.models import AuditLog
 from apps.audit.service import record
 from apps.booking.models import Appointment
+from apps.facilities.models import Facility
 from apps.labs.models import LabOrder
 from apps.patients.models import Patient
 from apps.records import access
 from apps.staff.models import Role
 
-from . import invoices, payments, reports
-from .models import Invoice, Payment, Plan, Subscription
+from . import commissions, invoices, payments, reports, settlements
+from .models import CommissionRule, Invoice, Payment, Plan, SettlementStatement, Subscription
 from .serializers import (
     AmountSerializer,
+    CommissionRuleSerializer,
     DraftSerializer,
+    EndRuleSerializer,
     InvoiceSerializer,
     MockConfirmSerializer,
+    NewStatementSerializer,
     PaymentSerializer,
     PaySerializer,
     PlanSerializer,
     ReasonSerializer,
     RefundSerializer,
+    SettlementPayInputSerializer,
+    SettlementStatementSerializer,
+    SettlementTermsSerializer,
     SubscriptionSerializer,
 )
 
@@ -49,7 +56,9 @@ RANGE = [OpenApiParameter("from", str), OpenApiParameter("to", str)]
 PATIENT_PARAM = OpenApiParameter("patient", int, description="A dependent's id; empty for self")
 
 
-def _error(e: invoices.BillingError | reports.ReportError) -> Response:
+def _error(
+    e: invoices.BillingError | reports.ReportError | commissions.CommissionError,
+) -> Response:
     code = getattr(e, "status", 400)
     return Response({"detail": e.message, "code": e.code}, status=code)
 
@@ -470,3 +479,238 @@ class AdminHealthStats(APIView):
         district = request.query_params.get("district", "")
         rows = reports.health_stats(p, int(district) if district.isdigit() else None)
         return Response({"min_cell": reports.MIN_CELL, "from": p.start, "to": p.end, "rows": rows})
+
+
+# --- Admin: platform commission ---------------------------------------------------------------
+
+
+class AdminCommissionRules(generics.ListCreateAPIView[CommissionRule]):
+    """Defaults (no facility) and per-facility overrides. Rules are never edited, only ended."""
+
+    permission_classes = (IsPlatformAdmin,)
+    serializer_class = CommissionRuleSerializer
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("facility", str, description="An id, 'default' or 'overrides'"),
+            OpenApiParameter("service_type", str),
+        ]
+    )
+    def get(self, request: Request, *args: object, **kwargs: object):  # type: ignore[no-untyped-def]
+        return super().get(request, *args, **kwargs)
+
+    def get_queryset(self) -> QuerySet[CommissionRule]:
+        qs = commissions.rules(self.request.query_params.get("facility"))
+        wanted = self.request.query_params.get("service_type")
+        if wanted:
+            qs = qs.filter(service_type=wanted)
+        return qs
+
+    def create(self, request: Request, *args: object, **kwargs: object) -> Response:
+        body = CommissionRuleSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            rule = commissions.create_rule(dict(body.validated_data), by=current_user(request))
+        except commissions.CommissionError as e:
+            return _error(e)
+        return Response(CommissionRuleSerializer(rule).data, status=status.HTTP_201_CREATED)
+
+
+class AdminCommissionRule(APIView):
+    permission_classes = (IsPlatformAdmin,)
+
+    @extend_schema(responses={204: None})
+    def delete(self, request: Request, pk: int) -> Response:
+        rule = get_object_or_404(CommissionRule, pk=pk)
+        try:
+            commissions.delete_rule(rule, by=current_user(request))
+        except commissions.CommissionError as e:
+            return _error(e)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class AdminCommissionRuleEnd(APIView):
+    permission_classes = (IsPlatformAdmin,)
+
+    @extend_schema(request=EndRuleSerializer, responses={200: CommissionRuleSerializer})
+    def post(self, request: Request, pk: int) -> Response:
+        rule = get_object_or_404(CommissionRule, pk=pk)
+        body = EndRuleSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            commissions.end_rule(rule, by=current_user(request), on=body.validated_data["ends_on"])
+        except commissions.CommissionError as e:
+            return _error(e)
+        return Response(CommissionRuleSerializer(rule).data)
+
+
+class AdminCommissionEffective(APIView):
+    """The rate in force today for each service type: the platform's, or one facility's."""
+
+    permission_classes = (IsPlatformAdmin,)
+
+    @extend_schema(parameters=[OpenApiParameter("facility", int)], responses={200: dict})
+    def get(self, request: Request) -> Response:
+        raw = request.query_params.get("facility", "")
+        rows = commissions.effective(int(raw) if raw.isdigit() else None, timezone.localdate())
+        return Response(
+            [
+                {
+                    **{k: v for k, v in row.items() if k != "rule"},
+                    "rule": CommissionRuleSerializer(row["rule"]).data if row["rule"] else None,
+                }
+                for row in rows
+            ]
+        )
+
+
+class AdminCommissionReport(APIView):
+    permission_classes = (IsPlatformAdmin,)
+    export = False
+
+    @extend_schema(
+        parameters=[*RANGE, OpenApiParameter("facility", int)],
+        responses={200: dict, (200, XLSX): bytes},
+    )
+    def get(self, request: Request) -> Response | HttpResponse:
+        try:
+            p = _period(request)
+        except reports.ReportError as e:
+            return _error(e)
+        raw = request.query_params.get("facility", "")
+        summary = reports.commission_summary(p, int(raw) if raw.isdigit() else None)
+        record(
+            AuditLog.Action.READ, request=request, event="report.commissions", export=self.export
+        )
+        if self.export:
+            return _xlsx(reports.commission_excel(summary), "sehati-commissions.xlsx")
+        return Response(summary)
+
+
+# --- Settling commission with facilities ------------------------------------------------------
+
+
+def _statements() -> QuerySet[SettlementStatement]:
+    return SettlementStatement.objects.select_related("facility").prefetch_related(
+        "payments", "payments__recorded_by"
+    )
+
+
+class AdminSettlementOverview(APIView):
+    """Per facility: agreed terms, commission not yet billed, owed and overdue."""
+
+    permission_classes = (IsPlatformAdmin,)
+
+    @extend_schema(responses={200: dict})
+    def get(self, request: Request) -> Response:
+        return Response(settlements.overview())
+
+
+class AdminSettlementTerms(APIView):
+    permission_classes = (IsPlatformAdmin,)
+
+    @extend_schema(responses={200: SettlementTermsSerializer})
+    def get(self, request: Request, pk: int) -> Response:
+        facility = get_object_or_404(Facility, pk=pk)
+        return Response(SettlementTermsSerializer(settlements.terms_for(facility)).data)
+
+    @extend_schema(request=SettlementTermsSerializer, responses={200: SettlementTermsSerializer})
+    def put(self, request: Request, pk: int) -> Response:
+        facility = get_object_or_404(Facility, pk=pk)
+        body = SettlementTermsSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        terms = settlements.save_terms(
+            facility, dict(body.validated_data), by=current_user(request)
+        )
+        return Response(SettlementTermsSerializer(terms).data)
+
+
+class AdminSettlements(generics.ListAPIView[SettlementStatement]):
+    permission_classes = (IsPlatformAdmin,)
+    serializer_class = SettlementStatementSerializer
+
+    @extend_schema(parameters=[OpenApiParameter("facility", int), OpenApiParameter("status", str)])
+    def get(self, request: Request, *args: object, **kwargs: object):  # type: ignore[no-untyped-def]
+        return super().get(request, *args, **kwargs)
+
+    def get_queryset(self) -> QuerySet[SettlementStatement]:
+        qs = _statements()
+        facility = self.request.query_params.get("facility", "")
+        if facility.isdigit():
+            qs = qs.filter(facility_id=int(facility))
+        wanted = self.request.query_params.get("status")
+        if wanted == "unpaid":
+            qs = qs.exclude(status=SettlementStatement.Status.PAID)
+        elif wanted in SettlementStatement.Status.values:
+            qs = qs.filter(status=wanted)
+        return qs
+
+    @extend_schema(request=NewStatementSerializer, responses={201: SettlementStatementSerializer})
+    def post(self, request: Request) -> Response:
+        body = NewStatementSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        facility = get_object_or_404(Facility, pk=body.validated_data["facility"])
+        try:
+            st = settlements.create_statement(
+                facility, by=current_user(request), until=body.validated_data["until"]
+            )
+        except commissions.CommissionError as e:
+            return _error(e)
+        return Response(
+            SettlementStatementSerializer(_statements().get(pk=st.pk)).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class AdminSettlementsGenerate(APIView):
+    """Statements for every facility whose agreed period has ended (manual terms excluded)."""
+
+    permission_classes = (IsPlatformAdmin,)
+
+    @extend_schema(request=None, responses={200: dict})
+    def post(self, request: Request) -> Response:
+        made = settlements.generate_due(by=current_user(request))
+        return Response(
+            {
+                "created": len(made),
+                "statements": SettlementStatementSerializer(
+                    _statements().filter(pk__in=[m.pk for m in made]), many=True
+                ).data,
+            }
+        )
+
+
+class AdminSettlementPay(APIView):
+    permission_classes = (IsPlatformAdmin,)
+
+    @extend_schema(
+        request=SettlementPayInputSerializer, responses={200: SettlementStatementSerializer}
+    )
+    def post(self, request: Request, pk: int) -> Response:
+        statement = get_object_or_404(SettlementStatement, pk=pk)
+        body = SettlementPayInputSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            settlements.record_payment(statement, by=current_user(request), **body.validated_data)
+        except commissions.CommissionError as e:
+            return _error(e)
+        return Response(SettlementStatementSerializer(_statements().get(pk=pk)).data)
+
+
+class FacilitySettlements(APIView):
+    """The owner sees the agreed terms and the platform's statements for the facility."""
+
+    permission_classes = (FacilityRolePermission,)
+    facility_roles = {"GET": (Role.OWNER,)}
+
+    @extend_schema(responses={200: dict})
+    def get(self, request: Request, facility_pk: int) -> Response:
+        facility = get_facility(self)
+        statements = _statements().filter(facility=facility)[:50]
+        return Response(
+            {
+                "terms": SettlementTermsSerializer(settlements.terms_for(facility)).data,
+                "unbilled": settlements.unbilled(facility.pk).aggregate(s=Sum("amount"))["s"] or 0,
+                "statements": SettlementStatementSerializer(statements, many=True).data,
+            }
+        )

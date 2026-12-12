@@ -1,8 +1,23 @@
 from typing import Any
 
+from django.utils import timezone
 from rest_framework import serializers
 
-from .models import Invoice, InvoiceLine, Payment, Plan, Subscription
+from apps.facilities.models import Facility
+
+from . import commissions
+from .models import (
+    CommissionRule,
+    Invoice,
+    InvoiceLine,
+    Payment,
+    Plan,
+    SettlementMethod,
+    SettlementPayment,
+    SettlementStatement,
+    SettlementTerms,
+    Subscription,
+)
 
 
 class LineInputSerializer(serializers.Serializer[Any]):
@@ -10,6 +25,7 @@ class LineInputSerializer(serializers.Serializer[Any]):
     quantity = serializers.IntegerField(min_value=1, max_value=999, default=1)
     unit_price = serializers.IntegerField(required=False, allow_null=True, default=None)
     service = serializers.IntegerField(required=False, allow_null=True, default=None)
+    is_platform_fee = serializers.BooleanField(required=False, default=False)
 
 
 class DraftSerializer(serializers.Serializer[Any]):
@@ -51,7 +67,15 @@ class MockConfirmSerializer(serializers.Serializer[Any]):
 class LineSerializer(serializers.ModelSerializer[InvoiceLine]):
     class Meta:
         model = InvoiceLine
-        fields = ("id", "description", "quantity", "unit_price", "total", "service")
+        fields = (
+            "id",
+            "description",
+            "quantity",
+            "unit_price",
+            "total",
+            "service",
+            "is_platform_fee",
+        )
         read_only_fields = fields
 
 
@@ -103,6 +127,7 @@ class InvoiceSerializer(serializers.ModelSerializer[Invoice]):
             "customer_phone",
             "appointment",
             "lab_order",
+            "service_type",
             "lines",
             "total",
             "paid",
@@ -167,3 +192,139 @@ class SubscriptionSerializer(serializers.ModelSerializer[Subscription]):
         if overlap.exists():
             raise serializers.ValidationError({"starts_on": "يتداخل مع اشتراك آخر لهذه المنشأة"})
         return attrs
+
+
+class CommissionRuleSerializer(serializers.ModelSerializer[CommissionRule]):
+    facility = serializers.PrimaryKeyRelatedField(
+        queryset=Facility.objects.all(), allow_null=True, required=False, default=None
+    )
+    facility_name = serializers.SerializerMethodField()
+    service_type_label = serializers.CharField(source="get_service_type_display", read_only=True)
+    borne_by_label = serializers.CharField(source="get_borne_by_display", read_only=True)
+    state = serializers.SerializerMethodField()
+    created_by_name = serializers.CharField(source="created_by.full_name", read_only=True)
+    percent = serializers.DecimalField(
+        max_digits=5, decimal_places=2, min_value=0, max_value=100, coerce_to_string=False
+    )
+
+    class Meta:
+        model = CommissionRule
+        fields = (
+            "id",
+            "facility",
+            "facility_name",
+            "service_type",
+            "service_type_label",
+            "percent",
+            "fixed_fee",
+            "max_fee",
+            "borne_by",
+            "borne_by_label",
+            "effective_from",
+            "ends_on",
+            "state",
+            "note",
+            "created_by_name",
+            "created_at",
+        )
+        read_only_fields = ("id", "ends_on", "created_at")
+        validators: list[Any] = []  # a duplicate start is answered by the service, in Arabic
+
+    def get_facility_name(self, r: CommissionRule) -> str | None:
+        return r.facility.name if r.facility else None
+
+    def get_state(self, r: CommissionRule) -> str:
+        return commissions.state(r, timezone.localdate())
+
+
+class EndRuleSerializer(serializers.Serializer[Any]):
+    ends_on = serializers.DateField(required=False, allow_null=True, default=None)
+
+
+class SettlementTermsSerializer(serializers.ModelSerializer[SettlementTerms]):
+    period_label = serializers.CharField(source="get_period_display", read_only=True)
+    method_label = serializers.CharField(source="get_method_display", read_only=True)
+
+    class Meta:
+        model = SettlementTerms
+        fields = (
+            "period",
+            "period_label",
+            "method",
+            "method_label",
+            "due_days",
+            "payment_details",
+            "note",
+            "updated_at",
+        )
+        read_only_fields = ("updated_at",)
+
+
+class SettlementPaymentSerializer(serializers.ModelSerializer[SettlementPayment]):
+    method_label = serializers.CharField(source="get_method_display", read_only=True)
+    recorded_by = serializers.CharField(source="recorded_by.full_name", read_only=True)
+
+    class Meta:
+        model = SettlementPayment
+        fields = (
+            "id",
+            "amount",
+            "method",
+            "method_label",
+            "reference",
+            "paid_on",
+            "note",
+            "recorded_by",
+            "created_at",
+        )
+        read_only_fields = fields
+
+
+class SettlementStatementSerializer(serializers.ModelSerializer[SettlementStatement]):
+    facility_name = serializers.CharField(source="facility.name", read_only=True)
+    status_label = serializers.CharField(source="get_status_display", read_only=True)
+    method_label = serializers.CharField(source="get_method_display", read_only=True)
+    balance = serializers.IntegerField(read_only=True)
+    overdue = serializers.SerializerMethodField()
+    payments = SettlementPaymentSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = SettlementStatement
+        fields = (
+            "id",
+            "number",
+            "facility",
+            "facility_name",
+            "period_start",
+            "period_end",
+            "invoices",
+            "billed",
+            "amount",
+            "paid",
+            "balance",
+            "status",
+            "status_label",
+            "method",
+            "method_label",
+            "due_on",
+            "overdue",
+            "payments",
+            "created_at",
+        )
+        read_only_fields = fields
+
+    def get_overdue(self, st: SettlementStatement) -> bool:
+        return st.status != SettlementStatement.Status.PAID and st.due_on < timezone.localdate()
+
+
+class NewStatementSerializer(serializers.Serializer[Any]):
+    facility = serializers.IntegerField()
+    until = serializers.DateField(required=False, allow_null=True, default=None)
+
+
+class SettlementPayInputSerializer(serializers.Serializer[Any]):
+    amount = serializers.IntegerField(min_value=1, max_value=100_000_000)
+    method = serializers.ChoiceField(choices=SettlementMethod.choices)
+    paid_on = serializers.DateField()
+    reference = serializers.CharField(max_length=64, required=False, allow_blank=True, default="")
+    note = serializers.CharField(max_length=300, required=False, allow_blank=True, default="")

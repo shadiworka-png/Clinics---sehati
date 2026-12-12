@@ -447,6 +447,7 @@ ENDPOINTS = [
     E("POST", f"{FAC}/invoices/{{iinv}}/void/", {"owner"}, lambda: {"reason": "خطأ"}),
     E("POST", f"{FAC}/invoices/{{iinv}}/refund/", {"owner"}, lambda: {"amount": 1, "reason": "x"}),
     E("GET", f"{FAC}/subscription/", {"owner"}),
+    E("GET", f"{FAC}/settlements/", {"owner"}),
     E("GET", f"{FAC}/reports/summary/", {"owner"}),
     E("GET", f"{FAC}/reports/export/", {"owner"}),
     # Billing: patients pay their own invoices; the wallet calls a signed webhook.
@@ -475,6 +476,23 @@ ENDPOINTS = [
     E("GET", "/api/v1/admin/reports/summary/", {"admin"}),
     E("GET", "/api/v1/admin/reports/export/", {"admin"}),
     E("GET", "/api/v1/admin/health-stats/", {"admin"}),
+    E("GET", "/api/v1/admin/commission-rules/", {"admin"}),
+    E(
+        "POST",
+        "/api/v1/admin/commission-rules/",
+        {"admin"},
+        lambda: {
+            "service_type": "booking",
+            "percent": "5",
+            "effective_from": timezone.localdate().isoformat(),
+        },
+    ),
+    E("GET", "/api/v1/admin/commission-rules/effective/", {"admin"}),
+    E("GET", "/api/v1/admin/reports/commissions/", {"admin"}),
+    E("GET", "/api/v1/admin/settlements/overview/", {"admin"}),
+    E("GET", "/api/v1/admin/settlements/", {"admin"}),
+    E("POST", "/api/v1/admin/settlements/generate/", {"admin"}),
+    E("GET", "/api/v1/admin/reports/commissions/export/", {"admin"}),
 ]
 
 CASES = [(endpoint, actor) for endpoint in ENDPOINTS for actor in ACTORS]
@@ -573,6 +591,12 @@ def test_every_v1_route_is_in_the_matrix() -> None:
         "api/v1/admin/facilities/<int:facility_pk>/licenses/<int:pk>/",
         "api/v1/admin/users/<int:pk>/",
         "api/v1/admin/duplicates/<int:pk>/resolve/",
+        # Ending and deleting commission rules: apps/billing/tests/test_commissions.py.
+        "api/v1/admin/commission-rules/<int:pk>/",
+        "api/v1/admin/commission-rules/<int:pk>/end/",
+        # Statements, payments and terms: apps/billing/tests/test_settlements.py.
+        "api/v1/admin/settlements/<int:pk>/payments/",
+        "api/v1/admin/settlement-terms/<int:pk>/",
         # Public, read-only profiles: apps/directory/tests/test_search.py.
         "api/v1/public/facilities/<int:pk>/",
         "api/v1/public/doctors/<int:pk>/",

@@ -11,6 +11,7 @@ from typing import Any
 
 from django.db.models import Avg, Count, DurationField, ExpressionWrapper, F, Q, Sum
 from django.db.models.functions import TruncDate, TruncMonth
+from django.utils import timezone
 from openpyxl import Workbook
 
 from apps.accounts.models import User
@@ -21,7 +22,7 @@ from apps.patients.models import Patient
 from apps.pharmacy.models import Dispense, Prescription
 from apps.records.models import Diagnosis
 
-from .models import Invoice, Payment, Subscription
+from .models import Invoice, InvoiceCommission, Payment, ServiceType, Subscription
 
 MAX_DAYS = 366
 MIN_CELL = 5  # health statistics: groups smaller than this are hidden
@@ -121,6 +122,13 @@ def facility_summary(facility: Facility, p: Period) -> dict[str, Any]:
                 lab=facility, received_at__date__gte=p.start, received_at__date__lte=p.end
             ).count(),
         },
+        "platform_fees": _fees_of(
+            InvoiceCommission.objects.filter(
+                facility=facility,
+                invoice__issued_at__date__gte=p.start,
+                invoice__issued_at__date__lte=p.end,
+            ).exclude(invoice__status=Invoice.Status.VOID)
+        ),
         "prescriptions": {
             "issued": Prescription.objects.filter(facility=facility, **rx_range).count(),
             "dispensed": Dispense.objects.filter(
@@ -154,6 +162,124 @@ def admin_summary(p: Period) -> dict[str, Any]:
         },
         "payments": _money(payments),
     }
+
+
+# --- Platform commission ---------------------------------------------------------------------
+
+
+def _collected(c: InvoiceCommission) -> int:
+    """The share of the commission on money actually received (paid / total, refunds included)."""
+    total = c.invoice.total
+    if total <= 0 or c.invoice.paid <= 0:
+        return 0
+    return min(c.amount, round(c.amount * c.invoice.paid / total))
+
+
+def _fees_of(qs: Any) -> dict[str, int]:
+    rows = list(qs.select_related("invoice").only("amount", "borne_by", "invoice"))
+    return {
+        "total": sum(c.amount for c in rows),
+        "collected": sum(_collected(c) for c in rows),
+        "from_patients": sum(c.amount for c in rows if c.borne_by == "patient"),
+        "from_facility": sum(c.amount for c in rows if c.borne_by == "facility"),
+    }
+
+
+def commission_summary(p: Period, facility_id: int | None = None) -> dict[str, Any]:
+    """The platform's earnings from issued, not voided invoices, by service, facility and month."""
+    qs = (
+        InvoiceCommission.objects.filter(
+            invoice__issued_at__date__gte=p.start, invoice__issued_at__date__lte=p.end
+        )
+        .exclude(invoice__status=Invoice.Status.VOID)
+        .select_related("invoice", "facility")
+    )
+    if facility_id:
+        qs = qs.filter(facility_id=facility_id)
+    rows = list(qs)
+    labels = dict(ServiceType.choices)
+
+    def blank() -> dict[str, int]:
+        return {"invoices": 0, "billed": 0, "commission": 0, "collected": 0}
+
+    by_service: dict[str, dict[str, int]] = {key: blank() for key in labels}
+    by_facility: dict[int, dict[str, Any]] = {}
+    by_month: dict[str, dict[str, int]] = {}
+    for c in rows:
+        got = _collected(c)
+        issued = c.invoice.issued_at
+        month = timezone.localtime(issued).strftime("%Y-%m") if issued else ""
+        f = by_facility.setdefault(
+            c.facility_id,
+            {"id": c.facility_id, "name": c.facility.name, "kind": c.facility.kind, **blank()},
+        )
+        for bucket in (by_service[c.service_type], f, by_month.setdefault(month, blank())):
+            bucket["invoices"] += 1
+            bucket["billed"] += c.base
+            bucket["commission"] += c.amount
+            bucket["collected"] += got
+    return {
+        "from": p.start.isoformat(),
+        "to": p.end.isoformat(),
+        "totals": {
+            "invoices": len(rows),
+            "billed": sum(c.base for c in rows),
+            "commission": sum(c.amount for c in rows),
+            "collected": sum(_collected(c) for c in rows),
+            "from_patients": sum(c.amount for c in rows if c.borne_by == "patient"),
+            "from_facility": sum(c.amount for c in rows if c.borne_by == "facility"),
+        },
+        "by_service": [
+            {"service_type": key, "label": labels[key], **values}
+            for key, values in by_service.items()
+        ],
+        "by_facility": sorted(by_facility.values(), key=lambda r: (-r["commission"], r["name"])),
+        "by_month": [{"month": m, **v} for m, v in sorted(by_month.items())],
+    }
+
+
+def commission_excel(summary: dict[str, Any]) -> bytes:
+    book = Workbook()
+    sheet = book.create_sheet("الملخص", 0)
+    del book[book.sheetnames[1]]
+    sheet.sheet_view.rightToLeft = True
+    t = summary["totals"]
+    sheet.append(["أرباح منصة صحتي من العمولات"])
+    sheet.append(["من", summary["from"], "إلى", summary["to"]])
+    sheet.append([])
+    for label, key in (
+        ("عدد الفواتير", "invoices"),
+        ("قيمة الفواتير قبل العمولة (ريال)", "billed"),
+        ("العمولة المستحقة (ريال)", "commission"),
+        ("العمولة على المبالغ المحصلة (ريال)", "collected"),
+        ("يتحملها المرضى (ريال)", "from_patients"),
+        ("تتحملها المنشآت (ريال)", "from_facility"),
+    ):
+        sheet.append([label, t[key]])
+    sheet.column_dimensions["A"].width = 36
+    sheet.column_dimensions["B"].width = 16
+    head = ["عدد الفواتير", "قيمة الفواتير (ريال)", "العمولة (ريال)", "المحصل (ريال)"]
+    keys = ("invoices", "billed", "commission", "collected")
+    services = book.create_sheet("حسب الخدمة")
+    services.sheet_view.rightToLeft = True
+    services.append(["الخدمة", *head])
+    for row in summary["by_service"]:
+        services.append(_row([row["label"], *(row[k] for k in keys)]))
+    facilities = book.create_sheet("حسب المنشأة")
+    facilities.sheet_view.rightToLeft = True
+    facilities.append(["المنشأة", *head])
+    for row in summary["by_facility"]:
+        facilities.append(_row([row["name"], *(row[k] for k in keys)]))
+    months = book.create_sheet("حسب الشهر")
+    months.sheet_view.rightToLeft = True
+    months.append(["الشهر", *head])
+    for row in summary["by_month"]:
+        months.append(_row([row["month"], *(row[k] for k in keys)]))
+    for ws in (services, facilities, months):
+        ws.column_dimensions["A"].width = 30
+    out = io.BytesIO()
+    book.save(out)
+    return out.getvalue()
 
 
 def health_stats(p: Period, district_id: int | None = None) -> list[dict[str, Any]]:
@@ -213,6 +339,9 @@ LABELS = {
     "active": "نشطة",
     "monthly_total": "الإيراد الشهري (ريال)",
     "without": "منشآت بلا اشتراك",
+    "collected": "على المبالغ المحصلة (ريال)",
+    "from_patients": "يتحملها المرضى (ريال)",
+    "from_facility": "تتحملها المنشأة (ريال)",
 }
 SECTIONS = {
     "appointments": "المواعيد",
@@ -220,6 +349,7 @@ SECTIONS = {
     "payments": "المدفوعات",
     "lab_orders": "التحاليل",
     "prescriptions": "الوصفات",
+    "platform_fees": "عمولة منصة صحتي",
     "subscriptions": "الاشتراكات",
 }
 

@@ -196,3 +196,14 @@ Modular Django apps per domain, type hints, ruff, black, mypy, OpenAPI docs.
 - As built: any HTTPS SMS gateway works by configuration (`HttpSMSProvider`); wallets need a small adapter each (`docs/ops/providers.md`).
 - As built: one bounded database connection pool per backend process (the load test showed persistent per-thread connections exhausting PostgreSQL under ASGI).
 - As built: the Django admin site is not published by the proxy.
+
+## 15. Platform commission (owner request, 2026-12-12)
+
+- The platform admin sets the platform's cut per service type: bookings and appointments, other clinic services, labs and pharmacies.
+- A rule is a percent (two decimals), an optional fixed fee per invoice and an optional cap. Rounded half up to whole YER.
+- A rule is a platform default or one facility's override; the override wins for that facility and type.
+- Who bears it: the facility (taken from its income, the invoice does not change) or the patient (a "platform service fee" line is added to the invoice).
+- Rules start on a date (today or later) and can be ended; they are never edited, and a rule that has not started can be deleted. The commission is fixed on each invoice when it is issued; voided invoices owe nothing.
+- Earnings report for the admin by service type, facility and month, with Excel export; "collected" is the platform's share of money actually paid. Facility owners see the commission on their own report.
+- Settlement terms per facility, as negotiated by the owner (2026-12-12): statement period (weekly Saturday to Friday, monthly, quarterly, or by hand), payment method (cash, bank transfer, wallet, remittance, offset), days to pay, and payment details. Without terms: monthly, cash, 7 days.
+- A statement takes every commission of the facility not on an earlier statement, for invoices issued up to its last day, so none is lost or counted twice. The admin records payments against it (partly paid, paid, overdue). The owner sees the terms and statements. An invoice voided after its statement keeps its commission on that statement.

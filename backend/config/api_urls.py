@@ -155,6 +155,7 @@ facility_routes = [
         for action in ("issue", "void", "pay", "refund")
     ],
     path("subscription/", billing.FacilitySubscription.as_view(), name="facility-subscription"),
+    path("settlements/", billing.FacilitySettlements.as_view(), name="facility-settlements"),
     path("reports/summary/", billing.FacilityReport.as_view(), name="facility-report"),
     path(
         "reports/export/",
@@ -198,6 +199,55 @@ admin_routes = [
     path("reports/summary/", billing.AdminReport.as_view(), name="admin-report"),
     path("reports/export/", billing.AdminReport.as_view(export=True), name="admin-report-export"),
     path("health-stats/", billing.AdminHealthStats.as_view(), name="admin-health-stats"),
+    path(
+        "commission-rules/", billing.AdminCommissionRules.as_view(), name="admin-commission-rules"
+    ),
+    path(
+        "commission-rules/effective/",
+        billing.AdminCommissionEffective.as_view(),
+        name="admin-commission-effective",
+    ),
+    path(
+        "commission-rules/<int:pk>/",
+        billing.AdminCommissionRule.as_view(),
+        name="admin-commission-rule",
+    ),
+    path(
+        "commission-rules/<int:pk>/end/",
+        billing.AdminCommissionRuleEnd.as_view(),
+        name="admin-commission-rule-end",
+    ),
+    path(
+        "settlements/overview/",
+        billing.AdminSettlementOverview.as_view(),
+        name="admin-settlement-overview",
+    ),
+    path("settlements/", billing.AdminSettlements.as_view(), name="admin-settlements"),
+    path(
+        "settlements/generate/",
+        billing.AdminSettlementsGenerate.as_view(),
+        name="admin-settlements-generate",
+    ),
+    path(
+        "settlements/<int:pk>/payments/",
+        billing.AdminSettlementPay.as_view(),
+        name="admin-settlement-pay",
+    ),
+    path(
+        "settlement-terms/<int:pk>/",
+        billing.AdminSettlementTerms.as_view(),
+        name="admin-settlement-terms",
+    ),
+    path(
+        "reports/commissions/",
+        billing.AdminCommissionReport.as_view(),
+        name="admin-commission-report",
+    ),
+    path(
+        "reports/commissions/export/",
+        billing.AdminCommissionReport.as_view(export=True),
+        name="admin-commission-export",
+    ),
     path("icd10/", records.AdminIcd10List.as_view(), name="admin-icd10"),
     path("icd10/<int:pk>/", records.AdminIcd10Detail.as_view(), name="admin-icd10-code"),
     path("facilities/", fac.AdminFacilityList.as_view(), name="admin-facilities"),

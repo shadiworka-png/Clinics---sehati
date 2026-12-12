@@ -15,10 +15,13 @@ import type {
   Plan,
   Subscription,
 } from "@/lib/types";
+import { CommissionEarnings, CommissionRules } from "./Commissions";
+import { AdminSettlements } from "./Settlements";
 import { MoneySection, RangeForm, Tile, defaultRange } from "./ReportPanel";
 import { errorText, Yer } from "./common";
 
-type Tab = "report" | "plans" | "subscriptions" | "stats";
+type Tab =
+  "report" | "earnings" | "commissions" | "settlements" | "plans" | "subscriptions" | "stats";
 type Message = { tone: "info" | "error"; text: string } | null;
 
 function Plans() {
@@ -333,12 +336,15 @@ function HealthStats() {
   );
 }
 
-/** Platform admin: the platform report, plans, subscriptions and health statistics. */
+/** Platform admin: the platform report, commissions and earnings, plans, subscriptions and health statistics. */
 export function AdminBilling() {
   const t = useTranslations("billing.admin");
   const [tab, setTab] = useState<Tab>("report");
   const tabs: { id: Tab; label: string }[] = [
     { id: "report", label: t("report") },
+    { id: "earnings", label: t("earnings") },
+    { id: "commissions", label: t("commissions") },
+    { id: "settlements", label: t("settlements") },
     { id: "plans", label: t("plans") },
     { id: "subscriptions", label: t("subscriptions") },
     { id: "stats", label: t("stats") },
@@ -348,6 +354,9 @@ export function AdminBilling() {
       <h1 className="text-2xl font-bold">{t("title")}</h1>
       <Tabs tabs={tabs} active={tab} onChange={setTab} />
       {tab === "report" && <PlatformReport />}
+      {tab === "earnings" && <CommissionEarnings />}
+      {tab === "commissions" && <CommissionRules />}
+      {tab === "settlements" && <AdminSettlements />}
       {tab === "plans" && <Plans />}
       {tab === "subscriptions" && <Subscriptions />}
       {tab === "stats" && <HealthStats />}

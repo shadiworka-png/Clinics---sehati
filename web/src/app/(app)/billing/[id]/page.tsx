@@ -5,11 +5,12 @@ import { use, useState } from "react";
 import { InvoiceForm, type Source } from "@/components/billing/InvoiceForm";
 import { InvoiceList } from "@/components/billing/InvoiceList";
 import { ReportPanel, SubscriptionCard } from "@/components/billing/ReportPanel";
+import { FacilitySettlements } from "@/components/billing/Settlements";
 import { Alert, Tabs } from "@/components/ui";
 import { useApi } from "@/lib/hooks/useApi";
 import type { MyFacility, Role } from "@/lib/types";
 
-type Tab = "list" | "new" | "report" | "subscription";
+type Tab = "list" | "new" | "report" | "subscription" | "settlements";
 const BILLING: Role[] = ["owner", "receptionist", "lab_staff", "pharmacist"];
 
 function sourceFrom(query: Record<string, string | string[] | undefined>): Source | undefined {
@@ -56,6 +57,7 @@ export default function BillingPage({
       ? [
           { id: "report" as const, label: t("tabs.report") },
           { id: "subscription" as const, label: t("tabs.subscription") },
+          { id: "settlements" as const, label: t("tabs.settlements") },
         ]
       : []),
   ];
@@ -88,6 +90,7 @@ export default function BillingPage({
       )}
       {tab === "report" && <ReportPanel facilityId={facility.id} />}
       {tab === "subscription" && <SubscriptionCard facilityId={facility.id} />}
+      {tab === "settlements" && <FacilitySettlements facilityId={facility.id} />}
     </div>
   );
 }

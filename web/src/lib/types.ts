@@ -461,6 +461,7 @@ export type InvoiceLine = {
   unit_price: number;
   total: number;
   service: number | null;
+  is_platform_fee: boolean;
 };
 
 export type Payment = {
@@ -560,6 +561,59 @@ export type FacilityReport = {
   payments: Money;
   lab_orders: { ordered: number; received: number };
   prescriptions: { issued: number; dispensed: number };
+  platform_fees: PlatformFees;
+};
+
+export type PlatformFees = {
+  total: number;
+  collected: number;
+  from_patients: number;
+  from_facility: number;
+};
+
+export type ServiceType = "booking" | "clinic_service" | "lab" | "pharmacy";
+export type BorneBy = "facility" | "patient";
+
+export type CommissionRule = {
+  id: number;
+  facility: number | null;
+  facility_name: string | null;
+  service_type: ServiceType;
+  service_type_label: string;
+  percent: number;
+  fixed_fee: number;
+  max_fee: number | null;
+  borne_by: BorneBy;
+  borne_by_label: string;
+  effective_from: string;
+  ends_on: string | null;
+  state: "active" | "upcoming" | "ended";
+  note: string;
+  created_by_name: string;
+  created_at: string;
+};
+
+export type EffectiveCommission = {
+  service_type: ServiceType;
+  label: string;
+  source: "facility" | "default" | "none";
+  rule: CommissionRule | null;
+};
+
+export type CommissionBucket = {
+  invoices: number;
+  billed: number;
+  commission: number;
+  collected: number;
+};
+
+export type CommissionReport = {
+  from: string;
+  to: string;
+  totals: CommissionBucket & { from_patients: number; from_facility: number };
+  by_service: (CommissionBucket & { service_type: ServiceType; label: string })[];
+  by_facility: (CommissionBucket & { id: number; name: string; kind: FacilityKind })[];
+  by_month: (CommissionBucket & { month: string })[];
 };
 
 export type AdminReport = {
@@ -579,4 +633,61 @@ export type HealthStatRow = {
   code: string;
   label: string;
   patients: number;
+};
+
+export type SettlementPeriod = "weekly" | "monthly" | "quarterly" | "manual";
+export type SettlementMethod = "cash" | "bank_transfer" | "wallet" | "remittance" | "offset";
+
+export type SettlementTerms = {
+  period: SettlementPeriod;
+  period_label: string;
+  method: SettlementMethod;
+  method_label: string;
+  due_days: number;
+  payment_details: string;
+  note: string;
+  updated_at?: string;
+};
+
+export type SettlementPayment = {
+  id: number;
+  amount: number;
+  method: SettlementMethod;
+  method_label: string;
+  reference: string;
+  paid_on: string;
+  note: string;
+  recorded_by: string;
+  created_at: string;
+};
+
+export type SettlementStatement = {
+  id: number;
+  number: string;
+  facility: number;
+  facility_name: string;
+  period_start: string;
+  period_end: string;
+  invoices: number;
+  billed: number;
+  amount: number;
+  paid: number;
+  balance: number;
+  status: "open" | "partly_paid" | "paid";
+  status_label: string;
+  method: SettlementMethod;
+  method_label: string;
+  due_on: string;
+  overdue: boolean;
+  payments: SettlementPayment[];
+  created_at: string;
+};
+
+export type SettlementOverviewRow = {
+  facility: { id: number; name: string; kind: FacilityKind };
+  terms: SettlementTerms & { agreed: boolean };
+  unbilled: number;
+  owed: number;
+  open_statements: number;
+  overdue: number;
 };

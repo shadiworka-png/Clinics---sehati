@@ -20,10 +20,12 @@ export function RangeForm({
   range,
   onChange,
   exportHref,
+  extra,
 }: {
   range: Range;
   onChange: (range: Range) => void;
   exportHref: string;
+  extra?: Record<string, string>;
 }) {
   const t = useTranslations("billing.report");
   const [draft, setDraft] = useState(range);
@@ -31,7 +33,7 @@ export function RangeForm({
     e.preventDefault();
     onChange(draft);
   }
-  const query = new URLSearchParams(range).toString();
+  const query = new URLSearchParams({ ...range, ...extra }).toString();
   return (
     <form onSubmit={submit} className="flex flex-wrap items-end gap-2" data-testid="report-range">
       <TextField
@@ -142,6 +144,23 @@ export function ReportPanel({ facilityId }: { facilityId: number }) {
               </Tile>
               <Tile label={t("outstanding")}>
                 <Yer amount={r.invoices.outstanding} />
+              </Tile>
+            </div>
+          </Card>
+          <Card className="space-y-3">
+            <h2 className="font-bold">{t("platformFees")}</h2>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="report-fees">
+              <Tile label={t("total")}>
+                <Yer amount={r.platform_fees.total} />
+              </Tile>
+              <Tile label={t("feesCollected")}>
+                <Yer amount={r.platform_fees.collected} />
+              </Tile>
+              <Tile label={t("feesFacility")}>
+                <Yer amount={r.platform_fees.from_facility} />
+              </Tile>
+              <Tile label={t("feesPatients")}>
+                <Yer amount={r.platform_fees.from_patients} />
               </Tile>
             </div>
           </Card>
