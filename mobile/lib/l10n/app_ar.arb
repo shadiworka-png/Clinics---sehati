@@ -619,5 +619,14 @@
   "invoiceMockConfirm": "تأكيد الدفع",
   "invoiceMockDecline": "رفض",
   "invoicePaySucceeded": "تم الدفع بنجاح",
-  "invoicePayFailed": "لم يتم الدفع"
+  "invoicePayFailed": "لم يتم الدفع",
+  "legalTerms": "شروط الاستخدام",
+  "legalPrivacy": "سياسة الخصوصية",
+  "legalAgreePrefix": "بالمتابعة فإنك توافق على:",
+  "legalDraft": "نسخة أولية قيد المراجعة القانونية.",
+  "legalUnavailable": "تعذّر تحميل النص الآن. حاول لاحقًا.",
+  "legalGateTitle": "حدّثنا شروط الاستخدام وسياسة الخصوصية",
+  "legalGateBody": "لمتابعة استخدام صحتي اقرأ النصين ثم وافق عليهما.",
+  "legalAccept": "قرأت وأوافق",
+  "legalConsentAccept": "فهمت، افتح سجلي"
 }

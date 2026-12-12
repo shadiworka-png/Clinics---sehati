@@ -1908,6 +1908,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لم يتم الدفع'**
   String get invoicePayFailed;
+
+  /// No description provided for @legalTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط الاستخدام'**
+  String get legalTerms;
+
+  /// No description provided for @legalPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get legalPrivacy;
+
+  /// No description provided for @legalAgreePrefix.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالمتابعة فإنك توافق على:'**
+  String get legalAgreePrefix;
+
+  /// No description provided for @legalDraft.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة أولية قيد المراجعة القانونية.'**
+  String get legalDraft;
+
+  /// No description provided for @legalUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل النص الآن. حاول لاحقًا.'**
+  String get legalUnavailable;
+
+  /// No description provided for @legalGateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّثنا شروط الاستخدام وسياسة الخصوصية'**
+  String get legalGateTitle;
+
+  /// No description provided for @legalGateBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لمتابعة استخدام صحتي اقرأ النصين ثم وافق عليهما.'**
+  String get legalGateBody;
+
+  /// No description provided for @legalAccept.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرأت وأوافق'**
+  String get legalAccept;
+
+  /// No description provided for @legalConsentAccept.
+  ///
+  /// In ar, this message translates to:
+  /// **'فهمت، افتح سجلي'**
+  String get legalConsentAccept;
 }
 
 class _AppLocalizationsDelegate
