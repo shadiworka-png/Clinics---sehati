@@ -2,6 +2,7 @@
 
 import re
 import unicodedata
+from datetime import time
 
 _TASHKEEL = re.compile("[ؐ-ًؚ-ٰٟۖ-ۭ]")
 _TATWEEL = "ـ"
@@ -40,7 +41,7 @@ def normalize_arabic(value: str) -> str:
     return _SPACES.sub(" ", text).strip().lower()
 
 
-def time_12h(value) -> str:
+def time_12h(value: time) -> str:
     """A clock time in plain 12-hour Arabic, e.g. "9:30 صباحاً" or "4:15 مساءً".
 
     Owner request (2026-12-12): no 24-hour clock and no AM/PM, which most patients
