@@ -46,7 +46,8 @@ export function SelectField({
   );
 }
 
-const MINUTES = Array.from({ length: 12 }, (_, i) => i * 5);
+/** Owner decision (2026-12-12): working hours move in quarter hours only. */
+const MINUTES = [0, 15, 30, 45];
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
