@@ -17,6 +17,8 @@ import type {
 } from "@/lib/types";
 import { LabOrderCard } from "@/components/labs/LabOrderCard";
 import { LabOrderForm } from "@/components/labs/LabOrderForm";
+import { PrescriptionCard, isOpen } from "@/components/pharmacy/PrescriptionCard";
+import { PrescriptionForm } from "@/components/pharmacy/PrescriptionForm";
 import { AttachmentList } from "./AttachmentList";
 import { Icd10Picker } from "./Icd10Picker";
 import { ProfileSummary } from "./ProfileSummary";
@@ -482,6 +484,37 @@ function Addendum({
 }
 
 /** The doctor's visit screen: summary and history on one side, today's visit on the other. */
+function CancelRx({
+  base,
+  rx,
+  label,
+  onDone,
+}: {
+  base: string;
+  rx: number;
+  label: string;
+  onDone: () => void;
+}) {
+  const tc = useTranslations("common");
+  const [error, setError] = useState<string | null>(null);
+  async function cancel() {
+    try {
+      await api(`${base}/prescriptions/${rx}/cancel`, { method: "POST", json: {} });
+      onDone();
+    } catch (e) {
+      setError(errorText(e, tc("error")));
+    }
+  }
+  return (
+    <div className="space-y-2">
+      <Button variant="secondary" className="text-danger" onClick={() => void cancel()}>
+        {label}
+      </Button>
+      {error && <Alert tone="error">{error}</Alert>}
+    </div>
+  );
+}
+
 export function VisitScreen({
   facilityId,
   patientId,
@@ -494,6 +527,7 @@ export function VisitScreen({
   const t = useTranslations("visit");
   const tc = useTranslations("common");
   const tl = useTranslations("labs");
+  const trx = useTranslations("rx");
   const base = `facilities/${facilityId}/patients/${patientId}`;
   const record = useApi<DoctorRecord>(`${base}/record`);
   const access = useApi<RecordAccess>(`${base}/access`);
@@ -569,6 +603,28 @@ export function VisitScreen({
             ))}
           </div>
         )}
+        {r.prescriptions.length > 0 && (
+          <div className="space-y-3" data-testid="patient-prescriptions">
+            <h2 className="text-xl font-bold">{trx("title")}</h2>
+            {r.prescriptions.map((rx) => (
+              <PrescriptionCard
+                key={rx.id}
+                rx={rx}
+                showNote
+                actions={
+                  isOpen(rx) ? (
+                    <CancelRx
+                      base={base}
+                      rx={rx.id}
+                      label={trx("cancel")}
+                      onDone={() => void record.reload()}
+                    />
+                  ) : undefined
+                }
+              />
+            ))}
+          </div>
+        )}
         <h2 className="text-xl font-bold">{t("previous")}</h2>
         <div className="space-y-3" data-testid="previous-visits">
           {r.visits.length === 0 && <p className="text-ink-muted">{t("profileHidden")}</p>}
@@ -617,6 +673,11 @@ export function VisitScreen({
         {r.can_write && (
           <Card>
             <LabOrderForm base={base} onSent={() => void record.reload()} />
+          </Card>
+        )}
+        {r.can_write && (
+          <Card>
+            <PrescriptionForm base={base} onSent={() => void record.reload()} />
           </Card>
         )}
         <Card className="space-y-3">

@@ -99,6 +99,7 @@ jobs:
       SMS_OUTBOX_FILE: /tmp/sehati-sms-outbox.jsonl
       CELERY_TASK_ALWAYS_EAGER: "true"
       THROTTLE_AUTH: 200/min
+      THROTTLE_ANON: 600/min
       OTP_REQUESTS_PER_IP: "100"
       API_INTERNAL_URL: http://localhost:8000
       NEXT_PUBLIC_API_URL: http://localhost:8000
