@@ -335,10 +335,6 @@ jobs:
         with:
           python-version: "3.12"
           enable-cache: true
-      - name: age, and PostgreSQL 16 client tools to match the server
-        run: |
-          sudo apt-get install -y -q age postgresql-client-16
-          echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
       - name: Throwaway keys for this run
         run: |
           echo "FIELD_ENCRYPTION_KEYS=$(python3 -c 'import base64,os;print(base64.urlsafe_b64encode(os.urandom(32)).decode())')" >> "$GITHUB_ENV"
@@ -350,7 +346,11 @@ jobs:
           uv run python manage.py migrate --noinput
           uv run python manage.py seed_demo
       - name: Back up, check encryption, restore into an empty database, compare rows
-        run: infra/backup/test-restore.sh
+        # Same tools as the production backup image (PostgreSQL 16 client, age).
+        run: |
+          docker run --rm --network host -v "$PWD/infra/backup:/backup:ro" \
+            -e PGHOST -e PGUSER -e PGPASSWORD -e PGDATABASE postgres:16-alpine \
+            sh -c "apk add --no-cache age >/dev/null && /backup/test-restore.sh"
       - name: Load smoke test (30 users, 1 minute; no errors, p95 under 800 ms)
         working-directory: backend
         env:

@@ -9,8 +9,8 @@ target_db="${source_db}_restore_test"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"; PGDATABASE=postgres dropdb --if-exists "$target_db" >/dev/null 2>&1 || true' EXIT
 
-age-keygen -o "$tmp/key.txt" 2>/dev/null
-age-keygen -o "$tmp/wrong.txt" 2>/dev/null
+age-keygen -o "$tmp/key.txt"
+age-keygen -o "$tmp/wrong.txt"
 recipient="$(age-keygen -y "$tmp/key.txt")"
 
 mkdir -p "$tmp/media/records" && echo "encrypted-bytes" > "$tmp/media/records/sample.bin"
