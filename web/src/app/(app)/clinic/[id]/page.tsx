@@ -6,6 +6,7 @@ import { use } from "react";
 import { Alert, Card } from "@/components/ui";
 import { useApi } from "@/lib/hooks/useApi";
 import type { LabOrder, MyFacility } from "@/lib/types";
+import { formatTime } from "@/lib/format";
 
 type Entry = {
   id: number;
@@ -52,8 +53,8 @@ export default function ClinicTodayPage({ params }: { params: Promise<{ id: stri
                 <div>
                   <p className="font-medium">{e.patient.full_name}</p>
                   <p className="text-sm text-ink-muted">
-                    {e.queue_number ? t("number", { n: e.queue_number }) : e.slot_start} ·{" "}
-                    {ta(`status.${e.status}`)}
+                    {e.queue_number ? t("number", { n: e.queue_number }) : formatTime(e.slot_start)}{" "}
+                    · {ta(`status.${e.status}`)}
                   </p>
                 </div>
                 <span className="text-brand-700 underline">{t("open")}</span>

@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/theme.dart';
+import '../app/time_format.dart';
 import '../booking/booking_panel.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../models/directory.dart';
@@ -101,10 +102,7 @@ class DoctorDetails extends StatelessWidget {
                   child: Row(
                     children: [
                       Expanded(child: Text(weekdayName(t, h.weekday))),
-                      Text(
-                        '${h.start}–${h.end}',
-                        textDirection: TextDirection.ltr,
-                      ),
+                      Text(formatTimeRange(h.start, h.end)),
                     ],
                   ),
                 ),

@@ -6,6 +6,7 @@ import { Alert, Button, Card, Tabs, TextField } from "@/components/ui";
 import { api, ApiError } from "@/lib/client";
 import { useApi } from "@/lib/hooks/useApi";
 import type { EmergencyRow, Page } from "@/lib/types";
+import { formatDateTime } from "@/lib/format";
 
 function Row({ row, onDone }: { row: EmergencyRow; onDone: () => void }) {
   const t = useTranslations("emergencyReview");
@@ -27,10 +28,7 @@ function Row({ row, onDone }: { row: EmergencyRow; onDone: () => void }) {
       setError((e instanceof ApiError && e.firstMessage) || tc("error"));
     }
   }
-  const when = new Date(row.starts_at).toLocaleString("ar-YE", {
-    timeZone: "Asia/Aden",
-    numberingSystem: "latn",
-  });
+  const when = formatDateTime(row.starts_at);
   return (
     <Card className="space-y-2" data-testid="emergency-row">
       <p className="font-medium">

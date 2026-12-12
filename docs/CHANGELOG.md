@@ -13,9 +13,6 @@ All notable changes to Sehati are recorded here, by phase.
 - Store reviewers' demo login (`STORE_REVIEW_PHONE`/`STORE_REVIEW_CODE`, patient accounts only, off by default).
 - App icon (replacing the Flutter default), store graphics, Arabic store texts and privacy answers (`docs/stores/`), HarmonyOS assessment.
 
-### Fixed
-- The load test asked for "today's" slots in UTC, which is yesterday in Yemen after 21:00 UTC.
-
 ## Phase 8: Hardening and go-live readiness (built under the owner's standing approval, 2026-12-12)
 
 ### Added
