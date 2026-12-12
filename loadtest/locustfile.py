@@ -12,10 +12,16 @@ from __future__ import annotations
 import json
 import os
 import random
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from locust import HttpUser, between, events, task
+
+
+def today_in_aden() -> date:
+    """The server's "today" (Asia/Aden, UTC+3); the runner's clock is UTC, so near
+    midnight today_in_aden() is yesterday in Yemen and the API rejects it as past."""
+    return (datetime.now(UTC) + timedelta(hours=3)).date()
 
 DATA: dict[str, Any] = json.load(
     open(os.environ.get("LOAD_USERS", "load-users.json"))
@@ -53,7 +59,7 @@ class Patient(HttpUser):
         self.doctor = random.choice(DATA["doctors"])  # noqa: S311
         self.client.get(f"/api/v1/public/doctors/{self.doctor}/", name="doctor profile")
         day = (
-            date.today() + timedelta(days=random.randint(0, 6))
+            today_in_aden() + timedelta(days=random.randint(0, 6))
         ).isoformat()  # noqa: S311
         self.client.get(
             f"/api/v1/public/doctors/{self.doctor}/slots/",
@@ -63,7 +69,7 @@ class Patient(HttpUser):
 
     @task(1)
     def book(self) -> None:
-        day = date.today() + timedelta(days=random.randint(1, 6))  # noqa: S311
+        day = today_in_aden() + timedelta(days=random.randint(1, 6))  # noqa: S311
         with self.client.get(
             f"/api/v1/public/doctors/{self.doctor}/slots/",
             params={"date": day.isoformat()},
