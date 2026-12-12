@@ -125,7 +125,7 @@ jobs:
         run: |
           uv sync --frozen
           uv run python manage.py migrate --noinput
-          nohup uv run uvicorn config.asgi:application --port 8000 > /tmp/django.log 2>&1 &
+          nohup .venv/bin/uvicorn config.asgi:application --port 8000 > /tmp/django.log 2>&1 &
       - name: Build and start web
         working-directory: web
         run: |
@@ -240,7 +240,7 @@ jobs:
           uv sync --frozen
           uv run python manage.py migrate --noinput
           uv run python manage.py seed_demo
-          nohup uv run uvicorn config.asgi:application --host 0.0.0.0 --port 8000 > /tmp/django.log 2>&1 &
+          nohup .venv/bin/uvicorn config.asgi:application --host 0.0.0.0 --port 8000 > /tmp/django.log 2>&1 &
           # Test-only: lets the on-device test read login codes (as the web e2e tests do).
           nohup python3 -m http.server 8090 --directory /tmp/sms > /tmp/sms-http.log 2>&1 &
           for i in $(seq 1 30); do curl -sf localhost:8000/api/health/ && break; sleep 2; done
