@@ -19,7 +19,7 @@ export default function PrintFacilityInvoice({
     <PrintInvoice
       path={`facilities/${Number(fid)}/invoices/${Number(iid)}`}
       receiptId={receipt}
-      size={query.size === "80" ? "80" : "a5"}
+      size={query.size === "80" ? "80" : query.size === "a4" ? "a4" : "a5"}
     />
   );
 }

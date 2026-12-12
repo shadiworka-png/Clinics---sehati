@@ -18,7 +18,7 @@ export function PrintInvoice({
 }: {
   path: string;
   receiptId: number | null;
-  size: "a5" | "80";
+  size: "a4" | "a5" | "80";
 }) {
   const t = useTranslations("billing");
   const th = useTranslations("header");
@@ -32,11 +32,22 @@ export function PrintInvoice({
 
   return (
     <div
-      className={`mx-auto bg-white p-4 text-black ${narrow ? "max-w-[80mm] text-sm" : "max-w-[148mm]"}`}
+      className={`mx-auto bg-white p-4 text-black ${narrow ? "max-w-[80mm] text-sm" : size === "a4" ? "max-w-[190mm]" : "max-w-[148mm]"}`}
       data-testid={receipt ? "print-receipt" : "print-invoice"}
     >
-      <style>{`@page { size: ${narrow ? "80mm auto" : "A5"}; margin: ${narrow ? "3mm" : "10mm"}; }`}</style>
-      <div className="mb-4 flex gap-2 print:hidden">
+      <style>{`@page { size: ${narrow ? "80mm auto" : size.toUpperCase()}; margin: ${narrow ? "3mm" : "10mm"}; }`}</style>
+      <div className="mb-4 flex flex-wrap gap-2 print:hidden">
+        {!receipt &&
+          (["a5", "a4"] as const).map((s) => (
+            <a
+              key={s}
+              href={`?size=${s}`}
+              aria-current={size === s ? "page" : undefined}
+              className={`inline-flex min-h-11 items-center rounded-lg border px-4 ${size === s ? "border-brand-600 font-bold" : "border-line"}`}
+            >
+              {s.toUpperCase()}
+            </a>
+          ))}
         <button
           type="button"
           onClick={() => window.print()}

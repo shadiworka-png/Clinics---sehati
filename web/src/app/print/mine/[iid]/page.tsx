@@ -19,7 +19,7 @@ export default function PrintMyInvoice({
     <PrintInvoice
       path={`me/invoices/${Number(iid)}`}
       receiptId={receipt}
-      size={query.size === "80" ? "80" : "a5"}
+      size={query.size === "80" ? "80" : query.size === "a4" ? "a4" : "a5"}
     />
   );
 }

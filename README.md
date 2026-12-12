@@ -6,7 +6,7 @@ Digital health platform for Yemen (pilot: Taiz). Connects patients, clinics, lab
 - Phase plans: [`docs/plans/`](docs/plans/)
 - Changes: [`docs/CHANGELOG.md`](docs/CHANGELOG.md)
 
-**Status:** Phases 0–4 approved and merged. Phases 5 (labs) and 6 (e-prescriptions and pharmacies) built and merged under the owner's standing approval for phases 5–8.
+**Status:** Phases 0–4 approved and merged. Phases 5 (labs), 6 (e-prescriptions and pharmacies) and 7 (payments, billing and reports) built and merged under the owner's standing approval for phases 5–8.
 
 ## Repository layout
 
@@ -108,6 +108,15 @@ The demo patient also has an older finished result (low hemoglobin) to look at s
 4. Sign in as the pharmacist `700000041`, open "صيدلية الشفاء" → "فتح الصيدلية". Under "المخزون" download the Excel sheet, change some statuses and upload it. Under "صرف الوصفات" enter the code and the last 4 digits of the patient's phone, set the quantities and press "تسجيل الصرف" (part now, the rest later).
 
 The demo patient also has an open prescription (code `RXDEMO35`) to look at straight away.
+
+### Try Phase 7 (payments, billing and reports)
+
+1. Sign in as the receptionist `700000030`, open "مجمع الأمل الطبي" → "الفواتير والتقارير" (or "فاتورة" next to a finished visit on the desk). Add lines, press "حفظ وإصدار", record a cash payment and print the receipt.
+2. Sign in as the patient `700000050`, open "فواتيري", choose the waiting invoice and "ادفع بالمحفظة". The mock wallet asks you to confirm; no real money moves.
+3. Sign in as the owner `700000010`: "التقارير" shows the money by day and by cash or wallet, with "تنزيل Excel"; "الاشتراك" shows the plan.
+4. As the platform admin open "الباقات والتقارير" for plans, subscriptions, the platform report and anonymized health statistics.
+
+Real wallets are not connected yet; they plug into the same interface once chosen.
 
 ## Run without Docker
 

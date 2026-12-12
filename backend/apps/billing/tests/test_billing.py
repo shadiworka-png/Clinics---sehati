@@ -413,8 +413,10 @@ def test_mock_confirm_is_off_unless_enabled(settings: Any) -> None:
     settings.PAYMENT_MOCK_CONFIRM = False
     client = client_for(w.account)
     assert client.post(f"/api/v1/payments/mock/{payment.reference}/confirm/").status_code == 404
+    # Without the test page nobody could ever confirm a mock payment: refuse to start one.
     started = client.post(f"/api/v1/me/invoices/{invoice.pk}/pay/", {"phone": "777123456"})
-    assert started.json()["mock_confirm"] is False
+    assert started.status_code == 409
+    assert started.json()["code"] == "wallet_unavailable"
 
 
 def test_wallet_refuses_bad_phone_unknown_provider_and_closed_invoice() -> None:
@@ -670,6 +672,17 @@ def test_excel_text_is_never_a_formula() -> None:
     assert reports._safe("-1+2") == "'-1+2"
     assert reports._safe(-5) == -5
     assert reports._safe("عيادة") == "عيادة"
+
+
+def test_health_stats_use_whole_months() -> None:
+    """Overlapping ranges inside one month give the same rows, so they cannot be subtracted."""
+    w = World()
+    _visits(w.clinic, w.doctor, "J20.9", 5, date(2026, 3, 1))
+    _visits(w.clinic, w.doctor, "J20.9", 1, date(2026, 3, 20))
+    first = reports.health_stats(reports.Period(date(2026, 3, 1), date(2026, 3, 10)))
+    whole = reports.health_stats(reports.Period(date(2026, 3, 1), date(2026, 3, 31)))
+    assert first == whole
+    assert whole[0]["patients"] == 6
 
 
 def test_period_defaults_to_last_thirty_days() -> None:

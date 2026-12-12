@@ -157,10 +157,16 @@ def admin_summary(p: Period) -> dict[str, Any]:
 
 
 def health_stats(p: Period, district_id: int | None = None) -> list[dict[str, Any]]:
-    """Patients per district, month and diagnosis code. Groups under MIN_CELL are left out."""
-    qs = Diagnosis.objects.filter(
-        visit__visit_date__gte=p.start, visit__visit_date__lte=p.end
-    ).exclude(visit__facility__district__isnull=True)
+    """Patients per district, month and diagnosis code. Groups under MIN_CELL are left out.
+
+    The period is widened to whole months, so two overlapping ranges cannot be subtracted to
+    reveal a group smaller than MIN_CELL.
+    """
+    start = p.start.replace(day=1)
+    end = (p.end.replace(day=1) + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+    qs = Diagnosis.objects.filter(visit__visit_date__gte=start, visit__visit_date__lte=end).exclude(
+        visit__facility__district__isnull=True
+    )
     if district_id:
         qs = qs.filter(visit__facility__district_id=district_id)
     rows = (

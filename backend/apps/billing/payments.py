@@ -94,6 +94,10 @@ def provider(name: str) -> PaymentProvider:
 def start_wallet(invoice: Invoice, *, by: User, provider_name: str, phone: str) -> Payment:
     """The patient pays the whole balance from a wallet. One pending payment per invoice."""
     wallet = provider(provider_name)
+    if wallet.name == "mock" and not settings.PAYMENT_MOCK_CONFIRM:
+        raise BillingError(
+            "الدفع بالمحفظة غير متاح بعد. ادفع في المنشأة", "wallet_unavailable", 409
+        )
     digits = "".join(ch for ch in phone if ch.isdigit())
     if len(digits) < 9:
         raise BillingError("رقم المحفظة غير صحيح", "bad_phone")
