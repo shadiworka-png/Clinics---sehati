@@ -13,7 +13,7 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     // Low-end Android profile: small screen, the spec's main target.
     // The full-stack flow already runs at a phone-sized viewport in the desktop project.
-    { name: "mobile", use: { ...devices["Galaxy S9+"] }, testIgnore: /phase[124567]-flow/ },
+    { name: "mobile", use: { ...devices["Galaxy S9+"] }, testIgnore: /phase[1245678]-flow/ },
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined

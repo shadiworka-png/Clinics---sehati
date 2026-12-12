@@ -1,4 +1,5 @@
 import "server-only";
+import type { Legal } from "./types";
 
 export type CheckState = "ok" | "fail";
 export type Health =
@@ -22,5 +23,19 @@ export async function getHealth(timeoutMs = 3000): Promise<Health> {
     return { reachable: true, status: body.status, checks: body.checks };
   } catch {
     return { reachable: false };
+  }
+}
+
+/** The terms, privacy policy and record-sharing texts. Null when the API is unreachable. */
+export async function getLegal(): Promise<Legal | null> {
+  if (!API_URL) return null;
+  try {
+    const response = await fetch(`${API_URL}/api/v1/legal/`, {
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(5000),
+    });
+    return response.ok ? ((await response.json()) as Legal) : null;
+  } catch {
+    return null;
   }
 }

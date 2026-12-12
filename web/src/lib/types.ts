@@ -4,6 +4,20 @@ export type Me = {
   full_name: string;
   is_platform_admin: boolean;
   has_totp: boolean;
+  terms_version_accepted: string;
+  terms_current: boolean;
+  record_consent_current: boolean;
+};
+
+export type LegalSection = { heading: string; body: string[] };
+export type LegalDoc = { title: string; sections: LegalSection[] };
+export type Legal = {
+  terms_version: string;
+  record_consent_version: string;
+  draft: boolean;
+  terms: LegalDoc;
+  privacy: LegalDoc;
+  record_consent: LegalDoc;
 };
 
 export type FacilityStatus = "pending" | "needs_info" | "approved" | "rejected" | "suspended";

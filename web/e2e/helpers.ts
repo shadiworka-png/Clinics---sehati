@@ -1,7 +1,9 @@
+import { expect, type Page } from "@playwright/test";
 import { createHmac } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
+import ar from "../messages/ar.json";
 
 export const SMS_OUTBOX = process.env.SMS_OUTBOX_FILE ?? "/tmp/sehati-sms-outbox.jsonl";
 export const BACKEND_DIR = process.env.E2E_BACKEND_DIR;
@@ -66,4 +68,16 @@ export function makeXlsx(file: string, rows: (string | null)[][]): void {
     "book.save(sys.argv[1])",
   ].join("\n");
   execFileSync(python, ["-c", script, path.resolve(file), JSON.stringify(rows)]);
+}
+
+/** Open the patient's record; the first visit shows the record-sharing explainer once. */
+export async function openRecord(page: Page): Promise<void> {
+  await page.goto("/record");
+  const consent = page.getByTestId("record-consent");
+  const tabs = page.getByRole("tablist").first();
+  await expect(consent.or(tabs).first()).toBeVisible();
+  if (await consent.isVisible()) {
+    await consent.getByRole("button", { name: ar.legal.consentAccept }).click();
+    await expect(tabs).toBeVisible();
+  }
 }

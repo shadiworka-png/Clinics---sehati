@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { safeNext } from "@/lib/nav";
 import { useState, type FormEvent } from "react";
@@ -61,6 +62,7 @@ export function LoginFlow() {
         phone,
         code,
         full_name: fullName,
+        accept_terms: true, // the form states that continuing accepts the terms
       });
       if (result.mfa_required && result.mfa_token) {
         setMfaToken(result.mfa_token);
@@ -126,6 +128,20 @@ export function LoginFlow() {
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
           />
+          <p className="text-sm text-ink-muted" data-testid="login-agree">
+            {t.rich("agree", {
+              terms: (chunks) => (
+                <Link href="/terms" target="_blank" className="text-brand-700 underline">
+                  {chunks}
+                </Link>
+              ),
+              privacy: (chunks) => (
+                <Link href="/privacy" target="_blank" className="text-brand-700 underline">
+                  {chunks}
+                </Link>
+              ),
+            })}
+          </p>
           <Button type="submit" className="w-full" disabled={busy || code.length !== 6}>
             {t("verify")}
           </Button>
