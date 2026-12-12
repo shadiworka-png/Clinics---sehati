@@ -5,6 +5,7 @@ import '../account/account_service.dart';
 import '../app/theme.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../models/labs.dart';
+import '../models/prescriptions.dart';
 import '../models/record.dart';
 import '../record/medical_gate.dart';
 import '../record/record_service.dart';
@@ -37,8 +38,8 @@ class _RecordTabs extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     return DefaultTabController(
-      length: 5,
-      initialIndex: initialTab.clamp(0, 4),
+      length: 6,
+      initialIndex: initialTab.clamp(0, 5),
       child: Scaffold(
         key: const Key('record-screen'),
         appBar: AppBar(
@@ -51,6 +52,7 @@ class _RecordTabs extends ConsumerWidget {
               Tab(key: const Key('tab-requests'), text: t.recordTabRequests),
               Tab(key: const Key('tab-log'), text: t.recordTabLog),
               Tab(key: const Key('tab-labs'), text: t.recordTabLabs),
+              Tab(key: const Key('tab-rx'), text: t.recordTabRx),
             ],
           ),
         ),
@@ -65,6 +67,7 @@ class _RecordTabs extends ConsumerWidget {
                   _RequestsTab(),
                   _LogTab(),
                   _LabsTab(),
+                  _RxTab(),
                 ],
               ),
             ),
@@ -745,6 +748,190 @@ class _LabChooser extends ConsumerWidget {
                     ),
                     isThreeLine: true,
                     onTap: () => Navigator.pop(context, lab),
+                  ),
+                ),
+            ],
+          );
+        }),
+      ),
+    );
+  }
+}
+
+String _rxStatus(AppLocalizations t, String status) => switch (status) {
+  'active' => t.rxStatusActive,
+  'partly_dispensed' => t.rxStatusPartly,
+  'dispensed' => t.rxStatusDispensed,
+  'cancelled' => t.rxStatusCancelled,
+  _ => t.rxStatusExpired,
+};
+
+/// Prescriptions: the code to show at any pharmacy, what was dispensed, and pharmacies with stock.
+class _RxTab extends ConsumerWidget {
+  const _RxTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    return _async(context, ref, prescriptionsProvider, (list) {
+      return ListView(
+        padding: const EdgeInsets.all(12),
+        children: [
+          if (list.isEmpty)
+            Padding(padding: const EdgeInsets.all(8), child: Text(t.rxEmpty)),
+          for (final rx in list) _RxCard(rx),
+        ],
+      );
+    });
+  }
+}
+
+class _RxCard extends StatelessWidget {
+  const _RxCard(this.rx);
+  final Prescription rx;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final done = rx.status == 'dispensed';
+    return Card(
+      key: Key('rx-${rx.id}'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _day(rx.issuedAt),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                Text(
+                  _rxStatus(t, rx.status),
+                  key: Key('rx-status-${rx.id}'),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: done ? SehatiColors.ok : SehatiColors.warn,
+                  ),
+                ),
+              ],
+            ),
+            Text(
+              t.rxPrescribedBy(rx.doctor, rx.facility),
+              style: const TextStyle(color: SehatiColors.inkMuted),
+            ),
+            if (rx.open) ...[
+              const SizedBox(height: 8),
+              Text(t.rxCode),
+              SelectableText(
+                rx.code,
+                key: Key('rx-code-${rx.id}'),
+                textDirection: TextDirection.ltr,
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 2,
+                ),
+              ),
+              Text(
+                '${t.rxCodeHint} ${t.rxValidUntil(_day(rx.validUntil))}',
+                style: const TextStyle(color: SehatiColors.inkMuted),
+              ),
+            ],
+            const SizedBox(height: 8),
+            for (final item in rx.items)
+              Padding(
+                key: Key('rx-item-${item.id}'),
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.drug,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    Text(item.dose),
+                    if (item.instructions.isNotEmpty)
+                      Text(
+                        item.instructions,
+                        style: const TextStyle(color: SehatiColors.inkMuted),
+                      ),
+                    Text(
+                      t.rxDueLine(item.dispensed, item.quantity),
+                      style: const TextStyle(color: SehatiColors.inkMuted),
+                    ),
+                  ],
+                ),
+              ),
+            for (final pharmacy in rx.dispensedAt)
+              Text(
+                t.rxDispensedAt(pharmacy),
+                style: const TextStyle(color: SehatiColors.inkMuted),
+              ),
+            if (rx.open) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: Key('find-pharmacy-${rx.id}'),
+                icon: const Icon(Icons.local_pharmacy_outlined),
+                label: Text(t.rxFindPharmacy),
+                onPressed: () => showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  builder: (context) => _PharmacyList(rx),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PharmacyList extends ConsumerWidget {
+  const _PharmacyList(this.rx);
+  final Prescription rx;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final due = rx.items.where((i) => i.due > 0).length;
+    return SafeArea(
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.7,
+        child: _async(context, ref, pharmacyChoicesProvider(rx.id), (list) {
+          return ListView(
+            key: const Key('pharmacy-list'),
+            padding: const EdgeInsets.all(12),
+            children: [
+              Text(
+                t.rxPharmaciesHint,
+                style: const TextStyle(color: SehatiColors.inkMuted),
+              ),
+              if (list.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Text(t.rxNoPharmacies),
+                ),
+              for (final p in list)
+                Card(
+                  child: ListTile(
+                    key: Key('pharmacy-${p.id}'),
+                    leading: const Icon(Icons.local_pharmacy_outlined),
+                    title: Text(p.name),
+                    subtitle: Text(
+                      [
+                        '${p.district} · ${p.address} · ${ltr(p.phone)}',
+                        p.missing.isEmpty
+                            ? t.rxHasAll
+                            : t.rxHasSome(p.have, due),
+                        if (p.limited.isNotEmpty) t.rxLimitedNote,
+                      ].join('\n'),
+                    ),
+                    isThreeLine: true,
                   ),
                 ),
             ],

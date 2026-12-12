@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app/providers.dart';
 import '../models/labs.dart';
+import '../models/prescriptions.dart';
 import '../models/record.dart';
 
 /// Whose record is shown: null for the account holder, or a family member's id.
@@ -91,6 +92,25 @@ final labChoicesProvider = FutureProvider.autoDispose
           .read(apiClientProvider)
           .getAny('me/lab-orders/$orderId/labs/');
       return _rows(data).map(LabChoice.fromJson).toList();
+    });
+
+final prescriptionsProvider = FutureProvider.autoDispose<List<Prescription>>((
+  ref,
+) async {
+  final patient = ref.watch(recordPatientProvider);
+  final data = await ref
+      .read(apiClientProvider)
+      .getAny('me/prescriptions/${_q(patient)}');
+  return _rows(data).map(Prescription.fromJson).toList();
+});
+
+/// Pharmacies that report having medicines still due, most complete first.
+final pharmacyChoicesProvider = FutureProvider.autoDispose
+    .family<List<PharmacyChoice>, int>((ref, rxId) async {
+      final data = await ref
+          .read(apiClientProvider)
+          .getAny('me/prescriptions/$rxId/pharmacies/');
+      return _rows(data).map(PharmacyChoice.fromJson).toList();
     });
 
 class RecordService {

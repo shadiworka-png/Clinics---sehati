@@ -52,6 +52,7 @@ class _SehatiAppState extends ConsumerState<SehatiApp> {
     'consent_request' => 2,
     'emergency_access' => 3,
     'lab_order' || 'lab_ready' => 4,
+    'prescription' => 5,
     _ => null,
   };
 

@@ -1650,6 +1650,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المعدل الطبيعي: {range}'**
   String labsReference(String range);
+
+  /// No description provided for @recordTabRx.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصفات'**
+  String get recordTabRx;
+
+  /// No description provided for @rxEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد وصفات.'**
+  String get rxEmpty;
+
+  /// No description provided for @rxCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز الوصفة'**
+  String get rxCode;
+
+  /// No description provided for @rxCodeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرض هذا الرمز في أي صيدلية.'**
+  String get rxCodeHint;
+
+  /// No description provided for @rxPrescribedBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتبها {doctor} · {facility}'**
+  String rxPrescribedBy(String doctor, String facility);
+
+  /// No description provided for @rxValidUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'صالحة حتى {date}'**
+  String rxValidUntil(String date);
+
+  /// No description provided for @rxStatusActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُصرف بعد'**
+  String get rxStatusActive;
+
+  /// No description provided for @rxStatusPartly.
+  ///
+  /// In ar, this message translates to:
+  /// **'صُرف جزء منها'**
+  String get rxStatusPartly;
+
+  /// No description provided for @rxStatusDispensed.
+  ///
+  /// In ar, this message translates to:
+  /// **'صُرفت'**
+  String get rxStatusDispensed;
+
+  /// No description provided for @rxStatusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغاة'**
+  String get rxStatusCancelled;
+
+  /// No description provided for @rxStatusExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتهية'**
+  String get rxStatusExpired;
+
+  /// No description provided for @rxDueLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'صُرف {dispensed} من {quantity}'**
+  String rxDueLine(int dispensed, int quantity);
+
+  /// No description provided for @rxDispensedAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'صُرفت في {pharmacy}'**
+  String rxDispensedAt(String pharmacy);
+
+  /// No description provided for @rxFindPharmacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيدليات يتوفر فيها الدواء'**
+  String get rxFindPharmacy;
+
+  /// No description provided for @rxPharmaciesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب ما أبلغت به الصيدليات، الأكثر اكتمالًا أولًا. اتصل قبل الذهاب للتأكد.'**
+  String get rxPharmaciesHint;
+
+  /// No description provided for @rxNoPharmacies.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تبلغ أي صيدلية بتوفر هذه الأدوية حاليًا. يمكنك عرض رمز الوصفة في أي صيدلية.'**
+  String get rxNoPharmacies;
+
+  /// No description provided for @rxHasAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتوفر كل الأدوية'**
+  String get rxHasAll;
+
+  /// No description provided for @rxHasSome.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتوفر {count} من {total}'**
+  String rxHasSome(int count, int total);
+
+  /// No description provided for @rxLimitedNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعضها بكمية محدودة'**
+  String get rxLimitedNote;
 }
 
 class _AppLocalizationsDelegate

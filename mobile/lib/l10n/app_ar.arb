@@ -511,5 +511,68 @@
         "type": "String"
       }
     }
-  }
+  },
+  "recordTabRx": "الوصفات",
+  "rxEmpty": "لا توجد وصفات.",
+  "rxCode": "رمز الوصفة",
+  "rxCodeHint": "اعرض هذا الرمز في أي صيدلية.",
+  "rxPrescribedBy": "كتبها {doctor} · {facility}",
+  "@rxPrescribedBy": {
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      },
+      "facility": {
+        "type": "String"
+      }
+    }
+  },
+  "rxValidUntil": "صالحة حتى {date}",
+  "@rxValidUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rxStatusActive": "لم تُصرف بعد",
+  "rxStatusPartly": "صُرف جزء منها",
+  "rxStatusDispensed": "صُرفت",
+  "rxStatusCancelled": "ملغاة",
+  "rxStatusExpired": "منتهية",
+  "rxDueLine": "صُرف {dispensed} من {quantity}",
+  "@rxDueLine": {
+    "placeholders": {
+      "dispensed": {
+        "type": "int"
+      },
+      "quantity": {
+        "type": "int"
+      }
+    }
+  },
+  "rxDispensedAt": "صُرفت في {pharmacy}",
+  "@rxDispensedAt": {
+    "placeholders": {
+      "pharmacy": {
+        "type": "String"
+      }
+    }
+  },
+  "rxFindPharmacy": "صيدليات يتوفر فيها الدواء",
+  "rxPharmaciesHint": "حسب ما أبلغت به الصيدليات، الأكثر اكتمالًا أولًا. اتصل قبل الذهاب للتأكد.",
+  "rxNoPharmacies": "لم تبلغ أي صيدلية بتوفر هذه الأدوية حاليًا. يمكنك عرض رمز الوصفة في أي صيدلية.",
+  "rxHasAll": "تتوفر كل الأدوية",
+  "rxHasSome": "يتوفر {count} من {total}",
+  "@rxHasSome": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "rxLimitedNote": "بعضها بكمية محدودة"
 }

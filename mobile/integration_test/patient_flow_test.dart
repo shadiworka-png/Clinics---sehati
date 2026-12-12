@@ -336,5 +336,13 @@ void main() {
     await pumpUntil(tester, find.textContaining('الهيموجلوبين: 11.2'));
     expect(find.textContaining('منخفض'), findsWidgets);
     await screenshot(tester, 'lab-results');
+
+    // Phase 6: the seeded prescription with its code and pharmacies that have the medicines.
+    await tapWhenShown(tester, find.byKey(const Key('tab-rx')));
+    await pumpUntil(tester, find.text('RXDEMO35'));
+    expect(find.textContaining('أزيثرومايسين'), findsWidgets);
+    await tapWhenShown(tester, find.textContaining(t.rxFindPharmacy));
+    await pumpUntil(tester, find.textContaining('صيدلية الشفاء'));
+    await screenshot(tester, 'prescription-pharmacies');
   });
 }
