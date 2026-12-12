@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../account/account_service.dart';
 import '../app/theme.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../models/labs.dart';
 import '../models/record.dart';
 import '../record/medical_gate.dart';
 import '../record/record_service.dart';
@@ -36,8 +37,8 @@ class _RecordTabs extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     return DefaultTabController(
-      length: 4,
-      initialIndex: initialTab,
+      length: 5,
+      initialIndex: initialTab.clamp(0, 4),
       child: Scaffold(
         key: const Key('record-screen'),
         appBar: AppBar(
@@ -49,6 +50,7 @@ class _RecordTabs extends ConsumerWidget {
               Tab(key: const Key('tab-consents'), text: t.recordTabConsents),
               Tab(key: const Key('tab-requests'), text: t.recordTabRequests),
               Tab(key: const Key('tab-log'), text: t.recordTabLog),
+              Tab(key: const Key('tab-labs'), text: t.recordTabLabs),
             ],
           ),
         ),
@@ -62,6 +64,7 @@ class _RecordTabs extends ConsumerWidget {
                   _ConsentsTab(),
                   _RequestsTab(),
                   _LogTab(),
+                  _LabsTab(),
                 ],
               ),
             ),
@@ -483,5 +486,271 @@ class _LogTab extends ConsumerWidget {
         ],
       );
     });
+  }
+}
+
+String _labStatus(AppLocalizations t, String status) => switch (status) {
+  'ordered' => t.labsStatusOrdered,
+  'received' => t.labsStatusReceived,
+  'sample_taken' => t.labsStatusSampleTaken,
+  'in_progress' => t.labsStatusInProgress,
+  'ready' => t.labsStatusReady,
+  'cancelled' => t.labsStatusCancelled,
+  _ => t.labsStatusExpired,
+};
+
+/// Lab orders: the code to show at the lab, choosing a lab, and the results once ready.
+class _LabsTab extends ConsumerWidget {
+  const _LabsTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    return _async(context, ref, labOrdersProvider, (orders) {
+      return ListView(
+        padding: const EdgeInsets.all(12),
+        children: [
+          if (orders.isEmpty)
+            Padding(padding: const EdgeInsets.all(8), child: Text(t.labsEmpty)),
+          for (final o in orders) _LabOrderCard(o),
+        ],
+      );
+    });
+  }
+}
+
+class _LabOrderCard extends ConsumerWidget {
+  const _LabOrderCard(this.order);
+  final LabOrder order;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final o = order;
+    return Card(
+      key: Key('lab-order-${o.id}'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _day(o.createdAt) + (o.urgent ? ' · ${t.labsUrgent}' : ''),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                Text(
+                  _labStatus(t, o.status),
+                  key: Key('lab-status-${o.id}'),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: o.ready ? SehatiColors.ok : SehatiColors.warn,
+                  ),
+                ),
+              ],
+            ),
+            Text(
+              t.labsOrderedBy(o.doctor, o.facility) +
+                  (o.lab != null ? ' · ${t.labsAt(o.lab!)}' : ''),
+              style: const TextStyle(color: SehatiColors.inkMuted),
+            ),
+            if (o.open) ...[
+              const SizedBox(height: 8),
+              Text(t.labsCode),
+              SelectableText(
+                o.code,
+                key: Key('lab-code-${o.id}'),
+                textDirection: TextDirection.ltr,
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 2,
+                ),
+              ),
+              Text(
+                t.labsCodeHint,
+                style: const TextStyle(color: SehatiColors.inkMuted),
+              ),
+            ],
+            const SizedBox(height: 8),
+            for (final item in o.items) _LabItemLine(item),
+            if (!o.ready && o.status != 'cancelled')
+              Text(
+                t.labsResultsLater,
+                style: const TextStyle(color: SehatiColors.inkMuted),
+              ),
+            if (o.corrected)
+              Text(
+                t.labsCorrected,
+                style: const TextStyle(color: SehatiColors.warn),
+              ),
+            if (o.total != null) Text(t.labsTotal(o.total!)),
+            if (o.cancellable) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (o.open)
+                    FilledButton(
+                      key: Key('choose-lab-${o.id}'),
+                      onPressed: () => _choose(context, ref),
+                      child: Text(t.labsChooseLab),
+                    ),
+                  OutlinedButton(
+                    key: Key('cancel-lab-${o.id}'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: SehatiColors.danger,
+                    ),
+                    onPressed: () => _cancel(context, ref),
+                    child: Text(t.labsCancel),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _choose(BuildContext context, WidgetRef ref) async {
+    final t = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final picked = await showModalBottomSheet<LabChoice>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => _LabChooser(order.id),
+    );
+    if (picked == null || !context.mounted) return;
+    try {
+      await ref.read(recordServiceProvider).chooseLab(order.id, picked.id);
+      messenger.showSnackBar(
+        SnackBar(content: Text(t.labsChosen(picked.name))),
+      );
+    } on Object catch (e) {
+      if (context.mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(errorText(context, e))));
+      }
+    }
+  }
+
+  Future<void> _cancel(BuildContext context, WidgetRef ref) async {
+    final t = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text(t.labsCancelConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(t.cancel),
+          ),
+          TextButton(
+            key: const Key('confirm-cancel-lab'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(t.labsCancel),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(recordServiceProvider).cancelLabOrder(order.id);
+      messenger.showSnackBar(SnackBar(content: Text(t.labsCancelled)));
+    } on Object catch (e) {
+      if (context.mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(errorText(context, e))));
+      }
+    }
+  }
+}
+
+class _LabItemLine extends StatelessWidget {
+  const _LabItemLine(this.item);
+  final LabItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final value = item.value;
+    final flag = switch (item.flag) {
+      'low' => ' · ${t.labsFlagLow}',
+      'high' => ' · ${t.labsFlagHigh}',
+      _ => '',
+    };
+    return Padding(
+      key: Key('lab-item-${item.id}'),
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            value == null || value.isEmpty
+                ? item.test.nameAr
+                : '${item.test.nameAr}: $value ${item.test.unit}$flag'.trim(),
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              color: item.abnormal ? SehatiColors.danger : SehatiColors.ink,
+            ),
+          ),
+          if (value != null && item.test.reference.isNotEmpty)
+            Text(
+              t.labsReference(item.test.reference),
+              style: const TextStyle(color: SehatiColors.inkMuted),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LabChooser extends ConsumerWidget {
+  const _LabChooser(this.orderId);
+  final int orderId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    return SafeArea(
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.7,
+        child: _async(context, ref, labChoicesProvider(orderId), (labs) {
+          return ListView(
+            key: const Key('lab-chooser'),
+            padding: const EdgeInsets.all(12),
+            children: [
+              Text(
+                t.labsChooseHint,
+                style: const TextStyle(color: SehatiColors.inkMuted),
+              ),
+              if (labs.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Text(t.labsNoLabs),
+                ),
+              for (final lab in labs)
+                Card(
+                  child: ListTile(
+                    key: Key('lab-choice-${lab.id}'),
+                    leading: const Icon(Icons.biotech_outlined),
+                    title: Text(lab.name),
+                    subtitle: Text(
+                      '${lab.district} · ${lab.address}\n'
+                      '${t.labsLabLine(lab.total, lab.hours)}',
+                    ),
+                    isThreeLine: true,
+                    onTap: () => Navigator.pop(context, lab),
+                  ),
+                ),
+            ],
+          );
+        }),
+      ),
+    );
   }
 }

@@ -330,5 +330,11 @@ void main() {
     // The doctor's request is listed; the patient's own answers are not.
     await pumpUntil(tester, find.textContaining('طلب الاطلاع على السجل'));
     await screenshot(tester, 'access-log');
+
+    // Phase 5: the seeded lab result, with the low hemoglobin flagged.
+    await tapWhenShown(tester, find.byKey(const Key('tab-labs')));
+    await pumpUntil(tester, find.textContaining('الهيموجلوبين: 11.2'));
+    expect(find.textContaining('منخفض'), findsWidgets);
+    await screenshot(tester, 'lab-results');
   });
 }

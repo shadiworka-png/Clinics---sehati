@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app/providers.dart';
+import '../models/labs.dart';
 import '../models/record.dart';
 
 /// Whose record is shown: null for the account holder, or a family member's id.
@@ -70,6 +71,28 @@ final accessLogProvider = FutureProvider.autoDispose<List<AccessLogEntry>>((
   return _rows(data).map(AccessLogEntry.fromJson).toList();
 });
 
+final labOrdersProvider = FutureProvider.autoDispose<List<LabOrder>>((
+  ref,
+) async {
+  final patient = ref.watch(recordPatientProvider);
+  final data = await ref
+      .read(apiClientProvider)
+      .getAny('me/lab-orders/${_q(patient)}');
+  return _rows(data)
+      .map(LabOrder.fromJson)
+      .where((o) => o.status != 'expired')
+      .toList();
+});
+
+/// Labs that perform every test of an order, cheapest first.
+final labChoicesProvider = FutureProvider.autoDispose
+    .family<List<LabChoice>, int>((ref, orderId) async {
+      final data = await ref
+          .read(apiClientProvider)
+          .getAny('me/lab-orders/$orderId/labs/');
+      return _rows(data).map(LabChoice.fromJson).toList();
+    });
+
 class RecordService {
   RecordService(this._ref);
   final Ref _ref;
@@ -93,6 +116,21 @@ class RecordService {
       ..invalidate(consentRequestsProvider)
       ..invalidate(consentsProvider)
       ..invalidate(accessLogProvider);
+  }
+
+  Future<void> chooseLab(int orderId, int labId) async {
+    await _ref.read(apiClientProvider).postJson(
+      'me/lab-orders/$orderId/choose-lab/',
+      {'lab': labId},
+    );
+    _ref.invalidate(labOrdersProvider);
+  }
+
+  Future<void> cancelLabOrder(int orderId) async {
+    await _ref
+        .read(apiClientProvider)
+        .postJson('me/lab-orders/$orderId/cancel/');
+    _ref.invalidate(labOrdersProvider);
   }
 }
 

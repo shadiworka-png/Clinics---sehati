@@ -800,4 +800,101 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cancel => 'إلغاء';
+
+  @override
+  String get recordTabLabs => 'التحاليل';
+
+  @override
+  String get labsEmpty => 'لا توجد طلبات تحاليل.';
+
+  @override
+  String get labsCode => 'رمز الطلب';
+
+  @override
+  String get labsCodeHint => 'اعرض هذا الرمز في المختبر الذي تختاره.';
+
+  @override
+  String labsOrderedBy(String doctor, String facility) {
+    return 'طلبه $doctor · $facility';
+  }
+
+  @override
+  String labsAt(String lab) {
+    return 'في $lab';
+  }
+
+  @override
+  String get labsStatusOrdered => 'بانتظار المختبر';
+
+  @override
+  String get labsStatusReceived => 'استلمه المختبر';
+
+  @override
+  String get labsStatusSampleTaken => 'أُخذت العينة';
+
+  @override
+  String get labsStatusInProgress => 'قيد التحليل';
+
+  @override
+  String get labsStatusReady => 'النتائج جاهزة';
+
+  @override
+  String get labsStatusCancelled => 'ملغى';
+
+  @override
+  String get labsStatusExpired => 'منتهي';
+
+  @override
+  String get labsResultsLater => 'تظهر النتائج هنا عندما يصدرها المختبر.';
+
+  @override
+  String labsTotal(int amount) {
+    return 'المجموع: $amount ريال';
+  }
+
+  @override
+  String get labsFlagLow => 'منخفض';
+
+  @override
+  String get labsFlagHigh => 'مرتفع';
+
+  @override
+  String get labsCorrected => 'عُدّلت النتيجة';
+
+  @override
+  String get labsUrgent => 'عاجل';
+
+  @override
+  String get labsChooseLab => 'اختر مختبرًا';
+
+  @override
+  String get labsChooseHint =>
+      'المختبرات التي تجري كل التحاليل المطلوبة، الأرخص أولًا.';
+
+  @override
+  String get labsNoLabs => 'لا يوجد مختبر يجري كل هذه التحاليل حاليًا.';
+
+  @override
+  String labsLabLine(int total, int hours) {
+    return '$total ريال · النتائج خلال $hours ساعة تقريبًا';
+  }
+
+  @override
+  String labsChosen(String lab) {
+    return 'اخترت $lab. اذهب إليه واعرض رمز الطلب.';
+  }
+
+  @override
+  String get labsCancel => 'إلغاء الطلب';
+
+  @override
+  String get labsCancelConfirm => 'إلغاء طلب التحاليل؟';
+
+  @override
+  String get labsCancelled => 'أُلغي الطلب.';
+
+  @override
+  String labsReference(String range) {
+    return 'المعدل الطبيعي: $range';
+  }
 }

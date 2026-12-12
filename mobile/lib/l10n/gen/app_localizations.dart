@@ -1482,6 +1482,174 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إلغاء'**
   String get cancel;
+
+  /// No description provided for @recordTabLabs.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحاليل'**
+  String get recordTabLabs;
+
+  /// No description provided for @labsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد طلبات تحاليل.'**
+  String get labsEmpty;
+
+  /// No description provided for @labsCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز الطلب'**
+  String get labsCode;
+
+  /// No description provided for @labsCodeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرض هذا الرمز في المختبر الذي تختاره.'**
+  String get labsCodeHint;
+
+  /// No description provided for @labsOrderedBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبه {doctor} · {facility}'**
+  String labsOrderedBy(String doctor, String facility);
+
+  /// No description provided for @labsAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'في {lab}'**
+  String labsAt(String lab);
+
+  /// No description provided for @labsStatusOrdered.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار المختبر'**
+  String get labsStatusOrdered;
+
+  /// No description provided for @labsStatusReceived.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلمه المختبر'**
+  String get labsStatusReceived;
+
+  /// No description provided for @labsStatusSampleTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُخذت العينة'**
+  String get labsStatusSampleTaken;
+
+  /// No description provided for @labsStatusInProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد التحليل'**
+  String get labsStatusInProgress;
+
+  /// No description provided for @labsStatusReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'النتائج جاهزة'**
+  String get labsStatusReady;
+
+  /// No description provided for @labsStatusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغى'**
+  String get labsStatusCancelled;
+
+  /// No description provided for @labsStatusExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتهي'**
+  String get labsStatusExpired;
+
+  /// No description provided for @labsResultsLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر النتائج هنا عندما يصدرها المختبر.'**
+  String get labsResultsLater;
+
+  /// No description provided for @labsTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموع: {amount} ريال'**
+  String labsTotal(int amount);
+
+  /// No description provided for @labsFlagLow.
+  ///
+  /// In ar, this message translates to:
+  /// **'منخفض'**
+  String get labsFlagLow;
+
+  /// No description provided for @labsFlagHigh.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتفع'**
+  String get labsFlagHigh;
+
+  /// No description provided for @labsCorrected.
+  ///
+  /// In ar, this message translates to:
+  /// **'عُدّلت النتيجة'**
+  String get labsCorrected;
+
+  /// No description provided for @labsUrgent.
+  ///
+  /// In ar, this message translates to:
+  /// **'عاجل'**
+  String get labsUrgent;
+
+  /// No description provided for @labsChooseLab.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر مختبرًا'**
+  String get labsChooseLab;
+
+  /// No description provided for @labsChooseHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'المختبرات التي تجري كل التحاليل المطلوبة، الأرخص أولًا.'**
+  String get labsChooseHint;
+
+  /// No description provided for @labsNoLabs.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد مختبر يجري كل هذه التحاليل حاليًا.'**
+  String get labsNoLabs;
+
+  /// No description provided for @labsLabLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{total} ريال · النتائج خلال {hours} ساعة تقريبًا'**
+  String labsLabLine(int total, int hours);
+
+  /// No description provided for @labsChosen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اخترت {lab}. اذهب إليه واعرض رمز الطلب.'**
+  String labsChosen(String lab);
+
+  /// No description provided for @labsCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الطلب'**
+  String get labsCancel;
+
+  /// No description provided for @labsCancelConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء طلب التحاليل؟'**
+  String get labsCancelConfirm;
+
+  /// No description provided for @labsCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُلغي الطلب.'**
+  String get labsCancelled;
+
+  /// No description provided for @labsReference.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعدل الطبيعي: {range}'**
+  String labsReference(String range);
 }
 
 class _AppLocalizationsDelegate
