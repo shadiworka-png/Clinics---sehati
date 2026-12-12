@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Card, Icon } from "@/components/ui";
-import { dayLabel } from "@/lib/format";
+import { dayLabel, formatTime } from "@/lib/format";
 import type { Appointment } from "@/lib/types";
 
 export function AppointmentCard({
@@ -36,7 +36,7 @@ export function AppointmentCard({
         {a.slot_start && (
           <span className="flex items-center gap-1.5">
             <Icon name="clock" size={18} />
-            {t("at", { time: a.slot_start })}
+            {t("at", { time: formatTime(a.slot_start) })}
           </span>
         )}
         {a.queue_number !== null && (

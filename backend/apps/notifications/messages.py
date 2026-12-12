@@ -1,6 +1,7 @@
 """Arabic notification texts. Kept short: SMS is billed per 70 Arabic characters."""
 
 from apps.booking.models import Appointment
+from apps.core.text import time_12h
 
 from .models import Notification
 
@@ -17,7 +18,7 @@ def text(kind: str, appointment: Appointment) -> str:
     doctor = appointment.doctor.user.full_name
     facility = appointment.facility.name
     when = (
-        f"{appointment.date:%d/%m} الساعة {appointment.slot_start:%H:%M}"
+        f"{appointment.date:%d/%m} الساعة {time_12h(appointment.slot_start)}"
         if appointment.slot_start
         else f"{appointment.date:%d/%m} رقم {appointment.queue_number}"
     )

@@ -256,6 +256,7 @@ def test_reminder_sent_once_inside_the_window(
     assert tasks.send_reminders() == 1
     assert tasks.send_reminders() == 0
     assert any("تذكير" in b for _, _, b in MemoryPushProvider.outbox)
+    assert any("الساعة 10:00 صباحاً" in b for _, _, b in MemoryPushProvider.outbox)
 
 
 def test_close_past_days_marks_no_shows_and_closes_queues(world: dict[str, Any]) -> None:

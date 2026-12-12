@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/theme.dart';
+import '../app/time_format.dart';
 import '../booking/booking_service.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../models/booking.dart';
@@ -35,7 +36,7 @@ String whenText(AppLocalizations t, Appointment a) {
         ? '$day · ${t.kindQueue}'
         : '$day · ${t.yourNumber(a.queueNumber!)}';
   }
-  return '$day · ${t.atTime(a.slotStart ?? '')}';
+  return '$day · ${t.atTime(formatTime(a.slotStart))}';
 }
 
 class AppointmentsScreen extends ConsumerWidget {
