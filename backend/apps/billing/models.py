@@ -25,6 +25,15 @@ class InvoiceCounter(models.Model):
         return f"{self.facility_id}-{self.year}: {self.last}"
 
 
+class ServiceType(models.TextChoices):
+    """What an invoice is for; the platform's commission is set per type (SPEC §15)."""
+
+    BOOKING = "booking", "الحجوزات والمواعيد"
+    CLINIC_SERVICE = "clinic_service", "خدمات العيادات الأخرى"
+    LAB = "lab", "المختبرات"
+    PHARMACY = "pharmacy", "الصيدليات"
+
+
 class Invoice(models.Model):
     class Status(models.TextChoices):
         DRAFT = "draft", "مسودة"
@@ -62,6 +71,9 @@ class Invoice(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
     )
     void_reason = models.CharField(max_length=300, blank=True)
+    service_type = models.CharField(
+        max_length=16, choices=ServiceType.choices, default=ServiceType.CLINIC_SERVICE
+    )
 
     class Meta:
         ordering = ("-created_at", "-id")
@@ -97,6 +109,9 @@ class InvoiceLine(models.Model):
     total = models.IntegerField()
     service = models.ForeignKey(
         "facilities.Service", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    is_platform_fee = models.BooleanField(
+        default=False, help_text="The platform's fee, added when the patient bears the commission"
     )
 
     class Meta:
@@ -182,3 +197,84 @@ class Subscription(models.Model):
 
     def __str__(self) -> str:
         return f"Subscription {self.pk}"
+
+
+class CommissionRule(models.Model):
+    """The platform's cut of one service type: a default (no facility) or one facility's override.
+
+    A rule never changes once made, so past invoices keep their meaning. To change a rate,
+    add a new rule from a later date; to stop one, end it.
+    """
+
+    class BorneBy(models.TextChoices):
+        FACILITY = "facility", "المنشأة (تُخصم من دخلها)"
+        PATIENT = "patient", "المريض (تُضاف إلى الفاتورة)"
+
+    facility = models.ForeignKey(
+        "facilities.Facility",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="commission_rules",
+        help_text="Empty for the platform default",
+    )
+    service_type = models.CharField(max_length=16, choices=ServiceType.choices)
+    percent = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+    )
+    fixed_fee = models.PositiveIntegerField(default=0, validators=[MaxValueValidator(MAX_YER)])
+    max_fee = models.PositiveIntegerField(
+        null=True, blank=True, validators=[MaxValueValidator(MAX_YER)], help_text="Cap; empty: none"
+    )
+    borne_by = models.CharField(max_length=10, choices=BorneBy.choices, default=BorneBy.FACILITY)
+    effective_from = models.DateField()
+    ends_on = models.DateField(null=True, blank=True)
+    note = models.CharField(max_length=300, blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("service_type", "-effective_from", "-id")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(
+                fields=["facility", "service_type", "effective_from"],
+                nulls_distinct=False,
+                name="commission_rule_unique_start",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(ends_on__isnull=True)
+                | models.Q(ends_on__gte=models.F("effective_from")),
+                name="commission_rule_dates",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"CommissionRule {self.pk}"
+
+
+class InvoiceCommission(models.Model):
+    """The commission fixed when an invoice is issued: the rule's terms are copied, not linked."""
+
+    invoice = models.OneToOneField(Invoice, on_delete=models.CASCADE, related_name="commission")
+    facility = models.ForeignKey("facilities.Facility", on_delete=models.PROTECT, related_name="+")
+    service_type = models.CharField(max_length=16, choices=ServiceType.choices)
+    rule = models.ForeignKey(
+        CommissionRule, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    base = models.IntegerField(help_text="Invoice amount the percent applies to (fee excluded)")
+    percent = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    fixed_fee = models.PositiveIntegerField(default=0)
+    max_fee = models.PositiveIntegerField(null=True, blank=True)
+    borne_by = models.CharField(max_length=10, choices=CommissionRule.BorneBy.choices)
+    amount = models.PositiveIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at", "-id")
+
+    def __str__(self) -> str:
+        return f"InvoiceCommission {self.invoice_id}"

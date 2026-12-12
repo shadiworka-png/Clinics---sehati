@@ -29,11 +29,13 @@ from apps.patients.models import Patient
 from apps.records import access
 from apps.staff.models import Role
 
-from . import invoices, payments, reports
-from .models import Invoice, Payment, Plan, Subscription
+from . import commissions, invoices, payments, reports
+from .models import CommissionRule, Invoice, Payment, Plan, Subscription
 from .serializers import (
     AmountSerializer,
+    CommissionRuleSerializer,
     DraftSerializer,
+    EndRuleSerializer,
     InvoiceSerializer,
     MockConfirmSerializer,
     PaymentSerializer,
@@ -49,7 +51,9 @@ RANGE = [OpenApiParameter("from", str), OpenApiParameter("to", str)]
 PATIENT_PARAM = OpenApiParameter("patient", int, description="A dependent's id; empty for self")
 
 
-def _error(e: invoices.BillingError | reports.ReportError) -> Response:
+def _error(
+    e: invoices.BillingError | reports.ReportError | commissions.CommissionError,
+) -> Response:
     code = getattr(e, "status", 400)
     return Response({"detail": e.message, "code": e.code}, status=code)
 
@@ -470,3 +474,109 @@ class AdminHealthStats(APIView):
         district = request.query_params.get("district", "")
         rows = reports.health_stats(p, int(district) if district.isdigit() else None)
         return Response({"min_cell": reports.MIN_CELL, "from": p.start, "to": p.end, "rows": rows})
+
+
+# --- Admin: platform commission ---------------------------------------------------------------
+
+
+class AdminCommissionRules(generics.ListCreateAPIView[CommissionRule]):
+    """Defaults (no facility) and per-facility overrides. Rules are never edited, only ended."""
+
+    permission_classes = (IsPlatformAdmin,)
+    serializer_class = CommissionRuleSerializer
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("facility", str, description="An id, 'default' or 'overrides'"),
+            OpenApiParameter("service_type", str),
+        ]
+    )
+    def get(self, request: Request, *args: object, **kwargs: object):  # type: ignore[no-untyped-def]
+        return super().get(request, *args, **kwargs)
+
+    def get_queryset(self) -> QuerySet[CommissionRule]:
+        qs = commissions.rules(self.request.query_params.get("facility"))
+        wanted = self.request.query_params.get("service_type")
+        if wanted:
+            qs = qs.filter(service_type=wanted)
+        return qs
+
+    def create(self, request: Request, *args: object, **kwargs: object) -> Response:
+        body = CommissionRuleSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            rule = commissions.create_rule(dict(body.validated_data), by=current_user(request))
+        except commissions.CommissionError as e:
+            return _error(e)
+        return Response(CommissionRuleSerializer(rule).data, status=status.HTTP_201_CREATED)
+
+
+class AdminCommissionRule(APIView):
+    permission_classes = (IsPlatformAdmin,)
+
+    @extend_schema(responses={204: None})
+    def delete(self, request: Request, pk: int) -> Response:
+        rule = get_object_or_404(CommissionRule, pk=pk)
+        try:
+            commissions.delete_rule(rule, by=current_user(request))
+        except commissions.CommissionError as e:
+            return _error(e)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class AdminCommissionRuleEnd(APIView):
+    permission_classes = (IsPlatformAdmin,)
+
+    @extend_schema(request=EndRuleSerializer, responses={200: CommissionRuleSerializer})
+    def post(self, request: Request, pk: int) -> Response:
+        rule = get_object_or_404(CommissionRule, pk=pk)
+        body = EndRuleSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            commissions.end_rule(rule, by=current_user(request), on=body.validated_data["ends_on"])
+        except commissions.CommissionError as e:
+            return _error(e)
+        return Response(CommissionRuleSerializer(rule).data)
+
+
+class AdminCommissionEffective(APIView):
+    """The rate in force today for each service type: the platform's, or one facility's."""
+
+    permission_classes = (IsPlatformAdmin,)
+
+    @extend_schema(parameters=[OpenApiParameter("facility", int)], responses={200: dict})
+    def get(self, request: Request) -> Response:
+        raw = request.query_params.get("facility", "")
+        rows = commissions.effective(int(raw) if raw.isdigit() else None, timezone.localdate())
+        return Response(
+            [
+                {
+                    **{k: v for k, v in row.items() if k != "rule"},
+                    "rule": CommissionRuleSerializer(row["rule"]).data if row["rule"] else None,
+                }
+                for row in rows
+            ]
+        )
+
+
+class AdminCommissionReport(APIView):
+    permission_classes = (IsPlatformAdmin,)
+    export = False
+
+    @extend_schema(
+        parameters=[*RANGE, OpenApiParameter("facility", int)],
+        responses={200: dict, (200, XLSX): bytes},
+    )
+    def get(self, request: Request) -> Response | HttpResponse:
+        try:
+            p = _period(request)
+        except reports.ReportError as e:
+            return _error(e)
+        raw = request.query_params.get("facility", "")
+        summary = reports.commission_summary(p, int(raw) if raw.isdigit() else None)
+        record(
+            AuditLog.Action.READ, request=request, event="report.commissions", export=self.export
+        )
+        if self.export:
+            return _xlsx(reports.commission_excel(summary), "sehati-commissions.xlsx")
+        return Response(summary)

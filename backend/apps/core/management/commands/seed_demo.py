@@ -424,6 +424,7 @@ class Command(BaseCommand):
                 note="اشتراك تجريبي",
                 created_by=User.objects.get(phone=fake_phone(1)),
             )
+        self._demo_commissions(clinic)
         patient = Patient.objects.get(user=mother)
         if Invoice.objects.filter(patient=patient).exists():
             return
@@ -448,6 +449,28 @@ class Command(BaseCommand):
             ),
             by=receptionist,
         )
+
+    def _demo_commissions(self, clinic: Facility) -> None:
+        """Platform defaults per service, borne by the facility so invoice totals don't change."""
+        from apps.billing.models import CommissionRule, ServiceType
+
+        if CommissionRule.objects.exists():
+            return
+        admin = User.objects.get(phone=fake_phone(1))
+        start = timezone.localdate().replace(day=1)
+        for service_type, percent in (
+            (ServiceType.BOOKING, "5"),
+            (ServiceType.CLINIC_SERVICE, "5"),
+            (ServiceType.LAB, "4"),
+            (ServiceType.PHARMACY, "2"),
+        ):
+            CommissionRule.objects.create(
+                service_type=service_type,
+                percent=percent,
+                effective_from=start,
+                note="نسبة تجريبية",
+                created_by=admin,
+            )
 
     def _demo_bookings(self, clinic: Facility, er: StaffMembership) -> None:
         from apps.booking import queue

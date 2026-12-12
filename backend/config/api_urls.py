@@ -198,6 +198,34 @@ admin_routes = [
     path("reports/summary/", billing.AdminReport.as_view(), name="admin-report"),
     path("reports/export/", billing.AdminReport.as_view(export=True), name="admin-report-export"),
     path("health-stats/", billing.AdminHealthStats.as_view(), name="admin-health-stats"),
+    path(
+        "commission-rules/", billing.AdminCommissionRules.as_view(), name="admin-commission-rules"
+    ),
+    path(
+        "commission-rules/effective/",
+        billing.AdminCommissionEffective.as_view(),
+        name="admin-commission-effective",
+    ),
+    path(
+        "commission-rules/<int:pk>/",
+        billing.AdminCommissionRule.as_view(),
+        name="admin-commission-rule",
+    ),
+    path(
+        "commission-rules/<int:pk>/end/",
+        billing.AdminCommissionRuleEnd.as_view(),
+        name="admin-commission-rule-end",
+    ),
+    path(
+        "reports/commissions/",
+        billing.AdminCommissionReport.as_view(),
+        name="admin-commission-report",
+    ),
+    path(
+        "reports/commissions/export/",
+        billing.AdminCommissionReport.as_view(export=True),
+        name="admin-commission-export",
+    ),
     path("icd10/", records.AdminIcd10List.as_view(), name="admin-icd10"),
     path("icd10/<int:pk>/", records.AdminIcd10Detail.as_view(), name="admin-icd10-code"),
     path("facilities/", fac.AdminFacilityList.as_view(), name="admin-facilities"),

@@ -21,6 +21,7 @@ from apps.patients.models import Patient
 from apps.records import access
 from apps.staff.models import Role, StaffMembership
 
+from . import commissions
 from .models import MAX_YER, Invoice, InvoiceCounter, InvoiceLine, Payment
 
 S = Invoice.Status
@@ -61,7 +62,13 @@ def _audit(action: str, invoice: Invoice, by: User | None, event: str, **extra: 
 def _clean_lines(
     facility: Facility, rows: Iterable[Mapping[str, Any]], *, owner: bool
 ) -> list[InvoiceLine]:
-    rows = list(rows)
+    # The platform fee line is the server's to add; a client sending it back is ignored.
+    rows = [
+        row
+        for row in rows
+        if not row.get("is_platform_fee")
+        and not (not row.get("service") and (row.get("description") or "") == commissions.FEE_LINE)
+    ]
     if not rows:
         raise BillingError("أضف بندًا واحدًا على الأقل", "no_lines")
     if len(rows) > MAX_LINES:
@@ -172,6 +179,7 @@ def save_draft(
         for line in built:
             line.invoice = invoice
         InvoiceLine.objects.bulk_create(built)
+        commissions.apply(invoice)
         _audit(AuditLog.Action.UPDATE, invoice, by, "invoice.draft_saved")
     return invoice
 
@@ -193,12 +201,21 @@ def issue(invoice: Invoice, *, by: User) -> Invoice:
         if invoice.status != S.DRAFT:
             raise BillingError("الفاتورة صادرة من قبل", "not_draft", 409)
         now = timezone.now()
+        terms = commissions.apply(invoice, on=timezone.localdate(now))
+        commissions.fix(invoice, terms)
         invoice.number = _next_number(invoice.facility, timezone.localdate(now).year)
         invoice.status = S.ISSUED
         invoice.issued_at = now
         invoice.issued_by = by
         invoice.save(update_fields=["number", "status", "issued_at", "issued_by"])
-        _audit(AuditLog.Action.UPDATE, invoice, by, "invoice.issued", number=invoice.number)
+        _audit(
+            AuditLog.Action.UPDATE,
+            invoice,
+            by,
+            "invoice.issued",
+            number=invoice.number,
+            commission=terms.amount,
+        )
     return invoice
 
 

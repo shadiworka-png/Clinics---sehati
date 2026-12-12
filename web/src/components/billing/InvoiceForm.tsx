@@ -75,7 +75,7 @@ function Form({
   const services = useApi<Service[]>(`facilities/${facilityId}/services`);
   const [rows, setRows] = useState<Row[]>(() =>
     draft
-      ? draft.lines.map((l) => fromDraft({ ...l, service: null }))
+      ? draft.lines.filter((l) => !l.is_platform_fee).map((l) => fromDraft({ ...l, service: null }))
       : suggest && suggest.lines.length > 0
         ? suggest.lines.map(fromDraft)
         : [blank()],
