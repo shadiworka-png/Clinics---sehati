@@ -2,7 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Alert, Button, Card, SelectField, TextField } from "@/components/ui";
+import { Alert, Button, Card, SelectField, TimeField12 } from "@/components/ui";
+import { formatTimeRange } from "@/lib/format";
 import { api, ApiError } from "@/lib/client";
 import { useApi } from "@/lib/hooks/useApi";
 import type { DoctorEntry, Facility, Slot } from "@/lib/types";
@@ -54,10 +55,7 @@ function HoursEditor({
       <ul className="text-sm text-ink-muted">
         {slots.map((s, i) => (
           <li key={i}>
-            {weekdays[s.weekday]}:{" "}
-            <span dir="ltr">
-              {s.start_time}–{s.end_time}
-            </span>
+            {weekdays[s.weekday]}: {formatTimeRange(s.start_time, s.end_time)}
           </li>
         ))}
       </ul>
@@ -68,7 +66,7 @@ function HoursEditor({
     <div className="space-y-2">
       {message && <Alert tone={message.tone}>{message.text}</Alert>}
       {slots.map((s, i) => (
-        <div key={i} className="grid grid-cols-[1fr_1fr_1fr_auto] items-end gap-2">
+        <div key={i} className="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto_auto] items-end gap-2">
           <SelectField
             label=""
             aria-label={t("hours")}
@@ -81,17 +79,15 @@ function HoursEditor({
               </option>
             ))}
           </SelectField>
-          <TextField
+          <TimeField12
             label={t("from")}
-            type="time"
             value={s.start_time}
-            onChange={(e) => update(i, { start_time: e.target.value })}
+            onChange={(v) => update(i, { start_time: v })}
           />
-          <TextField
+          <TimeField12
             label={t("to")}
-            type="time"
             value={s.end_time}
-            onChange={(e) => update(i, { end_time: e.target.value })}
+            onChange={(v) => update(i, { end_time: v })}
           />
           <Button variant="secondary" onClick={() => setSlots(slots.filter((_, j) => j !== i))}>
             {tc("remove")}

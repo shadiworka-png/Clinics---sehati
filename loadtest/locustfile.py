@@ -12,19 +12,16 @@ from __future__ import annotations
 import json
 import os
 import random
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
-from zoneinfo import ZoneInfo
 
 from locust import HttpUser, between, events, task
 
-ADEN = ZoneInfo("Asia/Aden")
-
 
 def today_in_aden() -> date:
-    """The server books in Aden time; the runner's clock (UTC) is a day behind after 21:00 UTC."""
-    return datetime.now(ADEN).date()
-
+    """The server's "today" (Asia/Aden, UTC+3); the runner's clock is UTC, so near
+    midnight today_in_aden() is yesterday in Yemen and the API rejects it as past."""
+    return (datetime.now(UTC) + timedelta(hours=3)).date()
 
 DATA: dict[str, Any] = json.load(
     open(os.environ.get("LOAD_USERS", "load-users.json"))

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Alert, Button, Card, SelectField, Tabs } from "@/components/ui";
 import { api, ApiError } from "@/lib/client";
-import { addDays, dayLabel, todayInAden } from "@/lib/format";
+import { addDays, dayLabel, formatTime, todayInAden } from "@/lib/format";
 import { useApi } from "@/lib/hooks/useApi";
 import type { Appointment, DoctorProfile, Patient, SlotDay } from "@/lib/types";
 
@@ -157,9 +157,8 @@ export function BookingPanel({ doctor, signedIn }: { doctor: DoctorProfile; sign
                     className={`min-h-12 rounded-xl border font-medium ${
                       slot === s.start ? "border-brand-600 bg-brand-600 text-white" : "border-line"
                     }`}
-                    dir="ltr"
                   >
-                    {s.start}
+                    {formatTime(s.start)}
                   </button>
                 ))}
             </div>
