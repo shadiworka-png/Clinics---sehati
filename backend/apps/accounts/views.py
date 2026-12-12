@@ -4,19 +4,20 @@ from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
-from rest_framework import generics, status
+from rest_framework import generics, serializers, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.audit.models import AuditLog
 from apps.audit.service import client_ip, record
 
 from . import legal, mfa, otp
-from .models import User
+from .models import DeletionRequest, User
 from .phone import mask_phone
 from .serializers import (
     LogoutSerializer,
@@ -266,3 +267,32 @@ class AcceptRecordConsentView(APIView):
                 version=user.record_consent_version,
             )
         return Response(MeSerializer(user).data)
+
+
+class DeletionRequestSerializer(serializers.Serializer[Any]):
+    reason = serializers.CharField(max_length=300, required=False, allow_blank=True)
+
+
+class DeletionRequestView(APIView):
+    """Delete my account (asked from the app's account screen).
+
+    Signing in stops at once: the account is deactivated, its refresh tokens are revoked and
+    its phones stop getting push. Staff finish the deletion within 30 days.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=DeletionRequestSerializer, responses={202: None})
+    def post(self, request: Request) -> Response:
+        body = DeletionRequestSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        user = _signed_in(request)
+        with transaction.atomic():
+            DeletionRequest.objects.create(user=user, reason=body.validated_data.get("reason", ""))
+            user.is_active = False
+            user.save(update_fields=["is_active"])
+            user.device_tokens.all().delete()
+            for token in OutstandingToken.objects.filter(user=user):
+                BlacklistedToken.objects.get_or_create(token=token)
+        record(AuditLog.Action.DELETION_REQUESTED, request=request, target=user)
+        return Response(status=status.HTTP_202_ACCEPTED)

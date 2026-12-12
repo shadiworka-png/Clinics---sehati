@@ -34,6 +34,24 @@ android {
         versionName = flutter.versionName
     }
 
+    // One app, one package name, two store builds:
+    // - google: Google Play (and any Android phone with Google services). Push via Firebase.
+    // - huawei: Huawei AppGallery, for Huawei phones without Google services. Push via Huawei
+    //   Push Kit, whose SDK is only in this flavor. Its AppGallery app id comes from
+    //   key.properties ("hmsAppId") or the HUAWEI_APP_ID environment variable; without one the
+    //   build still works with push off (SMS covers it).
+    flavorDimensions += "store"
+    productFlavors {
+        create("google") {
+            dimension = "store"
+        }
+        create("huawei") {
+            dimension = "store"
+            manifestPlaceholders["hmsAppId"] = signingValue("hmsAppId", "HUAWEI_APP_ID") ?: ""
+            proguardFile("proguard-huawei.pro")
+        }
+    }
+
     signingConfigs {
         val storePath = signingValue("storeFile", "SEHATI_KEYSTORE")
         if (storePath != null) {
@@ -83,4 +101,6 @@ flutter {
 dependencies {
     // AppCompat themes: the fingerprint prompt (local_auth) needs them on Android 8 and older.
     implementation("androidx.appcompat:appcompat:1.7.1")
+    // Huawei Push Kit, AppGallery build only (the Google Play build carries no HMS code).
+    "huaweiImplementation"("com.huawei.hms:push:6.13.0.300")
 }

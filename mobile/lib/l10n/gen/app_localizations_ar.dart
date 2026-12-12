@@ -1074,4 +1074,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get legalConsentAccept => 'فهمت، افتح سجلي';
+
+  @override
+  String get deleteAccount => 'حذف حسابي';
+
+  @override
+  String get deleteAccountHint =>
+      'يوقف دخولك فورًا، ويُحذف الحساب خلال 30 يومًا';
+
+  @override
+  String get deleteAccountConfirm =>
+      'هل تريد حذف حسابك في صحتي؟ لن تتمكن من الدخول به بعد الآن، وستُحذف بياناتك الشخصية خلال 30 يومًا. تبقى السجلات الطبية التي يُلزم القانون المنشآت الصحية بحفظها لديها.';
+
+  @override
+  String get deleteAccountNo => 'تراجع';
+
+  @override
+  String get deleteAccountYes => 'احذف حسابي';
+
+  @override
+  String get deleteAccountDone => 'استلمنا طلب حذف حسابك';
 }

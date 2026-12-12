@@ -256,6 +256,14 @@ PUSH_PROVIDER = env("PUSH_PROVIDER", default="apps.notifications.push.LogPushPro
 FCM_PROJECT_ID = env("FCM_PROJECT_ID", default="")
 FCM_CREDENTIALS_FILE = env("FCM_CREDENTIALS_FILE", default="")
 FCM_CREDENTIALS_JSON = env("FCM_CREDENTIALS_JSON", default="")
+# Huawei Push Kit for the AppGallery build
+# (HUAWEI_PUSH_PROVIDER=apps.notifications.hms.HMSPushProvider): the app's id and secret from
+# AppGallery Connect, never committed.
+HUAWEI_PUSH_PROVIDER = env(
+    "HUAWEI_PUSH_PROVIDER", default="apps.notifications.push.LogPushProvider"
+)
+HMS_APP_ID = env("HMS_APP_ID", default="")
+HMS_APP_SECRET = env("HMS_APP_SECRET", default="")
 
 # Patient app: versions below the minimum must update (e.g. after a security fix).
 APP_MIN_VERSION = env("APP_MIN_VERSION", default="0.1.0")

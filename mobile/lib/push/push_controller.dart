@@ -60,7 +60,7 @@ class PushRegistration {
   Future<void> _send(String id) async {
     try {
       await _ref.read(apiClientProvider).postJson('me/devices/', {
-        'platform': 'android',
+        'platform': _client.platform,
         'token': id,
       });
       _registered = id;

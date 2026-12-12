@@ -55,11 +55,12 @@ def notify(appointment: Appointment, kind: str, *, sms_allowed: bool = True) -> 
     if tokens:
         note = _claim(appointment, kind, Notification.Channel.PUSH)
         if note is not None:
-            provider = push.get_provider()
+            providers = push.Providers()
             data = {"appointment": str(appointment.pk), "kind": kind}
             pushed = False
             for device in tokens:  # every device of the account, not just the first
                 try:
+                    provider = providers(device.platform)
                     pushed = provider.send(device.token, title, body, data) or pushed
                 except push.InvalidToken:
                     device.delete()  # the app was removed or the token rotated
@@ -91,10 +92,11 @@ def push_to_account(account: User, title: str, body: str, data: dict[str, str]) 
     Returns True when at least one device accepted it. The caller decides on SMS.
     """
     tokens = list(DeviceToken.objects.filter(user=account))
-    provider = push.get_provider()
+    providers = push.Providers()
     delivered = False
     for device in tokens:
         try:
+            provider = providers(device.platform)
             delivered = provider.send(device.token, title, body, data) or delivered
         except push.InvalidToken:
             device.delete()

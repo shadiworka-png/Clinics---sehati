@@ -2,6 +2,10 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        // Huawei's repository, asked only for Huawei (HMS) libraries.
+        maven("https://developer.huawei.com/repo/") {
+            content { includeGroupByRegex("com\\.huawei\\..*") }
+        }
     }
 }
 

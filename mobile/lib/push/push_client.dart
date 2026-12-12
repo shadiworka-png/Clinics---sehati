@@ -2,10 +2,19 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 
 /// A push message as the app needs it: which appointment it is about, and its text.
 class PushMessage {
   const PushMessage({this.appointmentId, this.kind, this.title, this.body});
+
+  /// From a plain map (Huawei Push Kit delivers data and text this way).
+  factory PushMessage.fromMap(Map<Object?, Object?> map) => PushMessage(
+    appointmentId: int.tryParse(map['appointment']?.toString() ?? ''),
+    kind: map['kind']?.toString(),
+    title: map['title']?.toString(),
+    body: map['body']?.toString(),
+  );
 
   factory PushMessage.fromRemote(RemoteMessage message) => PushMessage(
     appointmentId: int.tryParse(message.data['appointment']?.toString() ?? ''),
@@ -20,13 +29,18 @@ class PushMessage {
   final String? body;
 }
 
-/// Push behind an interface: Firebase on phones that have it configured, nothing otherwise
-/// (SMS still reaches the patient), and a fake in tests.
+/// Push behind an interface: Firebase in the Google Play and App Store builds, Huawei Push Kit
+/// in the AppGallery build (see hms_push_client.dart), nothing when neither is configured (SMS
+/// still reaches the patient), and a fake in tests.
 ///
-/// Firebase identifies the app on this phone by its installation id (FID): [register]
-/// makes it reachable and [onRegistered] gives the id to send to the server.
+/// The push service identifies the app on this phone by an id (Firebase installation id, or
+/// Push Kit token): [register] makes it reachable and [onRegistered] gives the id to send to
+/// the server.
 abstract class PushClient {
   bool get available;
+
+  /// Which push service the server must use for this phone: android, ios or huawei.
+  String get platform;
 
   /// Asks Android 13+ for permission to show notifications. True when allowed.
   Future<bool> requestPermission();
@@ -50,6 +64,8 @@ class NoPushClient implements PushClient {
   @override
   bool get available => false;
   @override
+  String get platform => 'android';
+  @override
   Future<bool> requestPermission() async => false;
   @override
   Future<void> register() async {}
@@ -71,7 +87,12 @@ class FirebaseSettings {
   const FirebaseSettings._();
 
   static const apiKey = String.fromEnvironment('FIREBASE_API_KEY');
-  static const appId = String.fromEnvironment('FIREBASE_APP_ID');
+  static const androidAppId = String.fromEnvironment('FIREBASE_APP_ID');
+
+  /// The iPhone app has its own Firebase app id (1:...:ios:...).
+  static const iosAppId = String.fromEnvironment('FIREBASE_IOS_APP_ID');
+  static String get appId => _isIos ? iosAppId : androidAppId;
+  static bool get _isIos => defaultTargetPlatform == TargetPlatform.iOS;
   static const projectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
   static const senderId = String.fromEnvironment('FIREBASE_SENDER_ID');
 
@@ -81,11 +102,12 @@ class FirebaseSettings {
       projectId.isNotEmpty &&
       senderId.isNotEmpty;
 
-  static FirebaseOptions get options => const FirebaseOptions(
+  static FirebaseOptions get options => FirebaseOptions(
     apiKey: apiKey,
     appId: appId,
     projectId: projectId,
     messagingSenderId: senderId,
+    iosBundleId: _isIos ? 'ye.sehati.patient' : null,
   );
 }
 
@@ -109,6 +131,10 @@ class FirebasePushClient implements PushClient {
   bool get available => true;
 
   @override
+  String get platform =>
+      defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android';
+
+  @override
   Future<bool> requestPermission() async {
     final settings = await _messaging.requestPermission();
     return settings.authorizationStatus == AuthorizationStatus.authorized ||
@@ -120,7 +146,7 @@ class FirebasePushClient implements PushClient {
     try {
       await _messaging.register();
     } on Object {
-      // e.g. no Google Play services on this phone: SMS covers it.
+      // e.g. no Google Play services (or no APNs on iPhone): SMS covers it.
     }
   }
 

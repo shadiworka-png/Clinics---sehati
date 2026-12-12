@@ -15,6 +15,9 @@ class FakePushClient implements PushClient {
   bool get available => true;
 
   @override
+  String platform = 'android';
+
+  @override
   Future<bool> requestPermission() async {
     permissionAsks++;
     return true;
