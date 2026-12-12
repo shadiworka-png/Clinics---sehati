@@ -182,3 +182,17 @@ Modular Django apps per domain, type hints, ruff, black, mypy, OpenAPI docs.
 - Payment provider interface with a mock wallet and signed, replay-safe webhooks; real wallets after the owner chooses them.
 - Plans and subscriptions are managed by the admin; in the pilot an ended subscription only shows a warning.
 - Facility and admin reports with Excel export; anonymized diagnosis counts per district and month for the admin, cells under 5 patients hidden.
+
+## 14. Phase 8 decisions (standing approval, 2026-12-12)
+
+- Build without payment providers; wallets and the SMS gateway are added later as configuration (owner, 2026-12-12).
+- Production stack on any Linux server with Docker: Caddy (automatic TLS), PostgreSQL, Redis, backend, worker, beat, web, backups and Uptime Kuma.
+- Nightly backups of the database and files, encrypted with `age` to an offline key; 14 daily and 8 weekly copies; restore tested in CI.
+- Sentry-compatible error tracking (off until a DSN is set) with medical data scrubbed; health checks for worker, beat and backup age.
+- Arabic terms and privacy pages, versioned, accepted on first sign-in; drafts for legal review before launch.
+- Load target for the pilot: 200 concurrent users, p95 under 800 ms.
+- Controlled medicines: dispensed in one go with an ID check.
+- As built: users accept the terms on the sign-in screen ("continuing means you accept"); a gate asks again only after a new version. The record-sharing explainer shows once before the first look at the record.
+- As built: any HTTPS SMS gateway works by configuration (`HttpSMSProvider`); wallets need a small adapter each (`docs/ops/providers.md`).
+- As built: one bounded database connection pool per backend process (the load test showed persistent per-thread connections exhausting PostgreSQL under ASGI).
+- As built: the Django admin site is not published by the proxy.

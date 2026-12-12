@@ -223,6 +223,7 @@ class PharmacyDispense(PharmacyView):
                 lines,
                 by=current_user(request),
                 note=body.validated_data["note"],
+                id_checked=body.validated_data["id_checked"],
             )
         except prescriptions.RxError as e:
             return _rx_error(e)

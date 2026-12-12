@@ -40,6 +40,11 @@ export function RxItemLine({ item, children }: { item: RxItem; children?: ReactN
   return (
     <li className="space-y-1 border-t border-line pt-2" data-testid="rx-item">
       <p className="font-medium">{drugLabel(item.drug)}</p>
+      {item.drug.controlled && (
+        <p className="text-sm font-medium text-warn" data-testid="rx-controlled">
+          {t("controlled")}
+        </p>
+      )}
       <p className="text-sm">
         {[item.dose, item.frequency, item.duration].filter(Boolean).join(" · ")}
       </p>

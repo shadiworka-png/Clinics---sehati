@@ -130,6 +130,21 @@ class AccountScreen extends ConsumerWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(color: SehatiColors.inkMuted),
           ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              TextButton(
+                key: const Key('account-terms'),
+                onPressed: () => context.push('/legal/terms'),
+                child: Text(t.legalTerms),
+              ),
+              TextButton(
+                key: const Key('account-privacy'),
+                onPressed: () => context.push('/legal/privacy'),
+                child: Text(t.legalPrivacy),
+              ),
+            ],
+          ),
           const SizedBox(height: 16),
         ],
       ),

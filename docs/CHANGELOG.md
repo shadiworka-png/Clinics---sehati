@@ -2,6 +2,24 @@
 
 All notable changes to Sehati are recorded here, by phase.
 
+## Phase 8: Hardening and go-live readiness (built under the owner's standing approval, 2026-12-12)
+
+### Added
+- Security: semgrep (pinned rules) and an OWASP ZAP baseline scan in CI; full Phase 8 security review in `docs/security/phase-8-review.md`; checklist for the external penetration test in `docs/security/pentest-checklist.md`.
+- Terms of use, privacy policy and medical-record consent in Arabic (`GET legal/`), with versioned acceptance stored and audited per user; web pages `/terms` and `/privacy`, a terms gate and a record-consent explainer on web and in the app.
+- Monitoring: Sentry error tracking with a scrubber that removes health data, phone numbers, tokens and query strings; health check now covers the scheduler (Celery beat heartbeat) and the last backup; Uptime Kuma in the production stack.
+- Production stack (`docker-compose.prod.yml`): Caddy with automatic HTTPS and security headers, read-only backend containers, Redis with a password, a migrate step, and a backup service.
+- Encrypted daily backups (pg_dump + age, daily and weekly retention, optional off-site copy with rclone) with a restore script; CI restores a real encrypted backup on every run.
+- Load testing with Locust (`loadtest/`) and a CI smoke run; 200 users for 5 minutes gave 0 failures and p95 of 68 ms (`docs/ops/load-test.md`).
+- Controlled medicines: flagged drugs are dispensed whole only, and the pharmacist must confirm checking the patient's ID.
+- Generic HTTP SMS gateway provider (`HttpSMSProvider`), configured by environment variables only.
+- Docs: deployment guide, runbook, how to add SMS / wallet / push providers (`docs/ops/providers.md`), and the go-live checklist (`docs/go-live-checklist.md`).
+- Tests: 1,983 backend tests, Playwright legal flow, 3 new app tests.
+
+### Changed
+- Database connections use a pool (`DB_POOL_MAX_SIZE`).
+- App lab results show values, units and ranges left-to-right inside Arabic text.
+
 ## Phase 7: Payments, billing and reports (built under the owner's standing approval, 2026-12-12)
 
 ### Added

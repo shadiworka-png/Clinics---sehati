@@ -7,13 +7,19 @@ RUN --mount=type=secret,id=extra_ca,required=false \
     if [ -s /run/secrets/extra_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/extra_ca; fi \
     && npm ci --no-audit --no-fund
 
+# Development only (docker compose mounts the source); the production stage runs as "node".
 FROM deps AS dev
 COPY web/ ./
 EXPOSE 3000
+# nosemgrep: missing-user
 CMD ["npm", "run", "dev", "--", "-H", "0.0.0.0"]
 
 FROM deps AS build
 COPY web/ ./
+# Public values are built into the browser code.
+ARG NEXT_PUBLIC_API_URL=""
+ARG NEXT_PUBLIC_WS_URL=""
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL NEXT_PUBLIC_WS_URL=$NEXT_PUBLIC_WS_URL
 ENV NEXT_OUTPUT=standalone NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 

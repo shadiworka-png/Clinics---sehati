@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import ar from "../messages/ar.json";
-import { BACKEND_DIR, lastSmsCode, manage, uniquePhone } from "./helpers";
+import { BACKEND_DIR, lastSmsCode, manage, openRecord, uniquePhone } from "./helpers";
 
 /**
  * Phase 5 "done when": a doctor orders tests, the patient picks a lab, the lab receives the order
@@ -92,7 +92,7 @@ test("doctor orders two tests", async ({ page }) => {
 
 test("patient sees the code and picks a lab", async ({ browser }) => {
   const { context, page } = await asPatient(browser);
-  await page.goto("/record");
+  await openRecord(page);
   await page.getByRole("tab", { name: ar.record.tabs.labs }).click();
   await expect(page.getByTestId("lab-code").first()).toHaveText(orderCode);
   await page.getByTestId("choose-lab").first().click();
@@ -143,7 +143,7 @@ test("doctor sees results ready, with the low value flagged", async ({ browser }
 
 test("patient sees the results and the lab in the access log", async ({ browser }) => {
   const { context, page } = await asPatient(browser);
-  await page.goto("/record");
+  await openRecord(page);
   await page.getByRole("tab", { name: ar.record.tabs.labs }).click();
   const order = page.getByTestId("lab-order").first();
   await expect(order.getByTestId("lab-status")).toHaveText(ar.labs.status.ready);

@@ -636,3 +636,61 @@ def test_expiry_task(w: World) -> None:
     assert expire_prescriptions() == 1
     rx.refresh_from_db()
     assert rx.status == S.EXPIRED
+
+
+def _controlled_rx(w: World) -> tuple[Prescription, dict[str, int]]:
+    tram = Drug.objects.get(code="TRAM-50")
+    assert tram.controlled  # flagged by the migration
+    rx = w.issue([item(tram, 2), item(w.para, 1)])
+    prescriptions.lookup(w.pharmacy, code=rx.code, phone_last4=w.last4(), by=w.pharmacist)
+    return rx, w.items(rx)
+
+
+def test_controlled_medicine_needs_the_id_check(w: World) -> None:
+    rx, ids = _controlled_rx(w)
+    client = client_for(w.pharmacist)
+    url = w.ph_url(f"prescriptions/{rx.pk}/dispense/")
+    refused = client.post(url, {"lines": [{"item": ids["TRAM-50"], "quantity": 2}]}, format="json")
+    assert refused.status_code == 400
+    assert refused.json()["code"] == "id_check_required"
+    ok = client.post(
+        url, {"lines": [{"item": ids["TRAM-50"], "quantity": 2}], "id_checked": True}, format="json"
+    )
+    assert ok.status_code == 200, ok.content
+    assert ok.json()["dispenses"][0]["id_checked"] is True
+    log = AuditLog.objects.get(metadata__event="rx.partly_dispensed")
+    assert log.metadata["controlled"] == 1 and log.metadata["id_checked"] is True
+
+
+def test_controlled_medicine_is_dispensed_whole_only(w: World) -> None:
+    rx, ids = _controlled_rx(w)
+    with pytest.raises(prescriptions.RxError) as e:
+        prescriptions.dispense(
+            rx, w.pharmacy, {ids["TRAM-50"]: 1}, by=w.pharmacist, id_checked=True
+        )
+    assert e.value.code == "controlled_whole_only"
+    assert Dispense.objects.count() == 0
+
+
+def test_other_medicines_on_the_same_prescription_stay_flexible(w: World) -> None:
+    rx, ids = _controlled_rx(w)
+    d = prescriptions.dispense(rx, w.pharmacy, {ids["PARA-500"]: 1}, by=w.pharmacist)
+    assert d.id_checked is False  # no controlled medicine in this hand-over
+    d = prescriptions.dispense(
+        rx, w.pharmacy, {ids["TRAM-50"]: 2}, by=w.pharmacist, id_checked=True
+    )
+    assert d.id_checked is True
+    rx.refresh_from_db()
+    assert rx.status == S.DISPENSED
+
+
+def test_admin_can_flag_a_drug_as_controlled(w: World) -> None:
+    admin = make_user(is_platform_admin=True)
+    response = client_for(admin).patch(
+        f"/api/v1/admin/drugs/{w.amox.pk}/", {"controlled": True}, format="json"
+    )
+    assert response.status_code == 200, response.content
+    w.amox.refresh_from_db()
+    assert w.amox.controlled is True
+    found = client_for(w.doctor_user).get("/api/v1/drugs/", {"q": "ترامادول"}).json()
+    assert found["results"][0]["controlled"] is True

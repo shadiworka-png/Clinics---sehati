@@ -9,17 +9,31 @@ import '../push/push_controller.dart';
 import 'token_store.dart';
 
 class Me {
-  const Me({required this.id, required this.phone, required this.fullName});
+  const Me({
+    required this.id,
+    required this.phone,
+    required this.fullName,
+    this.termsCurrent = true,
+    this.recordConsentCurrent = true,
+  });
 
   factory Me.fromJson(Map<String, dynamic> json) => Me(
     id: json['id'] as int,
     phone: json['phone'] as String,
     fullName: (json['full_name'] as String?) ?? '',
+    termsCurrent: (json['terms_current'] as bool?) ?? true,
+    recordConsentCurrent: (json['record_consent_current'] as bool?) ?? true,
   );
 
   final int id;
   final String phone;
   final String fullName;
+
+  /// The current terms and privacy policy are accepted (unknown offline: true).
+  final bool termsCurrent;
+
+  /// The record-sharing explainer has been read.
+  final bool recordConsentCurrent;
 }
 
 sealed class AuthState {
@@ -87,6 +101,8 @@ class AuthController extends Notifier<AuthState> {
       'phone': phone,
       'code': code,
       'full_name': fullName.trim(),
+      // The sign-in screen states that continuing accepts the terms.
+      'accept_terms': true,
     }, false);
     // Admins and facility owners need their authenticator app: they use the web dashboard.
     if (body['mfa_required'] == true || body['mfa_setup_required'] == true) {
@@ -108,6 +124,14 @@ class AuthController extends Notifier<AuthState> {
   Future<void> updateName(String fullName) async {
     final me = await _api.patchJson('me/', {'full_name': fullName.trim()});
     state = SignedIn(Me.fromJson(me));
+  }
+
+  Future<void> acceptTerms() async {
+    state = SignedIn(Me.fromJson(await _api.postJson('me/terms/')));
+  }
+
+  Future<void> acceptRecordConsent() async {
+    state = SignedIn(Me.fromJson(await _api.postJson('me/record-consent/')));
   }
 
   /// Revokes the refresh token on the server when possible, and always forgets the

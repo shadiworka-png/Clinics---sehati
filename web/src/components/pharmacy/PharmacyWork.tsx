@@ -29,9 +29,11 @@ function DispensePanel({
     Object.fromEntries(rx.items.map((i) => [i.id, i.due])),
   );
   const [note, setNote] = useState("");
+  const [idChecked, setIdChecked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const open = isOpen(rx);
+  const needsId = rx.items.some((i) => i.drug.controlled && Number(qty[i.id] ?? 0) > 0);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -42,7 +44,7 @@ function DispensePanel({
         .filter((l) => l.quantity > 0);
       const done = await api<Prescription>(
         `facilities/${pharmacyId}/prescriptions/${rx.id}/dispense`,
-        { method: "POST", json: { lines, note } },
+        { method: "POST", json: { lines, note, id_checked: idChecked } },
       );
       setError(null);
       onDone(done);
@@ -85,6 +87,8 @@ function DispensePanel({
                   type="number"
                   min={0}
                   max={item.due}
+                  // Controlled medicines: all or nothing.
+                  step={item.drug.controlled ? item.due : 1}
                   value={qty[item.id] ?? 0}
                   onChange={(e) => setQty((q) => ({ ...q, [item.id]: Number(e.target.value) }))}
                   data-testid={`dispense-${item.drug.code}`}
@@ -101,7 +105,22 @@ function DispensePanel({
               value={note}
               onChange={(e) => setNote(e.target.value)}
             />
-            <Button type="submit" disabled={busy} data-testid="rx-dispense">
+            {needsId && (
+              <label className="flex min-h-11 items-center gap-2 font-medium">
+                <input
+                  type="checkbox"
+                  checked={idChecked}
+                  onChange={(e) => setIdChecked(e.target.checked)}
+                  data-testid="rx-id-checked"
+                />
+                {t("idChecked")}
+              </label>
+            )}
+            <Button
+              type="submit"
+              disabled={busy || (needsId && !idChecked)}
+              data-testid="rx-dispense"
+            >
               {t("dispense")}
             </Button>
           </>

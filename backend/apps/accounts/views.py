@@ -1,6 +1,8 @@
 from typing import Any
 
+from django.conf import settings
 from django.db import transaction
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -13,7 +15,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from apps.audit.models import AuditLog
 from apps.audit.service import client_ip, record
 
-from . import mfa, otp
+from . import legal, mfa, otp
 from .models import User
 from .phone import mask_phone
 from .serializers import (
@@ -102,6 +104,8 @@ class OTPVerifyView(AuthView):
                 record(AuditLog.Action.CREATE, request=request, actor=user, target=user)
         if not user.is_active:
             return error("inactive", status.HTTP_403_FORBIDDEN)
+        if data.get("accept_terms") and not user.terms_current:
+            accept_terms(user, request)
 
         if mfa.requires_second_factor(user):
             key = "mfa_required" if user.has_totp else "mfa_setup_required"
@@ -195,3 +199,70 @@ class MeView(generics.RetrieveUpdateAPIView[User]):
         if not isinstance(user, User):  # IsAuthenticated guarantees this
             raise TypeError("expected an authenticated user")
         return user
+
+
+def _signed_in(request: Request) -> User:
+    user = request.user
+    if not isinstance(user, User):  # IsAuthenticated guarantees this
+        raise TypeError("expected an authenticated user")
+    return user
+
+
+def accept_terms(user: User, request: Request) -> None:
+    user.terms_version = settings.LEGAL_TERMS_VERSION
+    user.terms_accepted_at = timezone.now()
+    user.save(update_fields=["terms_version", "terms_accepted_at"])
+    record(
+        AuditLog.Action.UPDATE,
+        request=request,
+        actor=user,
+        target=user,
+        event="terms_accepted",
+        version=user.terms_version,
+    )
+
+
+class LegalView(APIView):
+    """Current terms of use, privacy policy and record-sharing explainer (public)."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(responses={200: dict})
+    def get(self, request: Request) -> Response:
+        return Response(legal.documents())
+
+
+class AcceptTermsView(APIView):
+    """Accept the current terms and privacy policy."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=None, responses={200: MeSerializer})
+    def post(self, request: Request) -> Response:
+        user = _signed_in(request)
+        if not user.terms_current:
+            accept_terms(user, request)
+        return Response(MeSerializer(user).data)
+
+
+class AcceptRecordConsentView(APIView):
+    """The patient has read how their medical record is shared."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=None, responses={200: MeSerializer})
+    def post(self, request: Request) -> Response:
+        user = _signed_in(request)
+        if not user.record_consent_current:
+            user.record_consent_version = settings.RECORD_CONSENT_VERSION
+            user.record_consent_at = timezone.now()
+            user.save(update_fields=["record_consent_version", "record_consent_at"])
+            record(
+                AuditLog.Action.UPDATE,
+                request=request,
+                actor=user,
+                target=user,
+                event="record_consent_accepted",
+                version=user.record_consent_version,
+            )
+        return Response(MeSerializer(user).data)

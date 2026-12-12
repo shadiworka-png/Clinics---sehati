@@ -1,3 +1,4 @@
+from django.conf import settings
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny
@@ -17,7 +18,7 @@ _HealthSerializer = inline_serializer(
 
 
 class HealthView(APIView):
-    """Readiness check: app, database and cache."""
+    """Readiness check: database and cache; in production also the scheduler and backups."""
 
     permission_classes = [AllowAny]
     authentication_classes: list[type] = []
@@ -29,6 +30,10 @@ class HealthView(APIView):
             "database": "ok" if health.check_database() else "fail",
             "cache": "ok" if health.check_cache() else "fail",
         }
+        if settings.HEALTH_CHECK_SCHEDULER:
+            checks["scheduler"] = "ok" if health.check_scheduler() else "fail"
+        if settings.BACKUP_STATUS_FILE:
+            checks["backup"] = "ok" if health.check_backup(settings.BACKUP_STATUS_FILE) else "fail"
         healthy = all(value == "ok" for value in checks.values())
         return Response(
             {"status": "ok" if healthy else "degraded", "checks": checks},

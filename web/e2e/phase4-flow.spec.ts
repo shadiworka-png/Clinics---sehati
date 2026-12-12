@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import ar from "../messages/ar.json";
-import { BACKEND_DIR, lastSmsCode, manage, totp, uniquePhone } from "./helpers";
+import { BACKEND_DIR, lastSmsCode, manage, openRecord, totp, uniquePhone } from "./helpers";
 
 /**
  * Phase 4 "done when": a doctor at clinic A records a visit with a diagnosis and a file; a doctor
@@ -140,7 +140,7 @@ test("doctor B is refused, asks by SMS code and then sees the visit", async ({ b
 test("patient revokes and doctor B is refused again", async ({ browser }) => {
   const context = await browser.newContext({ storageState: STATE.patient });
   const page = await context.newPage();
-  await page.goto("/record");
+  await openRecord(page);
   await expect(page.getByTestId("visit-card").filter({ hasText: complaint })).toBeVisible();
   await page.getByRole("tab", { name: ar.record.tabs.consents }).click();
   const row = page.getByTestId("consent-row").filter({ hasText: CLINIC_B });
@@ -196,7 +196,7 @@ test("admin reviews the emergency access", async ({ page }) => {
 test("patient sees every access in the log", async ({ browser }) => {
   const context = await browser.newContext({ storageState: STATE.patient });
   const page = await context.newPage();
-  await page.goto("/record");
+  await openRecord(page);
   await page.getByRole("tab", { name: ar.record.tabs.log }).click();
   const rows = page.getByTestId("log-row");
   await expect(rows.filter({ hasText: ar.record.emergencyMark }).first()).toContainText(

@@ -25,6 +25,7 @@ def test_prod_settings_enforce_https(monkeypatch: pytest.MonkeyPatch) -> None:
     assert prod.SESSION_COOKIE_SECURE is True
     assert prod.CSRF_COOKIE_SECURE is True
     assert prod.SECURE_HSTS_SECONDS >= 31536000
+    assert prod.SECURE_REDIRECT_EXEMPT == [r"^api/health/"]  # only the probes
 
 
 def test_base_settings_require_secret_key(monkeypatch: pytest.MonkeyPatch) -> None:

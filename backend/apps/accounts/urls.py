@@ -13,4 +13,7 @@ urlpatterns = [
     path("auth/token/refresh/", TokenRefreshView.as_view(), name="token-refresh"),
     path("auth/logout/", views.LogoutView.as_view(), name="logout"),
     path("me/", views.MeView.as_view(), name="me"),
+    path("me/terms/", views.AcceptTermsView.as_view(), name="me-terms"),
+    path("me/record-consent/", views.AcceptRecordConsentView.as_view(), name="me-record-consent"),
+    path("legal/", views.LegalView.as_view(), name="legal"),
 ]

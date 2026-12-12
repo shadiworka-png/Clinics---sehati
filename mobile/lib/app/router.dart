@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../account/legal.dart';
 import '../auth/auth_controller.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../screens/appointment_screen.dart';
@@ -89,6 +90,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => RecordScreen(
           initialTab: int.tryParse(state.uri.queryParameters['tab'] ?? '') ?? 0,
         ),
+      ),
+      GoRoute(
+        path: '/legal/:doc',
+        builder: (context, state) =>
+            LegalScreen(name: state.pathParameters['doc'] ?? 'terms'),
       ),
       GoRoute(
         path: '/login',

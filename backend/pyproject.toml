@@ -9,9 +9,11 @@ dependencies = [
     "drf-spectacular>=0.28",
     "django-environ>=0.11",
     "django-cors-headers>=4.4",
-    "psycopg[binary]>=3.2",
+    "psycopg[binary,pool]>=3.2",
     "redis>=5.0",
-    "celery>=5.4",
+    "celery[redis]>=5.4",
+    # kombu's Redis transport imports it but does not declare it (found by the Phase 8 prod smoke test).
+    "packaging>=24",
     "gunicorn>=23.0",
     "python-json-logger>=3.0",
     "djangorestframework-simplejwt>=5.5",
@@ -26,6 +28,7 @@ dependencies = [
     "uvicorn-worker>=0.3",
     "openpyxl>=3.1.5",
     "defusedxml>=0.7.1",
+    "sentry-sdk>=3.1,<4",
 ]
 
 [dependency-groups]

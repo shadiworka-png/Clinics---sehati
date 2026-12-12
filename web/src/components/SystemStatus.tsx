@@ -24,12 +24,14 @@ export async function SystemStatus() {
       </div>
       {health.reachable && (
         <ul className="mt-3 space-y-1 text-ink-muted">
-          {(["database", "cache"] as const).map((name) => (
-            <li key={name} className="flex justify-between">
-              <span>{t(`checks.${name}`)}</span>
-              <span>{t(`check.${health.checks[name] === "ok" ? "ok" : "fail"}`)}</span>
-            </li>
-          ))}
+          {(["database", "cache", "scheduler", "backup"] as const)
+            .filter((name) => name in health.checks)
+            .map((name) => (
+              <li key={name} className="flex justify-between">
+                <span>{t(`checks.${name}`)}</span>
+                <span>{t(`check.${health.checks[name] === "ok" ? "ok" : "fail"}`)}</span>
+              </li>
+            ))}
         </ul>
       )}
     </Card>

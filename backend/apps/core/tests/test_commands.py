@@ -67,3 +67,21 @@ def test_file_sms_provider_requires_debug(tmp_path: Path) -> None:
         "phone": "+967777000000",
         "message": "رمز 123456",
     }
+
+
+def test_make_load_users_refuses_without_debug(tmp_path: Path) -> None:
+    with pytest.raises(CommandError):
+        call_command("make_load_users", count=1, out=str(tmp_path / "u.json"))
+
+
+@override_settings(DEBUG=True)
+def test_make_load_users_writes_tokens_for_fake_patients(tmp_path: Path) -> None:
+    call_command("seed_demo")
+    out = tmp_path / "u.json"
+    call_command("make_load_users", count=3, out=str(out))
+    data = json.loads(out.read_text())
+    assert len(data["patients"]) == 3 and data["doctors"]
+    assert data["receptionist"]["facility"]
+    users = User.objects.filter(phone__startswith="+96771")
+    assert users.count() == 3
+    assert all(u.terms_current and u.patient_profile for u in users)

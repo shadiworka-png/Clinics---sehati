@@ -1046,4 +1046,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get invoicePayFailed => 'لم يتم الدفع';
+
+  @override
+  String get legalTerms => 'شروط الاستخدام';
+
+  @override
+  String get legalPrivacy => 'سياسة الخصوصية';
+
+  @override
+  String get legalAgreePrefix => 'بالمتابعة فإنك توافق على:';
+
+  @override
+  String get legalDraft => 'نسخة أولية قيد المراجعة القانونية.';
+
+  @override
+  String get legalUnavailable => 'تعذّر تحميل النص الآن. حاول لاحقًا.';
+
+  @override
+  String get legalGateTitle => 'حدّثنا شروط الاستخدام وسياسة الخصوصية';
+
+  @override
+  String get legalGateBody =>
+      'لمتابعة استخدام صحتي اقرأ النصين ثم وافق عليهما.';
+
+  @override
+  String get legalAccept => 'قرأت وأوافق';
+
+  @override
+  String get legalConsentAccept => 'فهمت، افتح سجلي';
 }

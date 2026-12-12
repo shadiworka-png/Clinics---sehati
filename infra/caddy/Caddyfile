@@ -1,0 +1,48 @@
+# Sehati production reverse proxy: automatic HTTPS (Let's Encrypt), HTTP/2 and HTTP/3,
+# compression and security headers. SEHATI_DOMAIN and ACME_EMAIL come from .env.prod.
+{
+	email {$ACME_EMAIL}
+}
+
+{$SEHATI_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		-Server
+		-X-Powered-By
+	}
+
+	# Next.js server routes that live under /api.
+	@web_api path /api/backend/* /api/session/*
+	handle @web_api {
+		reverse_proxy web:3000
+	}
+
+	# The Django admin site is not published; use it through an SSH tunnel if ever needed.
+	handle /admin/* {
+		respond 404
+	}
+
+	# Django: REST API and live updates.
+	@django path /api/* /ws/*
+	handle @django {
+		reverse_proxy backend:8000
+	}
+
+	handle_path /static/* {
+		root * /srv/static
+		file_server
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

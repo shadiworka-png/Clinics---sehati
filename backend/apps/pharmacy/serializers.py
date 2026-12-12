@@ -26,6 +26,7 @@ class DrugSerializer(serializers.ModelSerializer[Drug]):
             "strength",
             "brands",
             "is_active",
+            "controlled",
         )
         read_only_fields = ("id",)
 
@@ -44,7 +45,7 @@ class DrugSerializer(serializers.ModelSerializer[Drug]):
 class DrugBriefSerializer(serializers.ModelSerializer[Drug]):
     class Meta:
         model = Drug
-        fields = ("id", "code", "generic_name", "name_ar", "form", "strength")
+        fields = ("id", "code", "generic_name", "name_ar", "form", "strength", "controlled")
         read_only_fields = fields
 
 
@@ -118,6 +119,7 @@ class DispenseLineInputSerializer(serializers.Serializer[Any]):
 class DispenseInputSerializer(serializers.Serializer[Any]):
     lines = DispenseLineInputSerializer(many=True)
     note = serializers.CharField(required=False, allow_blank=True, max_length=500, default="")
+    id_checked = serializers.BooleanField(required=False, default=False)
 
 
 class CancelSerializer(serializers.Serializer[Any]):
@@ -151,7 +153,7 @@ class DispenseSerializer(serializers.ModelSerializer[Dispense]):
 
     class Meta:
         model = Dispense
-        fields = ("id", "pharmacy", "pharmacist", "at", "note", "lines")
+        fields = ("id", "pharmacy", "pharmacist", "at", "note", "id_checked", "lines")
         read_only_fields = fields
 
     def get_pharmacy(self, d: Dispense) -> dict[str, Any]:

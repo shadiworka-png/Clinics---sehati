@@ -90,7 +90,19 @@ TEMPLATES = [
 ]
 
 DATABASES = {"default": env.db("DATABASE_URL")}
-DATABASES["default"]["CONN_MAX_AGE"] = env.int("DB_CONN_MAX_AGE", default=60)
+# Under ASGI every sync view runs in a thread, and persistent per-thread connections pile up
+# until Postgres refuses more (found by the Phase 8 load test). A bounded pool per process
+# instead: workers x DB_POOL_MAX_SIZE (+ Celery) must stay below Postgres max_connections.
+DB_POOL_MAX_SIZE = env.int("DB_POOL_MAX_SIZE", default=10)
+if DB_POOL_MAX_SIZE > 0:
+    DATABASES["default"]["CONN_MAX_AGE"] = 0
+    DATABASES["default"].setdefault("OPTIONS", {})["pool"] = {
+        "min_size": 1,
+        "max_size": DB_POOL_MAX_SIZE,
+        "timeout": env.int("DB_POOL_TIMEOUT", default=10),
+    }
+else:
+    DATABASES["default"]["CONN_MAX_AGE"] = env.int("DB_CONN_MAX_AGE", default=0)
 
 REDIS_URL = env("REDIS_URL")
 CACHES = {
@@ -171,6 +183,10 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
 }
 
+# Versions of the legal texts in apps/accounts/legal.py. Raising one asks every user again.
+LEGAL_TERMS_VERSION = "2026-12-12"
+RECORD_CONSENT_VERSION = "2026-12-12"
+
 SPECTACULAR_SETTINGS = {
     "TITLE": "Sehati API",
     "DESCRIPTION": "Sehati unified health platform API",
@@ -190,6 +206,14 @@ SIMPLE_JWT = {
 
 # SMS gateway (SPEC §5). Dev prints to the log; set a real provider before the pilot.
 SMS_PROVIDER = env("SMS_PROVIDER", default="apps.accounts.sms.ConsoleSMSProvider")
+# HttpSMSProvider: any HTTPS gateway, by configuration (docs/ops/providers.md).
+SMS_HTTP_URL = env("SMS_HTTP_URL", default="")
+SMS_HTTP_METHOD = env("SMS_HTTP_METHOD", default="POST")
+SMS_HTTP_FORMAT = env("SMS_HTTP_FORMAT", default="json")
+SMS_HTTP_FIELDS = env("SMS_HTTP_FIELDS", default='{"to": "{phone}", "text": "{message}"}')
+SMS_HTTP_HEADERS = env("SMS_HTTP_HEADERS", default="{}")
+SMS_HTTP_API_KEY = env("SMS_HTTP_API_KEY", default="")
+SMS_HTTP_PHONE = env("SMS_HTTP_PHONE", default="e164")
 
 # Mobile wallets (Phase 7). Only the mock exists until the owner chooses providers.
 PAYMENT_PROVIDERS = {"mock": "apps.billing.payments.MockWalletProvider"}
@@ -206,6 +230,7 @@ CELERY_TASK_ALWAYS_EAGER = env.bool("CELERY_TASK_ALWAYS_EAGER", default=False)
 CELERY_TASK_TIME_LIMIT = 300
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE = {
+    "heartbeat": {"task": "apps.core.tasks.heartbeat", "schedule": 60},
     "send-reminders": {
         "task": "apps.notifications.tasks.send_reminders",
         "schedule": 15 * 60,
@@ -240,6 +265,18 @@ SUPPORT_PHONE = env("SUPPORT_PHONE", default="")
 REMINDER_HOURS_BEFORE = env.int("REMINDER_HOURS_BEFORE", default=3)
 
 LOG_LEVEL = env("LOG_LEVEL", default="INFO")
+# Error tracking: on only when a DSN is set (sentry.io or self-hosted GlitchTip).
+SENTRY_DSN = env("SENTRY_DSN", default="")
+SENTRY_ENVIRONMENT = env("SENTRY_ENVIRONMENT", default="production")
+SENTRY_TRACES_SAMPLE_RATE = env.float("SENTRY_TRACES_SAMPLE_RATE", default=0.0)
+APP_RELEASE = env("APP_RELEASE", default="")
+
+# Health checks beyond database and cache, switched on where those parts run.
+HEALTH_CHECK_SCHEDULER = env.bool("HEALTH_CHECK_SCHEDULER", default=False)
+HEARTBEAT_MAX_AGE_SECONDS = 180
+BACKUP_STATUS_FILE = env("BACKUP_STATUS_FILE", default="")
+BACKUP_MAX_AGE_HOURS = env.int("BACKUP_MAX_AGE_HOURS", default=26)
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,

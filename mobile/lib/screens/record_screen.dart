@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../account/account_service.dart';
+import '../account/legal.dart';
 import '../app/theme.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../models/labs.dart';
@@ -26,8 +27,9 @@ class RecordScreen extends StatelessWidget {
   final int initialTab;
 
   @override
-  Widget build(BuildContext context) =>
-      MedicalGate(child: _RecordTabs(initialTab: initialTab));
+  Widget build(BuildContext context) => MedicalGate(
+    child: RecordConsentGate(child: _RecordTabs(initialTab: initialTab)),
+  );
 }
 
 class _RecordTabs extends ConsumerWidget {
@@ -695,7 +697,7 @@ class _LabItemLine extends StatelessWidget {
           Text(
             value == null || value.isEmpty
                 ? item.test.nameAr
-                : '${item.test.nameAr}: $value ${item.test.unit}$flag'.trim(),
+                : '${item.test.nameAr}: ${measure('$value ${item.test.unit}'.trim())}$flag',
             style: TextStyle(
               fontWeight: FontWeight.w600,
               color: item.abnormal ? SehatiColors.danger : SehatiColors.ink,

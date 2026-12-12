@@ -3,6 +3,7 @@
 from datetime import date, time, timedelta
 from typing import Any
 
+from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
@@ -22,8 +23,6 @@ class Command(BaseCommand):
     help = "Load fake demo data (admin, facilities, staff, patients). Development only."
 
     def handle(self, *args: Any, **options: Any) -> None:
-        from django.conf import settings
-
         if not settings.DEBUG:
             raise CommandError("seed_demo only runs with DEBUG on")
         with transaction.atomic():
@@ -32,6 +31,10 @@ class Command(BaseCommand):
 
     def _user(self, n: int, name: str, **extra: Any) -> User:
         user, _ = User.objects.get_or_create(phone=fake_phone(n), defaults={"full_name": name})
+        # Demo accounts have read the legal texts, so demos open straight to the feature.
+        now = timezone.now()
+        user.terms_version, user.terms_accepted_at = settings.LEGAL_TERMS_VERSION, now
+        user.record_consent_version, user.record_consent_at = settings.RECORD_CONSENT_VERSION, now
         for key, value in extra.items():
             setattr(user, key, value)
         user.save()

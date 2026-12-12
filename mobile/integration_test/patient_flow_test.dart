@@ -333,7 +333,7 @@ void main() {
 
     // Phase 5: the seeded lab result, with the low hemoglobin flagged.
     await tapWhenShown(tester, find.byKey(const Key('tab-labs')));
-    await pumpUntil(tester, find.textContaining('الهيموجلوبين: 11.2'));
+    await pumpUntil(tester, find.textContaining('الهيموجلوبين: \u206611.2'));
     expect(find.textContaining('منخفض'), findsWidgets);
     await screenshot(tester, 'lab-results');
 

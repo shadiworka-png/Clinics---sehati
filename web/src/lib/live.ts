@@ -6,11 +6,12 @@ import type { Position } from "@/lib/types";
 
 const POLL_MS = 15_000;
 
-/** WebSocket origin of the API (ws:// or wss://), or "" when live sockets are not configured. */
+/** WebSocket origin of the API (wss in production), or "" when live sockets are not configured. */
 export function wsOrigin(): string {
   const explicit = process.env.NEXT_PUBLIC_WS_URL;
   if (explicit) return explicit.replace(/\/+$/, "");
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "";
+  // https -> wss in production; plain ws only for a local http API.
   return apiUrl.replace(/^http/, "ws").replace(/\/+$/, "");
 }
 

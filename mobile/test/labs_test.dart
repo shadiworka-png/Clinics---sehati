@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sehati_patient/models/labs.dart' show measure;
+import 'package:sehati_patient/models/prescriptions.dart' show ltr;
 import 'package:material_ui/material_ui.dart';
 import 'package:sehati_patient/auth/token_store.dart';
 import 'package:sehati_patient/push/push_client.dart';
@@ -134,9 +136,14 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).last,
     );
-    expect(find.text('الهيموجلوبين: 9.5 g/dL · منخفض'), findsOneWidget);
-    expect(find.text('المعدل الطبيعي: 12 – 17.5 g/dL'), findsWidgets);
-    expect(find.text('سكر صائم: 90 mg/dL'), findsOneWidget);
+    // Value and unit read left to right inside the Arabic line.
+    expect(
+      find.text('الهيموجلوبين: ${ltr('9.5 g/dL')} · منخفض'),
+      findsOneWidget,
+    );
+    expect(find.text('المعدل الطبيعي: ${ltr('12 – 17.5 g/dL')}'), findsWidgets);
+    expect(find.text('سكر صائم: ${ltr('90 mg/dL')}'), findsOneWidget);
+    expect(measure('سلبي'), 'سلبي'); // Arabic results are left as they are
     expect(find.text('المجموع: 2300 ريال'), findsOneWidget);
     expect(h.backend.paths, contains('GET me/lab-orders/'));
   });

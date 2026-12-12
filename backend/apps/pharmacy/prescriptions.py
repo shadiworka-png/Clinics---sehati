@@ -260,6 +260,7 @@ def dispense(
     *,
     by: User,
     note: str = "",
+    id_checked: bool = False,
 ) -> Dispense:
     """Hand over some or all of what is still due. The row lock makes two pharmacists at the same
     moment take turns, so the second one sees what the first gave."""
@@ -285,8 +286,23 @@ def dispense(
                     "more_than_due",
                     409,
                 )
+        controlled = [items[i] for i in wanted if items[i].drug.controlled]
+        for item in controlled:
+            # Controlled medicines: all of it in one hand-over, never in parts.
+            if item.dispensed or wanted[item.pk] != item.quantity:
+                raise RxError(
+                    f"{item.drug.name_ar} دواء خاضع للرقابة: يُصرف كاملًا ({item.quantity}) مرة واحدة",
+                    "controlled_whole_only",
+                    409,
+                )
+        if controlled and not id_checked:
+            raise RxError("تحقق من هوية المستلم قبل صرف دواء خاضع للرقابة", "id_check_required")
         record_ = Dispense.objects.create(
-            prescription=rx, pharmacy=pharmacy, pharmacist=by, note=note.strip()
+            prescription=rx,
+            pharmacy=pharmacy,
+            pharmacist=by,
+            note=note.strip(),
+            id_checked=bool(controlled) and id_checked,
         )
         DispenseLine.objects.bulk_create(
             DispenseLine(dispense=record_, item=items[i], quantity=q) for i, q in wanted.items()
@@ -304,6 +320,8 @@ def dispense(
             by,
             "rx.dispensed" if done else "rx.partly_dispensed",
             facility_id=pharmacy.pk,
+            controlled=len(controlled),
+            id_checked=record_.id_checked,
         )
     _push(
         rx,
