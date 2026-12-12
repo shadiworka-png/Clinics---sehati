@@ -11,7 +11,9 @@ dependencies = [
     "django-cors-headers>=4.4",
     "psycopg[binary,pool]>=3.2",
     "redis>=5.0",
-    "celery>=5.4",
+    "celery[redis]>=5.4",
+    # kombu's Redis transport imports it but does not declare it (found by the Phase 8 prod smoke test).
+    "packaging>=24",
     "gunicorn>=23.0",
     "python-json-logger>=3.0",
     "djangorestframework-simplejwt>=5.5",

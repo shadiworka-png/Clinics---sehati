@@ -21,8 +21,13 @@
 		reverse_proxy web:3000
 	}
 
-	# Django: REST API, live updates and the staff-only admin site.
-	@django path /api/* /ws/* /admin/*
+	# The Django admin site is not published; use it through an SSH tunnel if ever needed.
+	handle /admin/* {
+		respond 404
+	}
+
+	# Django: REST API and live updates.
+	@django path /api/* /ws/*
 	handle @django {
 		reverse_proxy backend:8000
 	}

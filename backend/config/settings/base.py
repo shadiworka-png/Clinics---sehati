@@ -206,6 +206,14 @@ SIMPLE_JWT = {
 
 # SMS gateway (SPEC §5). Dev prints to the log; set a real provider before the pilot.
 SMS_PROVIDER = env("SMS_PROVIDER", default="apps.accounts.sms.ConsoleSMSProvider")
+# HttpSMSProvider: any HTTPS gateway, by configuration (docs/ops/providers.md).
+SMS_HTTP_URL = env("SMS_HTTP_URL", default="")
+SMS_HTTP_METHOD = env("SMS_HTTP_METHOD", default="POST")
+SMS_HTTP_FORMAT = env("SMS_HTTP_FORMAT", default="json")
+SMS_HTTP_FIELDS = env("SMS_HTTP_FIELDS", default='{"to": "{phone}", "text": "{message}"}')
+SMS_HTTP_HEADERS = env("SMS_HTTP_HEADERS", default="{}")
+SMS_HTTP_API_KEY = env("SMS_HTTP_API_KEY", default="")
+SMS_HTTP_PHONE = env("SMS_HTTP_PHONE", default="e164")
 
 # Mobile wallets (Phase 7). Only the mock exists until the owner chooses providers.
 PAYMENT_PROVIDERS = {"mock": "apps.billing.payments.MockWalletProvider"}
