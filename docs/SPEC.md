@@ -156,3 +156,13 @@ Modular Django apps per domain, type hints, ruff, black, mypy, OpenAPI docs.
 - ICD-10: starter list of about 400 common conditions with Arabic labels for the owner (or a trusted doctor) to check; full licensed list importable later.
 - No private doctor notes: the patient sees the whole record.
 - App lock: 4-digit PIN plus fingerprint on medical screens and after 5 minutes in the background.
+
+## 11. Standing approval and Phase 5 decisions (owner, 2026-12-12)
+
+- Standing approval: the owner approved building and merging phases 5 to 8 with the engineering team's recommended defaults, without a separate approval per phase. Work still stops for failing CI, for anything that needs the owner's accounts, secrets or payments, and for choices that change the project's goal. Go-live (Phase 8) stays the owner's decision.
+- Test catalog: starter list of about 80 common tests with Arabic names, admin-editable; a full list can be imported later.
+- The patient picks the lab (app/web, or by giving the order code at any lab counter). The doctor cannot force a lab.
+- Lab staff see the patient's name, age, sex, the ordered tests and the doctor's note, never the rest of the record.
+- Results can be corrected after "ready" with a reason; history is kept and shown.
+- No self-ordered tests in Phase 5. Prices are shown when choosing a lab; payment comes in Phase 7.
+- Orders not received by any lab expire after 30 days.
