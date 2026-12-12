@@ -114,7 +114,7 @@ Modular Django apps per domain, type hints, ruff, black, mypy, OpenAPI docs.
 
 1. **[Open] Hosting and data residency** (also decides the S3-compatible storage provider). Cloud outside Yemen or a server in-country? Any legal requirement for data to stay in Yemen? Needed by Phase 8; affects backups and TLS setup.
 2. **[Open] SMS gateway provider** for Yemen (needed before pilot; mock until then).
-3. **[Open] Mobile wallet providers** (Phase 7).
+3. **[Open] Mobile wallet providers** (Phase 7). Until chosen, Phase 7 ships the provider interface with a mock wallet (see §13).
 4. ~~Digit style~~ – decided 2026-12-11: Western digits (see §9).
 5. ~~ICD-10 Arabic labels source~~ – decided 2026-12-11: starter list of about 400 common conditions with Arabic labels, admin-editable; a licensed full list can be imported later (see §10).
 6. ~~Drug catalog source~~ – decided 2026-12-12: starter list of about 120 WHO essential medicines with Arabic names, admin-editable; a Yemen list can be imported later (see §12).
@@ -174,3 +174,11 @@ Modular Django apps per domain, type hints, ruff, black, mypy, OpenAPI docs.
 - Partial dispensing is allowed, across pharmacies, until nothing is due; a dispense can never exceed what is due.
 - Pharmacists find a prescription by its code and the last 4 digits of the patient's phone; they see name, age, sex, items and the doctor's note only.
 - Stock is three states (available, limited, unavailable), entered by hand or uploaded from Excel. No medicine prices in this phase. Controlled medicines get no special handling yet (Phase 8 item).
+
+## 13. Phase 7 decisions (standing approval, 2026-12-12)
+
+- Invoices and receipts are print-ready Arabic web pages; amounts in whole YER; gapless numbering per facility and year.
+- Issued invoices never change; the owner can void before any payment, and refunds are separate rows (owner only).
+- Payment provider interface with a mock wallet and signed, replay-safe webhooks; real wallets after the owner chooses them.
+- Plans and subscriptions are managed by the admin; in the pilot an ended subscription only shows a warning.
+- Facility and admin reports with Excel export; anonymized diagnosis counts per district and month for the admin, cells under 5 patients hidden.
