@@ -85,6 +85,18 @@ export default function FacilityPage({ params }: { params: Promise<{ id: string 
             {t("openPharmacy")}
           </Link>
         )}
+      {approved &&
+        facility.roles.some((r) =>
+          ["owner", "receptionist", "lab_staff", "pharmacist"].includes(r),
+        ) && (
+          <Link
+            href={`/billing/${facility.id}`}
+            className="flex min-h-14 items-center justify-center rounded-xl border-2 border-brand-600 px-5 text-lg font-bold text-brand-700 hover:bg-brand-50"
+            data-testid="open-billing"
+          >
+            {t("openBilling")}
+          </Link>
+        )}
       <Tabs tabs={tabs} active={tab} onChange={setTab} />
       {!approved && isOwner && <Alert tone="warn">{t("notApprovedYet")}</Alert>}
       {tab === "profile" && (

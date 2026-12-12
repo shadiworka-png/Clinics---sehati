@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Card, TextField } from "@/components/ui";
 import { api, ApiError } from "@/lib/client";
@@ -117,6 +118,7 @@ function OrderPanel({
 }) {
   const t = useTranslations("labs");
   const tc = useTranslations("common");
+  const tb = useTranslations("billing");
   const base = `facilities/${labId}/lab-orders/${order.id}`;
   const [values, setValues] = useState<Record<number, string>>(() =>
     Object.fromEntries(order.items.map((i) => [i.id, i.value ?? ""])),
@@ -202,6 +204,15 @@ function OrderPanel({
           <Button variant="secondary" onClick={() => void post("start", t("start"))}>
             {t("start")}
           </Button>
+        )}
+        {order.status !== "ordered" && (
+          <Link
+            href={`/billing/${labId}?lab_order=${order.id}`}
+            className="inline-flex min-h-12 items-center rounded-xl border border-line px-5 font-medium hover:bg-brand-50"
+            data-testid="lab-bill"
+          >
+            {tb("bill")}
+          </Link>
         )}
       </div>
       {canEnter && (
