@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 from rest_framework.test import APIClient
 
@@ -44,3 +46,39 @@ def test_deleting_my_account_stops_sign_in_at_once(api_client: APIClient) -> Non
 
 def test_needs_sign_in(api_client: APIClient) -> None:
     assert api_client.post(URL, {}).status_code == 401
+
+
+# --- Store reviewers' demo login -------------------------------------------------------------
+
+REVIEW = "+967700000099"
+
+
+def test_store_review_phone_uses_the_fixed_code_without_sms(
+    api_client: APIClient, settings: Any
+) -> None:
+    from apps.accounts.sms import MemorySMSProvider
+
+    settings.STORE_REVIEW_PHONE = REVIEW
+    settings.STORE_REVIEW_CODE = "246810"
+    assert api_client.post("/api/v1/auth/otp/request/", {"phone": REVIEW}).status_code == 202
+    assert MemorySMSProvider.outbox == []
+    body = api_client.post("/api/v1/auth/otp/verify/", {"phone": REVIEW, "code": "246810"})
+    assert body.status_code == 200
+
+
+def test_review_code_is_off_by_default_and_never_for_staff(
+    api_client: APIClient, settings: Any
+) -> None:
+    from apps.accounts.sms import MemorySMSProvider
+
+    settings.STORE_REVIEW_PHONE = REVIEW
+    settings.STORE_REVIEW_CODE = ""
+    api_client.post("/api/v1/auth/otp/request/", {"phone": REVIEW})
+    assert len(MemorySMSProvider.outbox) == 1
+
+    settings.STORE_REVIEW_CODE = "246810"
+    User.objects.create_user(REVIEW, is_platform_admin=True)
+    api_client.post("/api/v1/auth/otp/request/", {"phone": REVIEW})
+    assert len(MemorySMSProvider.outbox) == 2
+    wrong = api_client.post("/api/v1/auth/otp/verify/", {"phone": REVIEW, "code": "246810"})
+    assert wrong.status_code != 200

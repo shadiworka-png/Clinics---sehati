@@ -11,7 +11,7 @@ from django.core.cache import cache
 from django.db import transaction
 from django.utils import timezone
 
-from .models import OTPChallenge
+from .models import OTPChallenge, User
 from .tasks import send_sms
 
 
@@ -87,7 +87,8 @@ def issue(phone: str, ip: str | None) -> None:
     if ip and _hit(f"otp:req-ip:{ip}", LIMITS.requests_window) > per_ip:
         raise OTPError("too_many_requests", retry_after=LIMITS.requests_window)
 
-    code = f"{secrets.randbelow(1_000_000):06d}"
+    review = _store_review_code(phone)
+    code = review or f"{secrets.randbelow(1_000_000):06d}"
     now = timezone.now()
     with transaction.atomic():
         # Only the newest code is valid.
@@ -95,8 +96,29 @@ def issue(phone: str, ip: str | None) -> None:
         OTPChallenge.objects.create(
             phone=phone, code_hash=hash_code(code), expires_at=now + LIMITS.ttl
         )
+    if review:
+        return  # the store reviewer already has the code; no SMS
     message = f"رمز الدخول إلى صحتي: {code}\nلا تشاركه مع أحد. صالح لمدة 5 دقائق."
     transaction.on_commit(lambda: send_sms.delay(phone, message))
+
+
+def _store_review_code(phone: str) -> str | None:
+    """Fixed code for the app store reviewers' demo patient (STORE_REVIEW_PHONE/CODE).
+
+    Apple and Google reviewers cannot receive Yemeni SMS, so they get one patient account with
+    a fixed code given in the store's review notes. Never for staff, owners or admins; off
+    unless both settings are set; lockout and rate limits still apply.
+    """
+    review_phone = getattr(settings, "STORE_REVIEW_PHONE", "")
+    review_code = getattr(settings, "STORE_REVIEW_CODE", "")
+    if not review_phone or phone != review_phone:
+        return None
+    if not (review_code.isdigit() and len(review_code) == 6):
+        return None
+    user = User.objects.filter(phone=phone).first()
+    if user is not None and (user.is_platform_admin or user.is_staff or user.memberships.exists()):
+        return None
+    return review_code
 
 
 def verify(phone: str, code: str) -> None:
