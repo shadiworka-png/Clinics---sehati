@@ -51,6 +51,7 @@ class _SehatiAppState extends ConsumerState<SehatiApp> {
   int? _recordTab(PushMessage message) => switch (message.kind) {
     'consent_request' => 2,
     'emergency_access' => 3,
+    'lab_order' || 'lab_ready' => 4,
     _ => null,
   };
 

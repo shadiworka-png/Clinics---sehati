@@ -435,5 +435,81 @@
   "lockTooMany": "محاولات كثيرة. سجّل الدخول من جديد.",
   "lockFingerprint": "استخدم البصمة",
   "lockReason": "افتح سجلك الطبي",
-  "cancel": "إلغاء"
+  "cancel": "إلغاء",
+  "recordTabLabs": "التحاليل",
+  "labsEmpty": "لا توجد طلبات تحاليل.",
+  "labsCode": "رمز الطلب",
+  "labsCodeHint": "اعرض هذا الرمز في المختبر الذي تختاره.",
+  "labsOrderedBy": "طلبه {doctor} · {facility}",
+  "@labsOrderedBy": {
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      },
+      "facility": {
+        "type": "String"
+      }
+    }
+  },
+  "labsAt": "في {lab}",
+  "@labsAt": {
+    "placeholders": {
+      "lab": {
+        "type": "String"
+      }
+    }
+  },
+  "labsStatusOrdered": "بانتظار المختبر",
+  "labsStatusReceived": "استلمه المختبر",
+  "labsStatusSampleTaken": "أُخذت العينة",
+  "labsStatusInProgress": "قيد التحليل",
+  "labsStatusReady": "النتائج جاهزة",
+  "labsStatusCancelled": "ملغى",
+  "labsStatusExpired": "منتهي",
+  "labsResultsLater": "تظهر النتائج هنا عندما يصدرها المختبر.",
+  "labsTotal": "المجموع: {amount} ريال",
+  "@labsTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "labsFlagLow": "منخفض",
+  "labsFlagHigh": "مرتفع",
+  "labsCorrected": "عُدّلت النتيجة",
+  "labsUrgent": "عاجل",
+  "labsChooseLab": "اختر مختبرًا",
+  "labsChooseHint": "المختبرات التي تجري كل التحاليل المطلوبة، الأرخص أولًا.",
+  "labsNoLabs": "لا يوجد مختبر يجري كل هذه التحاليل حاليًا.",
+  "labsLabLine": "{total} ريال · النتائج خلال {hours} ساعة تقريبًا",
+  "@labsLabLine": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "labsChosen": "اخترت {lab}. اذهب إليه واعرض رمز الطلب.",
+  "@labsChosen": {
+    "placeholders": {
+      "lab": {
+        "type": "String"
+      }
+    }
+  },
+  "labsCancel": "إلغاء الطلب",
+  "labsCancelConfirm": "إلغاء طلب التحاليل؟",
+  "labsCancelled": "أُلغي الطلب.",
+  "labsReference": "المعدل الطبيعي: {range}",
+  "@labsReference": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  }
 }

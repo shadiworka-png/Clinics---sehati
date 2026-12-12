@@ -6,7 +6,7 @@ Digital health platform for Yemen (pilot: Taiz). Connects patients, clinics, lab
 - Phase plans: [`docs/plans/`](docs/plans/)
 - Changes: [`docs/CHANGELOG.md`](docs/CHANGELOG.md)
 
-**Status:** Phases 0–3 approved. Phase 4 (medical record and consent) built, awaiting owner approval.
+**Status:** Phases 0–4 approved and merged. Phase 5 (labs and test results) built under the owner's standing approval for phases 5–8.
 
 ## Repository layout
 
@@ -89,6 +89,16 @@ Sign in as the patient `700000050`, find "د. أنور ناجي الأغبري",
 5. Try "دخول طارئ" as the second doctor, then review it as the admin at `/admin/emergency`.
 
 In the app, "سجلي الطبي" is in the account tab; the first visit asks you to choose a 4-digit PIN.
+
+### Try Phase 5 (labs and test results)
+
+1. Sign in as the patient `700000050` and join today's queue with "د. أنور ناجي الأغبري".
+2. Sign in as `700000023`, open the patient from "عيادتي اليوم" and use "طلب تحاليل" to order, for example, "الهيموجلوبين" and "سكر صائم". The order code is shown and texted to the patient.
+3. As the patient, open "سجلي الطبي" → "التحاليل", press "اختر مختبرًا" and pick a lab (or skip this and just give the code at the lab).
+4. Sign in as the lab staff `700000040`, open "مختبر النور الطبي" → "فتح المختبر", enter the code and the last 4 digits of the patient's phone, receive, mark the sample, enter results and press "إصدار النتائج".
+5. The doctor sees the result under "نتائج تحاليل جاهزة"; the patient sees it (low values in red) on the web and in the app.
+
+The demo patient also has an older finished result (low hemoglobin) to look at straight away.
 
 ## Run without Docker
 

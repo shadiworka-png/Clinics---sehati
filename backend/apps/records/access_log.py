@@ -18,6 +18,15 @@ LABELS = {
     "emergency.opened": "فتح السجل في حالة طارئة",
     "consent.requested": "طلب الاطلاع على السجل",
     "consent.granted": "حصل على الموافقة",
+    "lab.ordered": "طلب تحاليل",
+    "lab.looked_up": "فتح طلب التحاليل في المختبر",
+    "lab.received": "استلم طلب التحاليل",
+    "lab.viewed": "اطّلع على نتائج التحاليل",
+    "lab.listed": "اطّلع على طلبات التحاليل",
+    "lab.results_entered": "أدخل نتائج التحاليل",
+    "lab.report_attached": "أرفق تقرير التحاليل",
+    "lab.ready": "أصدر نتائج التحاليل",
+    "lab.corrected": "عدّل نتائج التحاليل",
 }
 
 

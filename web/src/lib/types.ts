@@ -210,6 +210,7 @@ export type DoctorRecord = {
   can_write: boolean;
   profile: MedicalProfile | null;
   visits: VisitRow[];
+  lab_orders: LabOrder[];
 };
 export type RecordAccess = {
   level: AccessLevel;
@@ -251,7 +252,12 @@ export type ConsentRequestRow = {
   expires_at: string;
   created_at: string;
 };
-export type MyRecord = { patient: Person; profile: MedicalProfile; visits: VisitRow[] };
+export type MyRecord = {
+  patient: Person;
+  profile: MedicalProfile;
+  visits: VisitRow[];
+  lab_orders: LabOrder[];
+};
 export type AccessLogRow = {
   id: number;
   at: string;
@@ -281,4 +287,64 @@ export type VisitTemplate = {
   complaint: string;
   examination: string;
   plan: string;
+};
+
+// Phase 5: labs.
+export type LabTest = {
+  id: number;
+  code: string;
+  name_ar: string;
+  name_en?: string;
+  sample: string;
+  unit: string;
+  result_kind: "number" | "text" | "file";
+  low: string | null;
+  high: string | null;
+  normal_text: string;
+};
+export type LabStatus =
+  "ordered" | "received" | "sample_taken" | "in_progress" | "ready" | "cancelled" | "expired";
+export type LabOrderItem = {
+  id: number;
+  test: LabTest;
+  price: string | null;
+  value: string | null;
+  flag: "low" | "normal" | "high" | "" | null;
+};
+export type LabOrder = {
+  id: number;
+  code: string;
+  status: LabStatus;
+  status_label: string;
+  priority: "routine" | "urgent";
+  note: string;
+  patient: { id: number; full_name: string; sex: "male" | "female"; age: number };
+  doctor: { id: number; full_name: string };
+  facility: { id: number; name: string };
+  lab: { id: number; name: string; phone: string; address: string } | null;
+  items: LabOrderItem[];
+  total: number | null;
+  report: number | null;
+  created_at: string;
+  expires_at: string;
+  received_at: string | null;
+  ready_at: string | null;
+  corrected_at: string | null;
+  events: { status: LabStatus; kind: string; note: string; at: string }[];
+};
+export type LabChoice = {
+  id: number;
+  name: string;
+  district: string;
+  address: string;
+  phone: string;
+  total: number;
+  turnaround_hours: number;
+};
+export type LabOffer = {
+  id: number;
+  test: LabTest;
+  price: string;
+  turnaround_hours: number;
+  is_available: boolean;
 };

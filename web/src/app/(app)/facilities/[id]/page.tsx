@@ -63,6 +63,17 @@ export default function FacilityPage({ params }: { params: Promise<{ id: string 
           {t("openClinic")}
         </Link>
       )}
+      {approved &&
+        facility.kind === "lab" &&
+        (facility.roles.includes("owner") || facility.roles.includes("lab_staff")) && (
+          <Link
+            href={`/lab/${facility.id}`}
+            className="flex min-h-14 items-center justify-center rounded-xl bg-brand-600 px-5 text-lg font-bold text-white hover:bg-brand-700"
+            data-testid="open-lab"
+          >
+            {t("openLab")}
+          </Link>
+        )}
       <Tabs tabs={tabs} active={tab} onChange={setTab} />
       {!approved && isOwner && <Alert tone="warn">{t("notApprovedYet")}</Alert>}
       {tab === "profile" && (

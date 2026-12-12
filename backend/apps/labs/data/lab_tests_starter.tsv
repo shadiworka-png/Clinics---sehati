@@ -1,0 +1,84 @@
+# code	name_en	name_ar	sample	unit	result_kind	low	high	normal_text
+# Adult reference ranges for a starting point; each lab and a doctor should review them.
+CBC-HB	Hemoglobin	الهيموجلوبين	دم	g/dL	number	12	17.5	
+CBC-WBC	White blood cells	كريات الدم البيضاء	دم	10^3/µL	number	4	11	
+CBC-PLT	Platelets	الصفائح الدموية	دم	10^3/µL	number	150	400	
+CBC-RBC	Red blood cells	كريات الدم الحمراء	دم	10^6/µL	number	4.2	6.1	
+CBC-HCT	Hematocrit	الهيماتوكريت	دم	%	number	36	52	
+CBC-MCV	Mean corpuscular volume	متوسط حجم الكرية	دم	fL	number	80	100	
+CBC-NEUT	Neutrophils	العدلات	دم	%	number	40	75	
+CBC-LYM	Lymphocytes	الخلايا اللمفاوية	دم	%	number	20	45	
+CBC-EOS	Eosinophils	الحمضات	دم	%	number	1	6	
+ESR	Erythrocyte sedimentation rate	سرعة الترسيب	دم	mm/h	number	0	20	
+RETIC	Reticulocyte count	الخلايا الشبكية	دم	%	number	0.5	2.5	
+BLOOD-GROUP	Blood group and Rh	فصيلة الدم	دم		text			
+FBS	Fasting blood sugar	سكر صائم	دم	mg/dL	number	70	100	
+RBS	Random blood sugar	سكر عشوائي	دم	mg/dL	number	70	140	
+PPBS	Postprandial blood sugar (2h)	سكر بعد الأكل بساعتين	دم	mg/dL	number	70	140	
+HBA1C	Hemoglobin A1c	السكر التراكمي	دم	%	number	4	5.7	
+OGTT	Oral glucose tolerance test	اختبار تحمل الجلوكوز	دم		file			
+CHOL	Total cholesterol	الكوليسترول الكلي	دم	mg/dL	number		200	
+TG	Triglycerides	الدهون الثلاثية	دم	mg/dL	number		150	
+HDL	HDL cholesterol	الكوليسترول النافع	دم	mg/dL	number	40		
+LDL	LDL cholesterol	الكوليسترول الضار	دم	mg/dL	number		130	
+UREA	Blood urea	اليوريا	دم	mg/dL	number	15	45	
+CREAT	Creatinine	الكرياتينين	دم	mg/dL	number	0.6	1.3	
+URIC	Uric acid	حمض اليوريك	دم	mg/dL	number	3.5	7.2	
+NA	Sodium	الصوديوم	دم	mmol/L	number	135	145	
+K	Potassium	البوتاسيوم	دم	mmol/L	number	3.5	5.1	
+CL	Chloride	الكلوريد	دم	mmol/L	number	98	107	
+CA	Calcium	الكالسيوم	دم	mg/dL	number	8.5	10.5	
+PHOS	Phosphorus	الفوسفور	دم	mg/dL	number	2.5	4.5	
+MG	Magnesium	المغنيسيوم	دم	mg/dL	number	1.7	2.4	
+ALT	ALT (SGPT)	إنزيم الكبد ALT	دم	U/L	number	7	56	
+AST	AST (SGOT)	إنزيم الكبد AST	دم	U/L	number	10	40	
+ALP	Alkaline phosphatase	الفوسفاتيز القلوي	دم	U/L	number	44	147	
+TBIL	Total bilirubin	البيليروبين الكلي	دم	mg/dL	number	0.1	1.2	
+DBIL	Direct bilirubin	البيليروبين المباشر	دم	mg/dL	number	0	0.3	
+ALB	Albumin	الألبومين	دم	g/dL	number	3.5	5	
+TP	Total protein	البروتين الكلي	دم	g/dL	number	6	8.3	
+GGT	Gamma GT	إنزيم GGT	دم	U/L	number	9	48	
+AMYL	Amylase	الأميليز	دم	U/L	number	30	110	
+LIPASE	Lipase	الليباز	دم	U/L	number	10	140	
+TSH	TSH	الهرمون المنبه للغدة الدرقية	دم	mIU/L	number	0.4	4	
+FT4	Free T4	هرمون الغدة الدرقية الحر T4	دم	ng/dL	number	0.8	1.8	
+FT3	Free T3	هرمون الغدة الدرقية الحر T3	دم	pg/mL	number	2.3	4.2	
+VITD	Vitamin D (25-OH)	فيتامين د	دم	ng/mL	number	30	100	
+B12	Vitamin B12	فيتامين ب12	دم	pg/mL	number	200	900	
+FERR	Ferritin	مخزون الحديد (الفيريتين)	دم	ng/mL	number	15	300	
+IRON	Serum iron	الحديد في الدم	دم	µg/dL	number	60	170	
+TIBC	Total iron binding capacity	السعة الكلية لربط الحديد	دم	µg/dL	number	240	450	
+CRP	C-reactive protein	بروتين سي التفاعلي	دم	mg/L	number		10	
+RF	Rheumatoid factor	عامل الروماتويد	دم	IU/mL	number		14	
+ASO	Antistreptolysin O	أجسام مضادة للمكورات (ASO)	دم	IU/mL	number		200	
+PT	Prothrombin time	زمن البروثرومبين	دم	s	number	11	13.5	
+INR	INR	نسبة INR	دم		number	0.8	1.1	
+APTT	APTT	زمن الثرومبوبلاستين الجزئي	دم	s	number	25	35	
+TROP	Troponin I	التروبونين	دم	ng/mL	number		0.04	
+PSA	Total PSA	مستضد البروستاتا	دم	ng/mL	number		4	
+BHCG	Beta hCG (blood)	هرمون الحمل في الدم	دم	mIU/mL	number		5	
+UPT	Urine pregnancy test	اختبار الحمل في البول	بول		text			سلبي
+MAL-RDT	Malaria rapid test	فحص الملاريا السريع	دم		text			سلبي
+MAL-FILM	Malaria blood film	فحص الملاريا بالشريحة	دم		text			لا توجد طفيليات
+WIDAL	Widal test (typhoid)	فحص التيفوئيد (فيدال)	دم		text			سلبي
+TYPH-IGM	Typhoid IgM rapid test	فحص التيفوئيد السريع IgM	دم		text			سلبي
+HBSAG	Hepatitis B surface antigen	التهاب الكبد ب (HBsAg)	دم		text			سلبي
+HCV	Hepatitis C antibodies	التهاب الكبد ج	دم		text			سلبي
+HIV	HIV 1/2 antibodies	فيروس نقص المناعة	دم		text			سلبي
+VDRL	VDRL (syphilis)	فحص الزهري VDRL	دم		text			سلبي
+HPYL	H. pylori antigen (stool)	جرثومة المعدة في البراز	براز		text			سلبي
+DENGUE	Dengue NS1/IgM rapid test	فحص حمى الضنك السريع	دم		text			سلبي
+BRUC	Brucella test	فحص الحمى المالطية	دم		text			سلبي
+CHIK	Chikungunya IgM	فحص الشيكونغونيا	دم		text			سلبي
+COVID-AG	COVID-19 antigen	فحص كورونا السريع	مسحة		text			سلبي
+URINE	Urinalysis	تحليل البول الكامل	بول		text			
+UACR	Urine albumin/creatinine ratio	نسبة الألبومين في البول	بول	mg/g	number		30	
+STOOL	Stool analysis	تحليل البراز	براز		text			
+OCCULT	Fecal occult blood	الدم الخفي في البراز	براز		text			سلبي
+URINE-CS	Urine culture and sensitivity	زراعة البول	بول		file			
+BLOOD-CS	Blood culture	زراعة الدم	دم		file			
+THROAT-CS	Throat swab culture	زراعة مسحة الحلق	مسحة		file			
+SPUTUM-AFB	Sputum for AFB (TB)	فحص البلغم للسل	بلغم		text			سلبي
+SEMEN	Semen analysis	تحليل السائل المنوي	سائل منوي		file			
+G6PD	G6PD screening	فحص إنزيم G6PD	دم		text			طبيعي
+HB-ELEC	Hemoglobin electrophoresis	الفصل الكهربائي للهيموجلوبين	دم		file			
