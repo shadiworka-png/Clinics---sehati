@@ -6,6 +6,7 @@ from typing import Any
 
 from django.contrib.postgres.search import TrigramWordSimilarity
 from django.db.models import Q, QuerySet
+from django.db.models.functions import Length
 
 from apps.core.text import normalize_arabic
 
@@ -77,5 +78,5 @@ def search(q: str, *, include_inactive: bool = False) -> QuerySet[LabTest]:
     return (
         qs.annotate(score=TrigramWordSimilarity(term, "search_text"))
         .filter(Q(score__gte=0.4) | Q(search_text__icontains=term) | Q(code__istartswith=term))
-        .order_by("-score", "name_ar")
+        .order_by("-score", Length("name_ar"), "name_ar")
     )

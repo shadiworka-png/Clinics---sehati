@@ -5,7 +5,7 @@ import Link from "next/link";
 import { use } from "react";
 import { Alert, Card } from "@/components/ui";
 import { useApi } from "@/lib/hooks/useApi";
-import type { MyFacility } from "@/lib/types";
+import type { LabOrder, MyFacility } from "@/lib/types";
 
 type Entry = {
   id: number;
@@ -21,12 +21,14 @@ export default function ClinicTodayPage({ params }: { params: Promise<{ id: stri
   const t = useTranslations("clinic");
   const tc = useTranslations("common");
   const ta = useTranslations("appointments");
+  const tl = useTranslations("labs");
   const mine = useApi<MyFacility[]>("me/facilities");
   const facility = mine.data?.find((f) => f.id === Number(id));
   const queue = useApi<{ entries: Entry[] }>(
     facility?.doctor_id ? `facilities/${id}/doctors/${facility.doctor_id}/queue` : null,
   );
 
+  const results = useApi<LabOrder[]>(facility?.doctor_id ? `facilities/${id}/lab-results` : null);
   if (mine.loading) return <p className="text-ink-muted">{tc("loading")}</p>;
   if (!facility?.doctor_id) return <Alert tone="error">{tc("error")}</Alert>;
   const entries = (queue.data?.entries ?? []).filter((e) => e.status !== "cancelled");
@@ -55,6 +57,25 @@ export default function ClinicTodayPage({ params }: { params: Promise<{ id: stri
                   </p>
                 </div>
                 <span className="text-brand-700 underline">{t("open")}</span>
+              </Card>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <h2 className="text-xl font-bold">{tl("readyTitle")}</h2>
+      {results.data?.length === 0 && <p className="text-ink-muted">{tl("readyEmpty")}</p>}
+      <ul className="space-y-2" data-testid="lab-ready-list">
+        {results.data?.map((o) => (
+          <li key={o.id}>
+            <Link href={`/clinic/${id}/patients/${o.patient.id}`} className="block">
+              <Card className="hover:border-brand-500">
+                <p className="font-medium">{o.patient.full_name}</p>
+                <p className="text-sm text-ink-muted">
+                  {o.lab?.name} · {o.items.map((i) => i.test.name_ar).join("، ")}
+                  {o.items.some((i) => i.flag === "low" || i.flag === "high") && (
+                    <span className="ms-2 text-danger">{tl("abnormal")}</span>
+                  )}
+                </p>
               </Card>
             </Link>
           </li>

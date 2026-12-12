@@ -16,11 +16,12 @@ import type {
   Page,
   Patient,
 } from "@/lib/types";
+import { PatientLabs } from "@/components/labs/PatientLabs";
 import { AttachmentList } from "./AttachmentList";
 import { ProfileSummary } from "./ProfileSummary";
 import { VisitCard } from "./VisitCard";
 
-type Tab = "record" | "files" | "consents" | "requests" | "log";
+type Tab = "record" | "labs" | "files" | "consents" | "requests" | "log";
 
 function errorText(e: unknown, fallback: string): string {
   return (e instanceof ApiError && e.firstMessage) || fallback;
@@ -130,7 +131,7 @@ export function PatientRecord() {
   }
 
   const tabs: { id: Tab; label: string }[] = (
-    ["record", "files", "consents", "requests", "log"] as const
+    ["record", "labs", "files", "consents", "requests", "log"] as const
   ).map((id) => ({ id, label: t(`tabs.${id}`) }));
   const notFound = record.error instanceof ApiError && record.error.status === 404;
 
@@ -176,6 +177,8 @@ export function PatientRecord() {
           )}
         </div>
       )}
+
+      {tab === "labs" && <PatientLabs key={query} query={query} />}
 
       {tab === "files" && files.data && (
         <AttachmentList

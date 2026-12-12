@@ -314,6 +314,8 @@ class Command(BaseCommand):
             )
         for status in ("ordered", "received", "sample_taken", "in_progress", "ready"):
             LabOrderEvent.objects.create(order=order, status=status, actor=staff)
+        LabOrder.objects.filter(pk=order.pk).update(created_at=ordered)  # auto_now_add on create
+        LabOrderEvent.objects.filter(order=order).update(at=ordered)
 
     def _demo_bookings(self, clinic: Facility, er: StaffMembership) -> None:
         from apps.booking import queue

@@ -611,3 +611,8 @@ def test_results_appear_in_the_patient_record(w: World) -> None:
         .json()
     )
     assert [o["id"] for o in doctor_view["lab_orders"]] == [order.pk]
+
+
+def test_search_prefers_the_plain_test_on_a_tie(w: World) -> None:
+    found = client_for(w.account).get("/api/v1/lab-tests/", {"q": "هيموجلوبين"}).json()
+    assert found["results"][0]["code"] == "CBC-HB"

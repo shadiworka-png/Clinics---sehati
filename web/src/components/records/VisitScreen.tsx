@@ -15,6 +15,8 @@ import type {
   VisitRow,
   VisitTemplate,
 } from "@/lib/types";
+import { LabOrderCard } from "@/components/labs/LabOrderCard";
+import { LabOrderForm } from "@/components/labs/LabOrderForm";
 import { AttachmentList } from "./AttachmentList";
 import { Icd10Picker } from "./Icd10Picker";
 import { ProfileSummary } from "./ProfileSummary";
@@ -491,6 +493,7 @@ export function VisitScreen({
 }) {
   const t = useTranslations("visit");
   const tc = useTranslations("common");
+  const tl = useTranslations("labs");
   const base = `facilities/${facilityId}/patients/${patientId}`;
   const record = useApi<DoctorRecord>(`${base}/record`);
   const access = useApi<RecordAccess>(`${base}/access`);
@@ -554,6 +557,18 @@ export function VisitScreen({
           <Alert tone="warn">{t("profileHidden")}</Alert>
         )}
         {r.level !== "full" && <AccessPanel base={base} access={access.data} onChange={reload} />}
+        {r.lab_orders.length > 0 && (
+          <div className="space-y-3" data-testid="patient-lab-orders">
+            <h2 className="text-xl font-bold">{tl("title")}</h2>
+            {r.lab_orders.map((order) => (
+              <LabOrderCard
+                key={order.id}
+                order={order}
+                reportHref={`/api/backend/${base}/lab-orders/${order.id}/report/`}
+              />
+            ))}
+          </div>
+        )}
         <h2 className="text-xl font-bold">{t("previous")}</h2>
         <div className="space-y-3" data-testid="previous-visits">
           {r.visits.length === 0 && <p className="text-ink-muted">{t("profileHidden")}</p>}
@@ -598,6 +613,11 @@ export function VisitScreen({
           </Card>
         ) : (
           <Alert tone="warn">{t("cannotWrite")}</Alert>
+        )}
+        {r.can_write && (
+          <Card>
+            <LabOrderForm base={base} onSent={() => void record.reload()} />
+          </Card>
         )}
         <Card className="space-y-3">
           <h2 className="text-xl font-bold">{t("attachments")}</h2>
