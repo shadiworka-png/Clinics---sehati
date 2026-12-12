@@ -375,6 +375,7 @@ export type Drug = {
   strength: string;
   brands?: string;
   is_active?: boolean;
+  controlled?: boolean;
 };
 export type StockStatus = "available" | "limited" | "unavailable";
 export type StockRow = {

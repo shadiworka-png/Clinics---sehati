@@ -697,7 +697,7 @@ class _LabItemLine extends StatelessWidget {
           Text(
             value == null || value.isEmpty
                 ? item.test.nameAr
-                : '${item.test.nameAr}: $value ${item.test.unit}$flag'.trim(),
+                : '${item.test.nameAr}: ${measure('$value ${item.test.unit}'.trim())}$flag',
             style: TextStyle(
               fontWeight: FontWeight.w600,
               color: item.abnormal ? SehatiColors.danger : SehatiColors.ink,

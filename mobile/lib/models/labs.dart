@@ -1,6 +1,15 @@
 /// Lab orders and results as the patient sees them (Phase 5). Never cached on the phone.
 library;
 
+import 'prescriptions.dart' show ltr;
+
+final _arabic = RegExp('[\u0600-\u06FF]');
+
+/// Numbers with Latin units ("5.2 mmol/L", "70 – 110 mg/dL") read left to right inside
+/// Arabic text; Arabic results ("سلبي") stay as they are.
+String measure(String text) =>
+    text.isEmpty || _arabic.hasMatch(text) ? text : ltr(text);
+
 class LabTestBrief {
   const LabTestBrief(this.code, this.nameAr, this.unit, this.reference);
   factory LabTestBrief.fromJson(Map<String, dynamic> j) {
@@ -27,7 +36,7 @@ class LabTestBrief {
       j['code'] as String,
       j['name_ar'] as String,
       unit,
-      range.isEmpty || text.isNotEmpty ? range : '$range $unit'.trim(),
+      measure(range.isEmpty || text.isNotEmpty ? range : '$range $unit'.trim()),
     );
   }
   final String code;

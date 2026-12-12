@@ -22,6 +22,10 @@ class Drug(models.Model):
     brands = models.CharField(max_length=200, blank=True, help_text="Comma separated")
     search_text = models.CharField(max_length=600, editable=False, db_index=True)
     is_active = models.BooleanField(default=True)
+    controlled = models.BooleanField(
+        default=False,
+        help_text="Narcotic or psychotropic: dispensed in one go, after checking the ID.",
+    )
 
     class Meta:
         ordering = ("name_ar", "strength")
@@ -146,6 +150,9 @@ class Dispense(models.Model):
     )
     at = models.DateTimeField(auto_now_add=True)
     note = EncryptedTextField(blank=True)
+    id_checked = models.BooleanField(
+        default=False, help_text="The pharmacist checked the receiver's ID (controlled medicines)."
+    )
 
     class Meta:
         ordering = ("-at", "-id")
