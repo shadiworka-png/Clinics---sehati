@@ -1,0 +1,8 @@
+10020	FAIL	(Anti-clickjacking Header)
+10021	FAIL	(X-Content-Type-Options Header Missing)
+10035	WARN	(Strict-Transport-Security Header: set by the TLS proxy in production, CI runs plain http)
+10038	FAIL	(Content Security Policy Header Not Set)
+10037	FAIL	(Server Leaks Information via X-Powered-By)
+10096	IGNORE	(Timestamp Disclosure: build hashes and dates, not secrets)
+10109	IGNORE	(Modern Web Application: informational)
+10049	IGNORE	(Storable and Cacheable Content: informational)

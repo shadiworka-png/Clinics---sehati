@@ -7,9 +7,11 @@ RUN --mount=type=secret,id=extra_ca,required=false \
     if [ -s /run/secrets/extra_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/extra_ca; fi \
     && npm ci --no-audit --no-fund
 
+# Development only (docker compose mounts the source); the production stage runs as "node".
 FROM deps AS dev
 COPY web/ ./
 EXPOSE 3000
+# nosemgrep: missing-user
 CMD ["npm", "run", "dev", "--", "-H", "0.0.0.0"]
 
 FROM deps AS build
