@@ -117,7 +117,7 @@ Modular Django apps per domain, type hints, ruff, black, mypy, OpenAPI docs.
 3. **[Open] Mobile wallet providers** (Phase 7).
 4. ~~Digit style~~ – decided 2026-12-11: Western digits (see §9).
 5. ~~ICD-10 Arabic labels source~~ – decided 2026-12-11: starter list of about 400 common conditions with Arabic labels, admin-editable; a licensed full list can be imported later (see §10).
-6. **[Open] Drug catalog source** for Yemen (Phase 6).
+6. ~~Drug catalog source~~ – decided 2026-12-12: starter list of about 120 WHO essential medicines with Arabic names, admin-editable; a Yemen list can be imported later (see §12).
 7. **[Open] District list** for Taiz (Phase 2 search): official list to seed.
 
 ## 7. Phase 1 decisions (owner, 2026-12-10)
@@ -166,3 +166,11 @@ Modular Django apps per domain, type hints, ruff, black, mypy, OpenAPI docs.
 - Results can be corrected after "ready" with a reason; history is kept and shown.
 - No self-ordered tests in Phase 5. Prices are shown when choosing a lab; payment comes in Phase 7.
 - Orders not received by any lab expire after 30 days.
+
+## 12. Phase 6 decisions (standing approval, 2026-12-12)
+
+- Drug catalog: about 120 common WHO essential medicines with Arabic names and a few trade names, admin-editable.
+- Prescriptions are valid for 30 days and need an appointment with the doctor that day.
+- Partial dispensing is allowed, across pharmacies, until nothing is due; a dispense can never exceed what is due.
+- Pharmacists find a prescription by its code and the last 4 digits of the patient's phone; they see name, age, sex, items and the doctor's note only.
+- Stock is three states (available, limited, unavailable), entered by hand or uploaded from Excel. No medicine prices in this phase. Controlled medicines get no special handling yet (Phase 8 item).
