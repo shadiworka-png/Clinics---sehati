@@ -13,6 +13,8 @@ import pytest
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from apps.billing import invoices, payments
+from apps.billing.models import Plan
 from apps.booking.models import Appointment
 from apps.core.files import save_encrypted
 from apps.facilities.models import Facility
@@ -126,6 +128,17 @@ def world() -> World:
     rx_template = PrescriptionTemplate.objects.create(
         owner=users["doctor"], name="قالب", items=rx_items
     )
+    clinic = Facility.objects.get(pk=facility.pk)
+    bill = [{"description": "كشف", "unit_price": 3000}]
+    draft = invoices.save_draft(clinic, by=users["receptionist"], lines=bill, customer_name="زائر")
+    issued = invoices.issue(
+        invoices.save_draft(clinic, by=users["receptionist"], lines=bill, patient=me),
+        by=users["receptionist"],
+    )
+    wallet = payments.start_wallet(
+        issued, by=users["patient"], provider_name="mock", phone="777123456"
+    )
+    plan = Plan.objects.create(name="أساسية", monthly_price=20000)
     return World(
         facility_id=facility.pk,
         doctor_membership=doctor.pk,
@@ -151,6 +164,10 @@ def world() -> World:
             "mrx": rx.pk,
             "drug": drugs[0].pk,
             "ptpl": rx_template.pk,
+            "inv": draft.pk,
+            "iinv": issued.pk,
+            "minv": issued.pk,
+            "plan": plan.pk,
             "emg": EmergencyAccess.objects.create(
                 patient=me,
                 facility=facility,
@@ -164,6 +181,7 @@ def world() -> World:
             "code": open_order.code,
             "rx_code": rx.code,
             "last4": users["patient"].phone[-4:],
+            "ref": wallet.reference,
         },
     )
 
@@ -186,6 +204,8 @@ def E(method: str, path: str, allowed: set[str], body: Any = None) -> Endpoint: 
 FAC = "/api/v1/facilities/{f}"
 LAB = "/api/v1/facilities/{lab}"
 PH = "/api/v1/facilities/{ph}"
+BILLING = {"owner", "receptionist", "lab_staff", "pharmacist"}
+DRAFT = {"lines": [{"description": "كشف", "unit_price": 1000}], "customer_name": "زائر"}
 RX_ITEM = {"drug": 1, "dose": "1", "frequency": "مرتين", "quantity": 1}
 ENDPOINTS = [
     E("GET", "/api/v1/me/", EVERYONE_SIGNED_IN),
@@ -413,6 +433,45 @@ ENDPOINTS = [
     E("GET", "/api/v1/me/prescriptions/", {"patient"}),
     E("GET", "/api/v1/me/prescriptions/{mrx}/", {"patient"}),
     E("GET", "/api/v1/me/prescriptions/{mrx}/pharmacies/", {"patient"}),
+    # Billing: invoices and cash (front desk roles; void and refund for the owner only).
+    E("GET", f"{FAC}/invoices/", BILLING),
+    E("POST", f"{FAC}/invoices/", BILLING, lambda: DRAFT),
+    E("GET", f"{FAC}/invoices/suggest/", BILLING),
+    E("GET", f"{FAC}/invoices/{{inv}}/", BILLING),
+    E("PUT", f"{FAC}/invoices/{{inv}}/", BILLING, lambda: DRAFT),
+    E("POST", f"{FAC}/invoices/{{inv}}/issue/", BILLING),
+    E("POST", f"{FAC}/invoices/{{iinv}}/pay/", BILLING, lambda: {"amount": 1}),
+    E("POST", f"{FAC}/invoices/{{iinv}}/void/", {"owner"}, lambda: {"reason": "خطأ"}),
+    E("POST", f"{FAC}/invoices/{{iinv}}/refund/", {"owner"}, lambda: {"amount": 1, "reason": "x"}),
+    E("GET", f"{FAC}/subscription/", {"owner"}),
+    E("GET", f"{FAC}/reports/summary/", {"owner"}),
+    E("GET", f"{FAC}/reports/export/", {"owner"}),
+    # Billing: patients pay their own invoices; the wallet calls a signed webhook.
+    E("GET", "/api/v1/me/invoices/", {"patient"}),
+    E("GET", "/api/v1/me/invoices/{minv}/", {"patient"}),
+    E("POST", "/api/v1/me/invoices/{minv}/pay/", {"patient"}, lambda: {"phone": "777123456"}),
+    E("POST", "/api/v1/payments/mock/{ref}/confirm/", {"patient"}),
+    E("POST", "/api/v1/payments/webhook/mock/", set(ACTORS)),  # unsigned: 400, never applied
+    # Billing: platform admin.
+    E("GET", "/api/v1/admin/plans/", {"admin"}),
+    E("POST", "/api/v1/admin/plans/", {"admin"}, lambda: {"name": "ب", "monthly_price": 1}),
+    E("GET", "/api/v1/admin/plans/{plan}/", {"admin"}),
+    E("PATCH", "/api/v1/admin/plans/{plan}/", {"admin"}, lambda: {"monthly_price": 2}),
+    E("GET", "/api/v1/admin/subscriptions/", {"admin"}),
+    E(
+        "POST",
+        "/api/v1/admin/subscriptions/",
+        {"admin"},
+        lambda w: {
+            "facility": w.facility_id,
+            "plan": w.extra["plan"],
+            "starts_on": "2026-01-01",
+            "ends_on": "2026-01-31",
+        },
+    ),
+    E("GET", "/api/v1/admin/reports/summary/", {"admin"}),
+    E("GET", "/api/v1/admin/reports/export/", {"admin"}),
+    E("GET", "/api/v1/admin/health-stats/", {"admin"}),
 ]
 
 CASES = [(endpoint, actor) for endpoint in ENDPOINTS for actor in ACTORS]
@@ -425,6 +484,7 @@ def test_permission_matrix(world: World, endpoint: Endpoint, actor: str) -> None
         doc=world.doctor_membership,
         rec=world.receptionist_membership,
         **world.extra,
+        **world.values,
     )
     body: Any = {}
     if endpoint.body is not None:
@@ -482,6 +542,12 @@ def test_every_v1_route_is_in_the_matrix() -> None:
         .replace("{mrx}", "<int:pk>")
         .replace("{drug}", "<int:pk>")
         .replace("{ptpl}", "<int:pk>")
+        .replace("{inv}", "<int:pk>")
+        .replace("{iinv}", "<int:pk>")
+        .replace("{minv}", "<int:pk>")
+        .replace("{plan}", "<int:pk>")
+        .replace("{ref}", "<str:reference>")
+        .replace("webhook/mock/", "webhook/<str:provider>/")
         for e in ENDPOINTS
     }
     # Routes tested elsewhere with dedicated tests (auth flow, object-level ids).

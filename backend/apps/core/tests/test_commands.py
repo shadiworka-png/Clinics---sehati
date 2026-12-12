@@ -49,6 +49,11 @@ def test_seed_demo_loads_fake_data_and_is_rerunnable() -> None:
     assert Facility.objects.filter(kind="pharmacy", status="approved").count() == 2
     assert PharmacyStock.objects.count() > 5
     assert Prescription.objects.get().items.count() == 3
+    # Phase 7: plans, one active subscription and two invoices (one still open).
+    from apps.billing.models import Invoice, Plan, Subscription
+
+    assert Plan.objects.count() == 3 and Subscription.objects.count() == 1
+    assert sorted(Invoice.objects.values_list("status", flat=True)) == ["issued", "paid"]
     assert all(u.phone.startswith("+96770000") for u in User.objects.all())
 
 

@@ -3,6 +3,7 @@
 from django.urls import include, path
 
 from apps.accounts import admin_views
+from apps.billing import views as billing
 from apps.booking import views as booking
 from apps.core import views as core_views
 from apps.directory import views as directory
@@ -142,6 +143,24 @@ facility_routes = [
         name="pharmacy-rx-dispense",
     ),
     path("dispenses/", pharmacy.PharmacyDispenses.as_view(), name="pharmacy-dispenses"),
+    path("invoices/", billing.FacilityInvoices.as_view(), name="facility-invoices"),
+    path("invoices/suggest/", billing.InvoiceSuggest.as_view(), name="facility-invoice-suggest"),
+    path("invoices/<int:pk>/", billing.FacilityInvoiceDetail.as_view(), name="facility-invoice"),
+    *[
+        path(
+            f"invoices/<int:pk>/{action}/",
+            billing.InvoiceAction.as_view(action=action),
+            name=f"facility-invoice-{action}",
+        )
+        for action in ("issue", "void", "pay", "refund")
+    ],
+    path("subscription/", billing.FacilitySubscription.as_view(), name="facility-subscription"),
+    path("reports/summary/", billing.FacilityReport.as_view(), name="facility-report"),
+    path(
+        "reports/export/",
+        billing.FacilityReport.as_view(export=True),
+        name="facility-report-export",
+    ),
     path("dashboard/", booking.FacilityDashboard.as_view(), name="facility-dashboard"),
     path("doctors/<int:pk>/queue/", booking.DoctorOwnQueue.as_view(), name="doctor-queue"),
     path("appointments/", booking.FacilityAppointments.as_view(), name="facility-appointments"),
@@ -173,6 +192,12 @@ admin_routes = [
     path("lab-tests/<int:pk>/", labs.AdminLabTestDetail.as_view(), name="admin-lab-test"),
     path("drugs/", pharmacy.AdminDrugList.as_view(), name="admin-drugs"),
     path("drugs/<int:pk>/", pharmacy.AdminDrugDetail.as_view(), name="admin-drug"),
+    path("plans/", billing.AdminPlans.as_view(), name="admin-plans"),
+    path("plans/<int:pk>/", billing.AdminPlanDetail.as_view(), name="admin-plan"),
+    path("subscriptions/", billing.AdminSubscriptions.as_view(), name="admin-subscriptions"),
+    path("reports/summary/", billing.AdminReport.as_view(), name="admin-report"),
+    path("reports/export/", billing.AdminReport.as_view(export=True), name="admin-report-export"),
+    path("health-stats/", billing.AdminHealthStats.as_view(), name="admin-health-stats"),
     path("icd10/", records.AdminIcd10List.as_view(), name="admin-icd10"),
     path("icd10/<int:pk>/", records.AdminIcd10Detail.as_view(), name="admin-icd10-code"),
     path("facilities/", fac.AdminFacilityList.as_view(), name="admin-facilities"),
@@ -274,6 +299,19 @@ urlpatterns = [
         "me/prescription-templates/<int:pk>/",
         pharmacy.MyTemplateDetail.as_view(),
         name="my-prescription-template",
+    ),
+    path("me/invoices/", billing.MyInvoices.as_view(), name="my-invoices"),
+    path("me/invoices/<int:pk>/", billing.MyInvoiceDetail.as_view(), name="my-invoice"),
+    path("me/invoices/<int:pk>/pay/", billing.MyInvoicePay.as_view(), name="my-invoice-pay"),
+    path(
+        "payments/webhook/<str:provider>/",
+        billing.PaymentWebhook.as_view(),
+        name="payment-webhook",
+    ),
+    path(
+        "payments/mock/<str:reference>/confirm/",
+        billing.MockWalletConfirm.as_view(),
+        name="payment-mock-confirm",
     ),
     path("me/patient/", pat.MyPatientProfile.as_view(), name="my-patient"),
     path("me/dependents/", pat.DependentListCreate.as_view(), name="my-dependents"),

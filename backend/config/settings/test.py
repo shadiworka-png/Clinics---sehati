@@ -31,3 +31,5 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
+PAYMENT_WEBHOOK_SECRET = "test-webhook-secret"
+PAYMENT_MOCK_CONFIRM = True
